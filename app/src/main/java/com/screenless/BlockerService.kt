@@ -18,9 +18,10 @@ class BlockerService : AccessibilityService() {
             screenPackage = pkg
             screenClass = event.className?.toString() ?: ""
             Log.d("ScreenLess", "tela: $pkg $screenClass") // só nomes, nunca conteúdo
+            val store = BlockStore(this)
             val dialer = getSystemService(TelecomManager::class.java)?.defaultDialerPackage
-            if (Rules.isBlocked(pkg, setOf(Rules.YOUTUBE), dialer)) {
-                block("YouTube bloqueado pelo ScreenLess")
+            if (Rules.isBlocked(pkg, store.get(pkg), store.now(), dialer)) {
+                block("App bloqueado pelo ScreenLess")
                 return
             }
         }
