@@ -190,6 +190,8 @@ struct UsageSummary: View {
             }
         }
         .chartXSelection(value: $chosen)
+        // Larger, the labels cover each other; the number above grows with the text
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .frame(height: 150)
         .padding(.top, 12)
     }

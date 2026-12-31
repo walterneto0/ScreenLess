@@ -88,7 +88,8 @@ struct HomeView: View {
 
     private func rule(_ app: ListedApp) -> String? {
         let day = store.time.day
-        let parts = [current(app.rules.schedule, day).map(text), current(app.rules.limit, day).map { T("per_day", duration(minutes: $0)) }]
+        let video = store.saved.video(app.id, day) ? KnownApp.of(app.id)?.video.map { T($0.text) } : nil
+        let parts = [video, current(app.rules.schedule, day).map(text), current(app.rules.limit, day).map { T("per_day", duration(minutes: $0)) }]
         return parts.contains { $0 != nil } ? parts.compactMap { $0 }.joined(separator: " · ") : nil
     }
 }

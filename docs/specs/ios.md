@@ -44,6 +44,8 @@ Through SideStore, as in [the guide](../ios-install.md): free, a computer only f
 On a Mac: `ios/generate.sh`, then open `ios/ScreenLess.xcodeproj`.
 ## Acceptance
 - [x] Rules, day changes, sessions and addresses: unit tests
-- [ ] Builds and opens on the simulator; light, dark, large text, Arabic
-- [ ] Short videos removed on the real websites
+- [x] Builds and opens on the simulator; light, dark, large text, Arabic
+- [x] YouTube search (Chrome, phone size): Shorts removed, other videos kept
+- [x] Instagram opens inside the app, signed out, without the Reels button
+- [ ] Instagram signed in, TikTok, Facebook, Snapchat, and Safari itself
 - [ ] On an iPhone: SideStore, renewal and its notice, automations, unlock, barrier, Safari extension
