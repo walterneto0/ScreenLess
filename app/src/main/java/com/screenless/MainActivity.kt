@@ -37,9 +37,10 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 var blocks by remember { mutableStateOf(store.active()) }
+                var left by remember { mutableStateOf(store.left()) }
                 var chosen by remember { mutableStateOf<Pair<String, String>?>(null) }
                 LaunchedEffect(Unit) {
-                    while (true) { blocks = store.active(); delay(10_000) }
+                    while (true) { blocks = store.active(); left = store.left(); delay(2_000) }
                 }
                 val blocked = blocks.associateBy { it.pkg }
                 LazyColumn(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 24.dp)) {
@@ -51,6 +52,7 @@ class MainActivity : ComponentActivity() {
                         Button(onClick = { askAdmin() }) { Text("Ativar administrador") }
                         Text("Bloqueados", style = MaterialTheme.typography.titleLarge)
                         if (blocks.isEmpty()) Text("Nenhum app bloqueado.")
+                        Text("Desbloqueios restantes hoje: $left")
                     }
                     items(blocks) { b ->
                         val minutes = (Rules.remaining(b, store.now()) + 59_999) / 60_000

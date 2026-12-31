@@ -3,6 +3,7 @@ package com.screenless
 import android.content.Context
 import android.os.SystemClock
 import android.provider.Settings
+import java.util.TimeZone
 
 class BlockStore(private val context: Context) {
     private val prefs = context.getSharedPreferences("blocks", Context.MODE_PRIVATE)
@@ -16,6 +17,32 @@ class BlockStore(private val context: Context) {
     fun get(pkg: String): Block? {
         val p = prefs.getString(pkg, null)?.split(";") ?: return null
         return Block(pkg, p[0].toLong(), p[1].toLong(), p[2].toInt())
+    }
+
+    private val quota = context.getSharedPreferences("unlocks", Context.MODE_PRIVATE)
+
+    private fun read(key: String): Block? {
+        val p = quota.getString(key, null)?.split(";") ?: return null
+        return Block(key, p[0].toLong(), p[1].toLong(), p[2].toInt())
+    }
+
+    private fun Block.encode() = "$endWall;$endElapsed;$boot"
+
+    fun unlockOf(pkg: String) = read(pkg)
+
+    fun left() = Rules.unlocksLeft(quota.getInt("used", 0), read("quota"), now())
+
+    fun unlock(pkg: String): Boolean {
+        val left = left()
+        if (left == 0) return false
+        val now = now()
+        val edit = quota.edit()
+        if (left == Rules.MAX_UNLOCKS) {
+            edit.putString("quota", Rules.newQuotaWindow(now, TimeZone.getDefault()).encode())
+        }
+        edit.putInt("used", Rules.MAX_UNLOCKS - left + 1)
+        edit.putString(pkg, Rules.newUnlock(pkg, now).encode())
+        return edit.commit()
     }
 
     fun active(): List<Block> {
