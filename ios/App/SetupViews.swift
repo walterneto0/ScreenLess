@@ -73,7 +73,7 @@ struct BarrierView: View {
             Section {
                 Button(T("barrier_ask")) {
                     Task {
-                        guard !Store.hasPasscode || (await store.confirm(T("barrier_ask"))) else { return }
+                        if Store.hasPasscode, !(await store.confirm(T("barrier_ask"))) { return }
                         store.update { saved, time in
                             if Rules.exit(saved.exit, time.now) == .none { saved.exit = Timer(Rules.day, time.now) }
                         }
