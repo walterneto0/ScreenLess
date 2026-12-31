@@ -29,7 +29,7 @@ class BlockerService : AccessibilityService() {
             // Só trabalha com a tela ligada
             if (getSystemService(PowerManager::class.java).isInteractive) {
                 rootInActiveWindow?.packageName?.toString()?.let {
-                    if (!check(it) && Schedule.at(policy.limits.versions(it), policy.today()) != null) {
+                    if (!check(it) && policy.limits.current(it) != null) {
                         policy.limits.add(it, spent)
                     }
                 }

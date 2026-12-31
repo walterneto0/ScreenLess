@@ -13,21 +13,30 @@ data class Occurrence(val day: Long, val left: Int)
 object Schedule {
     fun at(versions: List<Version>, day: Long) = versions.lastOrNull { it.from <= day }?.window
 
-    /** Criar vale na hora (inclusive a ocorrência iniciada ontem); mudar ou apagar, só amanhã. */
-    fun change(versions: List<Version>, window: Window?, today: Long): List<Version> {
-        val from = if (at(versions, today) == null && window != null) today - 1 else today + 1
+    /**
+     * Criar vale na hora (inclusive a ocorrência iniciada ontem); mudar ou apagar, só amanhã.
+     * Se um bloqueio de ontem ainda corre, o novo começa hoje e não o substitui.
+     */
+    fun change(versions: List<Version>, window: Window?, today: Long, minute: Int): List<Version> {
+        val from = if (window == null) today + 1 else startDay(versions, today, minute)
         return (versions.filter { it.from < from } + Version(from, window)).takeLast(3)
     }
 
-    fun active(versions: List<Version>, today: Long, minute: Int): Occurrence? {
-        for (day in listOf(today, today - 1)) {
-            val w = at(versions, day) ?: continue
+    /** Primeiro dia em que uma mudança pode valer sem encurtar o bloqueio em andamento. */
+    fun startDay(versions: List<Version>, today: Long, minute: Int) = when {
+        at(versions, today) != null -> today + 1
+        active(versions, today, minute).isNotEmpty() -> today
+        else -> today - 1
+    }
+
+    /** Podem ser duas: a de ontem, pelas regras antigas, e a de hoje. */
+    fun active(versions: List<Version>, today: Long, minute: Int): List<Occurrence> =
+        listOf(today, today - 1).mapNotNull { day ->
+            val w = at(versions, day) ?: return@mapNotNull null
             val since = ((today - day) * 1440).toInt() + minute - w.start
             val length = (w.end - w.start + 1440) % 1440
-            if (since in 0 until length) return Occurrence(day, length - since)
+            if (since in 0 until length) Occurrence(day, length - since) else null
         }
-        return null
-    }
 
     fun encode(v: List<Version>) =
         v.joinToString("|") { "${it.from}:${it.window?.start ?: -1}:${it.window?.end ?: -1}" }

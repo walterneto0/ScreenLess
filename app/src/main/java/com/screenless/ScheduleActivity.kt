@@ -28,7 +28,7 @@ class ScheduleActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val policy = Policy(this)
-                setContent {
+        setContent {
             MaterialTheme {
                 var changes by remember { mutableIntStateOf(0) }
                 // Lista e categorias carregadas fora da tela principal
@@ -48,11 +48,11 @@ class ScheduleActivity : ComponentActivity() {
                         Text(name, style = MaterialTheme.typography.titleMedium)
                         Editor(policy, pkg, changes) { changes++ }
                         val limit = changes.let { policy.limits.versions(pkg) }
-                        val today = Schedule.at(limit, policy.today())?.start
-                        val next = Schedule.at(limit, policy.today() + 1)?.start
+                        val today = Schedule.at(limit, policy.limits.day(pkg))?.start
+                        val next = Schedule.at(limit, policy.limits.day(pkg) + 1)?.start
                         TextButton(onClick = { pickLimit(pkg, policy) { changes++ } }) {
                             Text("Limite diário: ${today?.let { "$it min" } ?: "nenhum"}" +
-                                if (next != today) " (amanhã: ${next?.let { "$it min" } ?: "nenhum"})" else "")
+                                if (next != today) " (quando o uso zerar: ${next?.let { "$it min" } ?: "nenhum"})" else "")
                         }
                         if (auto) Text("Liberado automaticamente no bloqueio geral")
                         else TextButton(onClick = { policy.setFree(pkg, free == Long.MAX_VALUE); changes++ }) {
@@ -85,8 +85,8 @@ class ScheduleActivity : ComponentActivity() {
         val options = listOf(1, 15, 30, 60, 120, null)
         AlertDialog.Builder(this)
             .setTitle("Tempo por dia")
-            .setItems(options.map { it?.let { m -> "$m min" } ?: "Sem limite (amanhã)" }.toTypedArray()) { _, i ->
-                policy.limits.set(pkg, options[i], policy.today())
+            .setItems(options.map { it?.let { m -> "$m min" } ?: "Sem limite (quando o uso zerar)" }.toTypedArray()) { _, i ->
+                policy.limits.set(pkg, options[i])
                 done()
             }
             .show()

@@ -4,13 +4,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.provider.AlarmClock
-import android.provider.Settings
 import android.telecom.TelecomManager
+import android.view.inputmethod.InputMethodManager
 import java.time.LocalDate
-import java.time.LocalTime
-
-/** Por que um app está bloqueado: minutos restantes e o que a senha precisa liberar. */
-data class Reason(val minutes: Long, val keys: List<String>)
+import java.time.LocalDateTime
 
 const val ALL = "*"
 
@@ -21,14 +18,14 @@ class Policy(private val context: Context) {
     private val pm = context.packageManager
     val autoFree = AutoFree(context)
     val limits = Limits(context, store)
-    private val cachedFree by lazy { alwaysFree() }
 
     fun today() = LocalDate.now().toEpochDay()
 
     fun versions(key: String) = Schedule.decode(schedules.getString(key, null))
 
     fun setWindow(key: String, window: Window?) {
-        val new = Schedule.change(versions(key), window, today())
+        val time = LocalDateTime.now()
+        val new = Schedule.change(versions(key), window, time.toLocalDate().toEpochDay(), minuteOf(time))
         schedules.edit().putString(key, Schedule.encode(new)).commit()
     }
 
@@ -37,19 +34,23 @@ class Policy(private val context: Context) {
 
     fun setFree(pkg: String, value: Boolean) {
         if (!value) { free.edit().remove(pkg).commit(); return }
-        val delay = if (Schedule.at(versions(ALL), today()) == null) -1 else 1
-        free.edit().putLong(pkg, today() + delay).commit()
+        val time = LocalDateTime.now()
+        val from = Schedule.startDay(versions(ALL), time.toLocalDate().toEpochDay(), minuteOf(time))
+        free.edit().putLong(pkg, from).commit()
     }
 
     private fun dialer() = context.getSystemService(TelecomManager::class.java)?.defaultDialerPackage
 
     fun alwaysFree(): Set<String> {
         fun default(i: Intent) = pm.resolveActivity(i, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
-        val keyboards = Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_INPUT_METHODS)
-            .orEmpty().split(":").map { it.substringBefore("/") }
-        return keyboards.toSet() + setOfNotNull(
+        val keyboards = context.getSystemService(InputMethodManager::class.java)
+            .enabledInputMethodList.map { it.packageName }
+        // Todas as telas iniciais: sem uma padrão definida, o Android pergunta qual abrir
+        val homes = pm.queryIntentActivities(
+            Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY
+        ).map { it.activityInfo.packageName }
+        return keyboards.toSet() + homes + setOfNotNull(
             context.packageName, dialer(),
-            default(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)),
             default(Intent(AlarmClock.ACTION_SHOW_ALARMS)),
             "com.android.deskclock", "com.google.android.deskclock",
             "com.android.phone", "com.android.emergency", "com.android.systemui"
@@ -67,26 +68,18 @@ class Policy(private val context: Context) {
 
     fun reason(pkg: String): Reason? {
         if (pkg == dialer()) return null
-        val now = store.now()
-        val minute = LocalTime.now().let { it.hour * 60 + it.minute }
-        fun unlocked(key: String) = store.unlockOf(key)?.let { Rules.remaining(it, now) > 0 } == true
-        val minutes = mutableListOf<Long>()
-        val keys = mutableListOf<String>()
-        if (!unlocked(pkg)) {
-            store.get(pkg)?.let { Rules.remaining(it, now) }?.takeIf { it > 0 }
-                ?.let { minutes += (it + 59_999) / 60_000 }
-            Schedule.active(versions(pkg), today(), minute)?.let { minutes += it.left.toLong() }
-            limits.exceeded(pkg, today())?.let { minutes += it }
-            if (minutes.isNotEmpty()) keys += pkg
-        }
-        val general = Schedule.active(versions(ALL), today(), minute)
-        // Só apps com ícone (e Configurações): evita travar telas do sistema
-        if (general != null && !unlocked(ALL) && pkg !in cachedFree && !autoFree.contains(pkg) && freeFrom(pkg) > general.day &&
-            pm.getLaunchIntentForPackage(pkg) != null
+        val time = LocalDateTime.now()
+        val app = AppRules(
+            pkg, store.get(pkg), store.unlockOf(pkg), versions(pkg), limits.exceeded(pkg), freeFrom(pkg)
+        )
+        return Rules.reason(
+            app, versions(ALL), store.unlockOf(ALL), store.now(),
+            time.toLocalDate().toEpochDay(), minuteOf(time)
         ) {
-            minutes += general.left.toLong()
-            keys += ALL
+            // Só apps com ícone: evita travar telas do sistema. Lista sempre atual: launcher e teclado podem mudar
+            autoFree.contains(pkg) || pm.getLaunchIntentForPackage(pkg) == null || pkg in alwaysFree()
         }
-        return minutes.maxOrNull()?.let { Reason(it, keys) }
     }
+
+    private fun minuteOf(time: LocalDateTime) = time.hour * 60 + time.minute
 }

@@ -9,4 +9,4 @@ Tela dividida, picture-in-picture, religar o serviço, senha, horários.
 - [ ] YouTube bloqueado
 - [ ] Desativação do administrador bloqueada
 - [ ] Os dois continuam após reiniciar
-- [ ] Testes de RulesTest passam
+- [x] Testes de RulesTest passam

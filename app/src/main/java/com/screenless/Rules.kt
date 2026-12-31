@@ -1,11 +1,25 @@
 package com.screenless
 
+import java.time.Instant
 import java.util.Calendar
 import java.util.TimeZone
 
 data class Block(val pkg: String, val endWall: Long, val endElapsed: Long, val boot: Int)
 
 data class Now(val wall: Long, val elapsed: Long, val boot: Int)
+
+/** Por que um app está bloqueado: minutos restantes e o que a senha precisa liberar. */
+data class Reason(val minutes: Long, val keys: List<String>)
+
+/** Regras de um app. limitLeft: minutos até zerar, se o limite diário foi atingido. */
+data class AppRules(
+    val pkg: String,
+    val block: Block? = null,
+    val unlock: Block? = null,
+    val schedule: List<Version> = emptyList(),
+    val limitLeft: Long? = null,
+    val freeFrom: Long = Long.MAX_VALUE
+)
 
 object Rules {
     const val DAY = 24 * 60 * 60 * 1000L
@@ -18,9 +32,30 @@ object Rules {
         return left.coerceAtLeast(0)
     }
 
-    fun isBlocked(pkg: String, block: Block?, unlock: Block?, now: Now, dialer: String?): Boolean =
-        pkg != dialer && block != null && remaining(block, now) > 0 &&
-            (unlock == null || remaining(unlock, now) == 0L)
+    private fun running(block: Block?, now: Now) = block != null && remaining(block, now) > 0
+
+    /** Decisão central. exempt só é consultado se o bloqueio geral for alcançar o app. */
+    fun reason(
+        app: AppRules, general: List<Version>, generalUnlock: Block?,
+        now: Now, today: Long, minute: Int, exempt: () -> Boolean
+    ): Reason? {
+        val minutes = mutableListOf<Long>()
+        val keys = mutableListOf<String>()
+        if (!running(app.unlock, now)) {
+            app.block?.let { remaining(it, now) }?.takeIf { it > 0 }?.let { minutes += (it + 59_999) / 60_000 }
+            Schedule.active(app.schedule, today, minute).forEach { minutes += it.left.toLong() }
+            app.limitLeft?.let { minutes += it }
+            if (minutes.isNotEmpty()) keys += app.pkg
+        }
+        if (!running(generalUnlock, now)) {
+            val hits = Schedule.active(general, today, minute).filter { app.freeFrom > it.day }
+            if (hits.isNotEmpty() && !exempt()) {
+                hits.forEach { minutes += it.left.toLong() }
+                keys += ALL
+            }
+        }
+        return minutes.maxOrNull()?.let { Reason(it, keys) }
+    }
 
     const val UNLOCK_TIME = 5 * 60 * 1000L
     const val MAX_UNLOCKS = 2
@@ -39,6 +74,10 @@ object Rules {
         if (c.timeInMillis <= now.wall) c.add(Calendar.DAY_OF_MONTH, 1)
         return Block("quota", c.timeInMillis, now.elapsed + c.timeInMillis - now.wall, now.boot)
     }
+
+    /** Dia do ciclo de uso: muda quando o contador zera, não à meia-noite. */
+    fun cycleDay(window: Block, zone: TimeZone): Long =
+        Instant.ofEpochMilli(window.endWall).atZone(zone.toZoneId()).toLocalDate().toEpochDay() - 1
 
     fun unlocksLeft(used: Int, window: Block?, now: Now): Int =
         if (window == null || remaining(window, now) == 0L) MAX_UNLOCKS

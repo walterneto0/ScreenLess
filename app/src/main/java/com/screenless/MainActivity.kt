@@ -36,25 +36,38 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val store = BlockStore(this)
         val policy = Policy(this)
+        val permissions = Permissions(this)
         setContent {
             MaterialTheme {
                 var blocks by remember { mutableStateOf(store.active()) }
+                var missing by remember { mutableStateOf(permissions.missing()) }
                 var left by remember { mutableStateOf(store.left()) }
                 val apps by produceState(emptyList<Pair<String, String>>()) {
                     value = withContext(Dispatchers.Default) { policy.apps() }
                 }
                 var chosen by remember { mutableStateOf<Pair<String, String>?>(null) }
                 LaunchedEffect(Unit) {
-                    while (true) { blocks = store.active(); left = store.left(); delay(2_000) }
+                    while (true) {
+                        blocks = store.active()
+                        left = store.left()
+                        missing = permissions.missing()
+                        delay(2_000)
+                    }
                 }
                 val blocked = blocks.associateBy { it.pkg }
                 LazyColumn(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 24.dp)) {
                     item {
                         Text("ScreenLess", style = MaterialTheme.typography.headlineMedium)
-                        Button(onClick = { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }) {
-                            Text("Ativar acessibilidade")
+                        if (missing.accessibility) {
+                            Button(onClick = { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }) {
+                                Text("Ativar acessibilidade")
+                            }
                         }
-                        Button(onClick = { askAdmin() }) { Text("Ativar administrador") }
+                        if (missing.admin) Button(onClick = { askAdmin() }) { Text("Ativar administrador") }
+                        if (missing.popup) {
+                            Button(onClick = { permissions.openPopupSettings() }) { Text("Permitir tela de bloqueio") }
+                            Text("Ative \"Abrir novas janelas enquanto executa em segundo plano\".")
+                        }
                         Button(onClick = {
                             startActivity(Intent(this@MainActivity, ScheduleActivity::class.java))
                         }) { Text("Horários") }

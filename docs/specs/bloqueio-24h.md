@@ -8,4 +8,4 @@ Sem senha; desligar a acessibilidade contorna (fatia 4). Mudar o relógio e rein
 Tela dividida e picture-in-picture ainda não tratados.
 ## Aceite
 - [ ] App bloqueado, também após reiniciar
-- [ ] Liberado no fim do prazo (RulesTest)
+- [x] Liberado no fim do prazo (RulesTest)

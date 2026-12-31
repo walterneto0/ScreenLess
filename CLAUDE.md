@@ -1,4 +1,6 @@
 # ScreenLess
 Android, Kotlin, Compose. Instalado por adb. minSdk 30. Sem Device Owner.
-Testes: RulesTest e ScheduleTest.
-Fatia atual: 3 (docs/specs/horarios.md). Depois: 3b, limite diário de uso.
+Testes: `./gradlew testDebugUnitTest` (RulesTest, ScheduleTest, LimitTest, AutoFreeTest).
+Método e decisões de base: SKILL.md.
+A decisão de bloquear fica em `Rules.reason` (pura); `Policy` só junta os dados.
+Fatia atual: 3b (docs/specs/limite-diario.md), falta conferir em aparelho. Depois: 4, barreira de desinstalação.

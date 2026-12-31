@@ -1,7 +1,8 @@
 package com.screenless
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -10,25 +11,59 @@ class RulesTest {
     private val block = Rules.newBlock("app", start)
     private fun after(ms: Long) = Now(start.wall + ms, start.elapsed + ms, 1)
 
-    @Test fun bloqueiaAteOFim() = assertTrue(Rules.isBlocked("app", block, null, after(Rules.DAY - 1), "tel"))
-    @Test fun liberaNoFim() = assertFalse(Rules.isBlocked("app", block, null, after(Rules.DAY), "tel"))
-    @Test fun nuncaBloqueiaTelefone() = assertFalse(Rules.isBlocked("app", block, null, start, "app"))
-    @Test fun semBloqueioLibera() = assertFalse(Rules.isBlocked("app", null, null, start, "tel"))
+    private fun reason(
+        app: AppRules, now: Now = start, general: List<Version> = emptyList(), generalUnlock: Block? = null,
+        today: Long = 100, minute: Int = 23 * 60, exempt: Boolean = false
+    ) = Rules.reason(app, general, generalUnlock, now, today, minute) { exempt }
+
+    private val blocked = AppRules("app", block)
+    private val night = listOf(Version(0, Window(22 * 60, 6 * 60)))
+
+    @Test fun bloqueiaAteOFim() = assertEquals(Reason(1, listOf("app")), reason(blocked, after(Rules.DAY - 1)))
+    @Test fun liberaNoFim() = assertNull(reason(blocked, after(Rules.DAY)))
+    @Test fun semBloqueioLibera() = assertNull(reason(AppRules("app")))
     @Test fun mudarAHoraNaoLibera() =
-        assertTrue(Rules.isBlocked("app", block, null, start.copy(wall = start.wall + 2 * Rules.DAY), "tel"))
+        assertNotNull(reason(blocked, start.copy(wall = start.wall + 2 * Rules.DAY)))
     @Test fun aposReiniciarUsaAHora() =
         assertEquals(Rules.DAY - 1000, Rules.remaining(block, Now(start.wall + 1000, 10, 2)))
     @Test fun protegeAdministrador() = assertTrue(Rules.isAdminScreen("x.DeviceAdminAdd", true, true))
 
     @Test fun liberaPorCincoMinutos() {
         val unlock = Rules.newUnlock("app", start)
-        assertFalse(Rules.isBlocked("app", block, unlock, after(Rules.UNLOCK_TIME - 1), "tel"))
-        assertTrue(Rules.isBlocked("app", block, unlock, after(Rules.UNLOCK_TIME), "tel"))
+        assertNull(reason(blocked.copy(unlock = unlock), after(Rules.UNLOCK_TIME - 1)))
+        assertNotNull(reason(blocked.copy(unlock = unlock), after(Rules.UNLOCK_TIME)))
     }
     @Test fun limiteDeDoisAteAs6h() {
         val window = Rules.newQuotaWindow(start, java.util.TimeZone.getTimeZone("UTC"))
         assertEquals(6 * 60 * 60 * 1000L, window.endWall)
         assertEquals(0, Rules.unlocksLeft(2, window, start))
         assertEquals(2, Rules.unlocksLeft(2, window, after(6 * 60 * 60 * 1000L)))
+    }
+
+    @Test fun horarioELimiteDoApp() {
+        assertEquals(Reason(420, listOf("app")), reason(AppRules("app", schedule = night)))
+        assertEquals(Reason(90, listOf("app")), reason(AppRules("app", limitLeft = 90)))
+    }
+    @Test fun geralBloqueiaMenosIsentos() {
+        assertEquals(Reason(420, listOf(ALL)), reason(AppRules("app"), general = night))
+        assertNull(reason(AppRules("app"), general = night, exempt = true))
+    }
+    @Test fun isentoDoGeralAindaTemRegraPropria() =
+        assertEquals(listOf("app"), reason(blocked, general = night, exempt = true)?.keys)
+    @Test fun senhaPrecisaLiberarTodosOsMotivos() {
+        assertEquals(Reason(1440, listOf("app", ALL)), reason(blocked, general = night))
+        val unlock = Rules.newUnlock(ALL, start)
+        assertNull(reason(AppRules("app"), general = night, generalUnlock = unlock))
+        assertEquals(listOf("app"), reason(blocked, general = night, generalUnlock = unlock)?.keys)
+    }
+    @Test fun appRetiradoSoSaiDoProximoBloqueio() {
+        val app = AppRules("app", freeFrom = 101)
+        assertNotNull(reason(app, general = night, today = 101, minute = 60))
+        assertNull(reason(app, general = night, today = 101))
+    }
+    @Test fun horarioNovoNaoEncurtaOBloqueioDeOntem() {
+        val changed = night + Version(101, Window(0, 5 * 60))
+        assertEquals(Reason(300, listOf(ALL)),
+            reason(AppRules("app", freeFrom = 101), general = changed, today = 101, minute = 60))
     }
 }

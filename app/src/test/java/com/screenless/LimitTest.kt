@@ -2,6 +2,7 @@ package com.screenless
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.util.TimeZone
 
 class LimitTest {
     private val v = LimitRules.change(emptyList(), 30, 100)
@@ -17,4 +18,13 @@ class LimitTest {
 
     @Test fun apagarValeAmanha() =
         assertEquals(30, Schedule.at(LimitRules.change(v, null, 100), 100)?.start)
+
+    @Test fun cicloSoMudaQuandoOUsoZera() {
+        val utc = TimeZone.getTimeZone("UTC")
+        val hour = 60 * 60 * 1000L
+        fun day(h: Long) = Rules.cycleDay(Rules.newQuotaWindow(Now(h * hour, 0, 1), utc), utc)
+        assertEquals(10L, day(10 * 24 + 23))
+        assertEquals(10L, day(11 * 24 + 5))
+        assertEquals(11L, day(11 * 24 + 6))
+    }
 }
