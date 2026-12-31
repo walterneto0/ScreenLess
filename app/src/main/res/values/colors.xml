@@ -1,5 +1,5 @@
 <resources>
-    <color name="icon_background">#05F320</color>
+    <color name="icon_background">#02F714</color>
     <!-- Diálogos nativos; o Compose usa Theme.kt -->
     <color name="background">#FFFFFF</color>
     <color name="accent">#2F7438</color>
