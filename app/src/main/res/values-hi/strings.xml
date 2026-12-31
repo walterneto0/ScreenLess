@@ -87,6 +87,44 @@
     <string name="hours">%d घं॰</string>
     <string name="minutes">%d मि॰</string>
     <string name="hours_minutes">%1$d घं॰ %2$d मि॰</string>
+    <string name="screen_time">स्क्रीन टाइम</string>
+    <string name="usage_access">इस्तेमाल का डेटा</string>
+    <string name="usage_access_note">अपना स्क्रीन टाइम देखने के लिए अनुमति दें। डेटा इसी फ़ोन में रहता है।</string>
+    <string name="day">दिन</string>
+    <string name="week">हफ़्ता</string>
+    <string name="month">महीना</string>
+    <string name="today">आज</string>
+    <string name="daily_average">रोज़ का औसत</string>
+    <string name="usage_less">पिछली अवधि से %s कम</string>
+    <string name="usage_more">पिछली अवधि से %s ज़्यादा</string>
+    <string name="usage_since">%s से डेटा। Android सिर्फ़ कुछ दिन रखता है; बाकी अब से ScreenLess सेव करेगा।</string>
+    <string name="usage_none">इस्तेमाल नहीं हुआ</string>
+    <string name="rules">नियम</string>
+    <string name="your_use">आपका इस्तेमाल</string>
+    <string name="comparison">तुलना</string>
+    <string name="comparison_wait">एक पूरे दिन का डेटा मिलने पर तुलना दिखेगी।</string>
+    <string name="days_counted">रोज़ का औसत, गिने गए पूरे दिन: %d</string>
+    <string name="you">आप</string>
+    <string name="study_before">अध्ययन से पहले छात्र</string>
+    <string name="study_during">वही छात्र, सीमा के साथ</string>
+    <string name="study_text">%1$d छात्रों ने तीन हफ़्ते तक फ़ोन को दिन में ज़्यादा से ज़्यादा %2$s इस्तेमाल करने की कोशिश की। अवसाद के लक्षण %3$s, अनिद्रा %4$s और तनाव %5$s घटा। इस्तेमाल फिर बढ़ने पर सुधार खत्म हो गया।</string>
+    <string name="pace">इस रफ़्तार से</string>
+    <string name="pace_month">एक महीने में</string>
+    <string name="pace_year">एक साल में</string>
+    <string name="pace_year_note">दिन में %s जागने के हिसाब से</string>
+    <string name="night_use">रात में इस्तेमाल</string>
+    <string name="night_note">%1$s से %2$s के बीच रोज़ का औसत। नींद के विशेषज्ञ सोने से कम से कम %3$s पहले फ़ोन रखने की सलाह देते हैं।</string>
+    <string name="unlocks_day">फ़ोन अनलॉक</string>
+    <string name="signs">घंटों से ज़्यादा अहम संकेत</string>
+    <string name="sign_anxiety">फ़ोन पास न होने पर बेचैनी</string>
+    <string name="sign_control">जितना सोचा था उससे ज़्यादा इस्तेमाल</string>
+    <string name="sign_neglect">दूसरे काम छोड़ देना</string>
+    <string name="sign_more">लगातार ज़्यादा समय की ज़रूरत</string>
+    <string name="sign_harm">नुकसान होने पर भी जारी रखना</string>
+    <string name="signs_note">%2$d अध्ययनों की समीक्षा के मुताबिक करीब %1$s युवाओं में समस्या वाला इस्तेमाल दिखता है। अगर ये संकेत आपकी ज़िंदगी पर असर डाल रहे हैं, तो किसी स्वास्थ्य विशेषज्ञ से बात करें।</string>
+    <string name="caution">जो अभी तय नहीं है</string>
+    <string name="caution_text">%s से ज़्यादा वयस्कों के अध्ययन में चार हफ़्तों में फ़ोन के इस्तेमाल और मूड के बीच बहुत कम संबंध मिला। यह जानकारी है, निदान नहीं।</string>
+    <string name="sources">स्रोत</string>
     <plurals name="apps_blocked">
         <item quantity="one">%d ऐप्लिकेशन ब्लॉक है</item>
         <item quantity="other">%d ऐप्लिकेशन ब्लॉक हैं</item>
@@ -94,5 +132,17 @@
     <plurals name="unlocks_left">
         <item quantity="one">आज %d अनलॉक बाकी</item>
         <item quantity="other">आज %d अनलॉक बाकी</item>
+    </plurals>
+    <plurals name="opens">
+        <item quantity="one">%d बार खोला गया</item>
+        <item quantity="other">%d बार खोला गया</item>
+    </plurals>
+    <plurals name="unlocks_total">
+        <item quantity="one">%d अनलॉक</item>
+        <item quantity="other">%d अनलॉक</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="one">%d दिन</item>
+        <item quantity="other">%d दिन</item>
     </plurals>
 </resources>

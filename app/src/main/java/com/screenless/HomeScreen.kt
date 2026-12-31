@@ -52,9 +52,12 @@ data class HomeState(
     val videos: List<VideoStatus>, val apps: List<AppStatus>
 )
 
+/** Opened with the whole phone's time today, null while unknown. */
+class UsageEntry(val today: Long?, val open: () -> Unit)
+
 @Composable
 fun HomeScreen(
-    state: HomeState, query: String, onQuery: (String) -> Unit, list: LazyListState,
+    state: HomeState, usage: UsageEntry, query: String, onQuery: (String) -> Unit, list: LazyListState,
     openApp: (String) -> Unit, openSettings: () -> Unit, fix: Fix, setVideo: (ShortVideo, Boolean) -> Unit
 ) {
     BackHandler(query.isNotEmpty()) { onQuery("") }
@@ -64,7 +67,7 @@ fun HomeScreen(
         val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         val padding = PaddingValues(bottom = bottom + 16.dp)
         if (query.isBlank()) {
-            LazyColumn(Modifier.fillMaxSize(), list, padding) { overview(state, openApp, fix, setVideo) }
+            LazyColumn(Modifier.fillMaxSize(), list, padding) { overview(state, usage, openApp, fix, setVideo) }
         } else {
             // Separate list: clearing the search restores the home scroll position
             LazyColumn(Modifier.fillMaxSize(), rememberLazyListState(), padding) {
@@ -119,12 +122,14 @@ private fun SearchField(query: String, onQuery: (String) -> Unit) {
 }
 
 private fun LazyListScope.overview(
-    state: HomeState, openApp: (String) -> Unit, fix: Fix, setVideo: (ShortVideo, Boolean) -> Unit
+    state: HomeState, usage: UsageEntry, openApp: (String) -> Unit, fix: Fix, setVideo: (ShortVideo, Boolean) -> Unit
 ) {
     if (state.missing.essential) {
         item { Section(stringResource(R.string.needs_setup)) }
         item { EssentialLines(state.missing, fix) }
     }
+    item { Section(stringResource(R.string.today)) }
+    item { Line(stringResource(R.string.screen_time), value = usage.today?.let { spent(it) }, onClick = usage.open) }
     item { Section(stringResource(R.string.blocks)) }
     item(ALL) { Line(stringResource(R.string.whole_phone),
         value = state.general?.let { LocalContext.current.windowText(it) } ?: stringResource(R.string.no_schedule)) { openApp(ALL) } }

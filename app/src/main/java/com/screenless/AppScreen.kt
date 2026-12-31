@@ -56,7 +56,10 @@ private enum class Ask { Window, Limit, Day }
 private fun limitText(minutes: Int?) = minutes?.let { durationText(it.toLong()) } ?: stringResource(R.string.no_limit)
 
 @Composable
-fun AppScreen(state: RuleState, actions: RuleActions, back: () -> Unit) {
+fun AppScreen(
+    state: RuleState, actions: RuleActions, usage: UsageData?, allowed: Boolean, period: Period, onPeriod: (Period) -> Unit,
+    fix: Fix, back: () -> Unit
+) {
     BackHandler(onBack = back)
     var ask by rememberSaveable { mutableStateOf<Ask?>(null) }
     val app = state.app
@@ -74,6 +77,11 @@ fun AppScreen(state: RuleState, actions: RuleActions, back: () -> Unit) {
             state.left?.let {
                 Text(stringResource(R.string.blocked_for, durationText(it)), Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                     color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleMedium)
+            }
+            if (app != null) {
+                if (!allowed) Group(listOf(usageAccessRow(fix)))
+                usage?.let { UsageSummary(it, app.pkg, period, onPeriod) }
+                Section(stringResource(R.string.rules))
             }
             Line(stringResource(R.string.blocked_hours),
                 if (state.nextWindow == state.window) null

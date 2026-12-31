@@ -87,6 +87,44 @@
     <string name="hours">%d h</string>
     <string name="minutes">%d min</string>
     <string name="hours_minutes">%1$d h %2$d min</string>
+    <string name="screen_time">Tiempo de uso</string>
+    <string name="usage_access">Datos de uso</string>
+    <string name="usage_access_note">Permite el acceso para ver tu tiempo de uso. Los datos se quedan en este teléfono.</string>
+    <string name="day">Día</string>
+    <string name="week">Semana</string>
+    <string name="month">Mes</string>
+    <string name="today">Hoy</string>
+    <string name="daily_average">Media diaria</string>
+    <string name="usage_less">%s menos que en el período anterior</string>
+    <string name="usage_more">%s más que en el período anterior</string>
+    <string name="usage_since">Datos desde el %s. Android solo guarda unos días; ScreenLess guarda el resto a partir de ahora.</string>
+    <string name="usage_none">Sin uso</string>
+    <string name="rules">Reglas</string>
+    <string name="your_use">Tu uso</string>
+    <string name="comparison">Comparación</string>
+    <string name="comparison_wait">La comparación aparece tras un día completo de datos.</string>
+    <string name="days_counted">Media diaria, días completos contados: %d</string>
+    <string name="you">Tú</string>
+    <string name="study_before">Estudiantes antes de un estudio</string>
+    <string name="study_during">Los mismos estudiantes, limitando el uso</string>
+    <string name="study_text">%1$d estudiantes intentaron usar el teléfono como máximo %2$s al día durante tres semanas. Los síntomas de depresión bajaron un %3$s, los de insomnio un %4$s y el estrés un %5$s. Cuando el uso volvió a subir, la mejora se perdió.</string>
+    <string name="pace">A este ritmo</string>
+    <string name="pace_month">En un mes</string>
+    <string name="pace_year">En un año</string>
+    <string name="pace_year_note">Contando días de %s despierto</string>
+    <string name="night_use">Uso nocturno</string>
+    <string name="night_note">Media diaria entre las %1$s y las %2$s. Los especialistas en sueño sugieren dejar el teléfono al menos %3$s antes de dormir.</string>
+    <string name="unlocks_day">Desbloqueos del teléfono</string>
+    <string name="signs">Señales que importan más que las horas</string>
+    <string name="sign_anxiety">Ansiedad cuando no tienes el teléfono cerca</string>
+    <string name="sign_control">Usarlo más de lo que querías</string>
+    <string name="sign_neglect">Dejar de lado otras actividades</string>
+    <string name="sign_more">Necesitar cada vez más tiempo</string>
+    <string name="sign_harm">Seguir aunque te haga daño</string>
+    <string name="signs_note">Alrededor del %1$s de los jóvenes tiene un uso problemático, según una revisión de %2$d estudios. Si estas señales afectan tu vida, habla con un profesional de la salud.</string>
+    <string name="caution">Lo que aún no está claro</string>
+    <string name="caution_text">Un estudio con más de %s adultos encontró poca relación entre el uso del teléfono y el ánimo en cuatro semanas. Esto es información, no un diagnóstico.</string>
+    <string name="sources">Fuentes</string>
     <plurals name="apps_blocked">
         <item quantity="one">%d app bloqueada</item>
         <item quantity="many">%d apps bloqueadas</item>
@@ -96,5 +134,20 @@
         <item quantity="one">%d desbloqueo restante hoy</item>
         <item quantity="many">%d desbloqueos restantes hoy</item>
         <item quantity="other">%d desbloqueos restantes hoy</item>
+    </plurals>
+    <plurals name="opens">
+        <item quantity="one">Abierta %d vez</item>
+        <item quantity="many">Abierta %d veces</item>
+        <item quantity="other">Abierta %d veces</item>
+    </plurals>
+    <plurals name="unlocks_total">
+        <item quantity="one">%d desbloqueo</item>
+        <item quantity="many">%d desbloqueos</item>
+        <item quantity="other">%d desbloqueos</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="one">%d día</item>
+        <item quantity="many">%d días</item>
+        <item quantity="other">%d días</item>
     </plurals>
 </resources>

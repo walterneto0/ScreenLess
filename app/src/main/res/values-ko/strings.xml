@@ -87,10 +87,57 @@
     <string name="hours">%d시간</string>
     <string name="minutes">%d분</string>
     <string name="hours_minutes">%1$d시간 %2$d분</string>
+    <string name="screen_time">사용 시간</string>
+    <string name="usage_access">사용 데이터</string>
+    <string name="usage_access_note">사용 시간을 보려면 액세스를 허용하세요. 데이터는 이 휴대전화에만 저장됩니다.</string>
+    <string name="day">일</string>
+    <string name="week">주</string>
+    <string name="month">월</string>
+    <string name="today">오늘</string>
+    <string name="daily_average">일일 평균</string>
+    <string name="usage_less">이전 기간보다 %s 적음</string>
+    <string name="usage_more">이전 기간보다 %s 많음</string>
+    <string name="usage_since">%s부터의 데이터입니다. Android는 며칠만 보관하므로 나머지는 지금부터 ScreenLess가 저장합니다.</string>
+    <string name="usage_none">사용 안 함</string>
+    <string name="rules">규칙</string>
+    <string name="your_use">내 사용</string>
+    <string name="comparison">비교</string>
+    <string name="comparison_wait">하루치 데이터가 모두 쌓이면 비교가 표시됩니다.</string>
+    <string name="days_counted">일일 평균(집계한 날: %d)</string>
+    <string name="you">나</string>
+    <string name="study_before">연구 전 학생들</string>
+    <string name="study_during">사용을 제한한 같은 학생들</string>
+    <string name="study_text">학생 %1$d명이 3주 동안 휴대전화를 하루 %2$s 이내로 사용하려고 했습니다. 우울 증상은 %3$s, 불면은 %4$s, 스트레스는 %5$s 줄었습니다. 사용이 다시 늘자 개선 효과는 사라졌습니다.</string>
+    <string name="pace">이 속도라면</string>
+    <string name="pace_month">한 달에</string>
+    <string name="pace_year">1년에</string>
+    <string name="pace_year_note">하루 %s 깨어 있는 것으로 계산</string>
+    <string name="night_use">야간 사용</string>
+    <string name="night_note">%1$s부터 %2$s까지의 일일 평균입니다. 수면 전문가는 잠들기 최소 %3$s 전에 휴대전화를 내려놓으라고 권합니다.</string>
+    <string name="unlocks_day">휴대전화 잠금 해제</string>
+    <string name="signs">시간보다 더 중요한 신호</string>
+    <string name="sign_anxiety">휴대전화가 곁에 없으면 불안함</string>
+    <string name="sign_control">생각보다 오래 사용함</string>
+    <string name="sign_neglect">다른 활동을 소홀히 함</string>
+    <string name="sign_more">점점 더 많은 시간이 필요함</string>
+    <string name="sign_harm">해로운데도 계속 사용함</string>
+    <string name="signs_note">연구 %2$d건을 종합한 분석에 따르면 젊은 층의 약 %1$s가 문제적 사용을 보입니다. 이런 신호가 생활에 지장을 준다면 의료 전문가와 상담하세요.</string>
+    <string name="caution">아직 확실하지 않은 점</string>
+    <string name="caution_text">성인 %s명 이상을 조사한 연구에서 4주간 휴대전화 사용과 기분 사이의 관련성은 거의 없었습니다. 이는 정보일 뿐 진단이 아닙니다.</string>
+    <string name="sources">출처</string>
     <plurals name="apps_blocked">
         <item quantity="other">앱 %d개 차단됨</item>
     </plurals>
     <plurals name="unlocks_left">
         <item quantity="other">오늘 잠금 해제 %d회 남음</item>
+    </plurals>
+    <plurals name="opens">
+        <item quantity="other">%d회 열림</item>
+    </plurals>
+    <plurals name="unlocks_total">
+        <item quantity="other">잠금 해제 %d회</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="other">%d일</item>
     </plurals>
 </resources>

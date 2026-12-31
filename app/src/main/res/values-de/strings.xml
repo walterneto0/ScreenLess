@@ -87,6 +87,44 @@
     <string name="hours">%d Std.</string>
     <string name="minutes">%d Min.</string>
     <string name="hours_minutes">%1$d Std. %2$d Min.</string>
+    <string name="screen_time">Bildschirmzeit</string>
+    <string name="usage_access">Nutzungsdaten</string>
+    <string name="usage_access_note">Zugriff erlauben, um deine Bildschirmzeit zu sehen. Die Daten bleiben auf diesem Handy.</string>
+    <string name="day">Tag</string>
+    <string name="week">Woche</string>
+    <string name="month">Monat</string>
+    <string name="today">Heute</string>
+    <string name="daily_average">Tagesdurchschnitt</string>
+    <string name="usage_less">%s weniger als im Zeitraum davor</string>
+    <string name="usage_more">%s mehr als im Zeitraum davor</string>
+    <string name="usage_since">Daten seit %s. Android behält nur wenige Tage; ScreenLess speichert den Rest ab jetzt.</string>
+    <string name="usage_none">Keine Nutzung</string>
+    <string name="rules">Regeln</string>
+    <string name="your_use">Deine Nutzung</string>
+    <string name="comparison">Vergleich</string>
+    <string name="comparison_wait">Der Vergleich erscheint nach einem vollen Tag mit Daten.</string>
+    <string name="days_counted">Tagesdurchschnitt, gezählte volle Tage: %d</string>
+    <string name="you">Du</string>
+    <string name="study_before">Studierende vor einer Studie</string>
+    <string name="study_during">Dieselben Studierenden, mit Limit</string>
+    <string name="study_text">%1$d Studierende versuchten drei Wochen lang, das Handy höchstens %2$s am Tag zu nutzen. Depressive Symptome sanken um %3$s, Schlafprobleme um %4$s und Stress um %5$s. Als die Nutzung wieder stieg, ging die Verbesserung verloren.</string>
+    <string name="pace">Bei diesem Tempo</string>
+    <string name="pace_month">In einem Monat</string>
+    <string name="pace_year">In einem Jahr</string>
+    <string name="pace_year_note">Gerechnet mit %s Wachzeit pro Tag</string>
+    <string name="night_use">Nutzung in der Nacht</string>
+    <string name="night_note">Tagesdurchschnitt zwischen %1$s und %2$s. Schlafexperten empfehlen, das Handy mindestens %3$s vor dem Schlafen wegzulegen.</string>
+    <string name="unlocks_day">Handy-Entsperrungen</string>
+    <string name="signs">Anzeichen, die mehr zählen als Stunden</string>
+    <string name="sign_anxiety">Unruhe, wenn das Handy nicht da ist</string>
+    <string name="sign_control">Es länger nutzen als geplant</string>
+    <string name="sign_neglect">Andere Aktivitäten vernachlässigen</string>
+    <string name="sign_more">Immer mehr Zeit brauchen</string>
+    <string name="sign_harm">Weitermachen, obwohl es schadet</string>
+    <string name="signs_note">Etwa %1$s der jungen Menschen zeigen laut einer Auswertung von %2$d Studien eine problematische Nutzung. Wenn diese Anzeichen dein Leben beeinträchtigen, sprich mit einer medizinischen Fachkraft.</string>
+    <string name="caution">Was noch offen ist</string>
+    <string name="caution_text">Eine Studie mit mehr als %s Erwachsenen fand über vier Wochen kaum einen Zusammenhang zwischen Handynutzung und Stimmung. Das ist eine Information, keine Diagnose.</string>
+    <string name="sources">Quellen</string>
     <plurals name="apps_blocked">
         <item quantity="one">%d App gesperrt</item>
         <item quantity="other">%d Apps gesperrt</item>
@@ -94,5 +132,17 @@
     <plurals name="unlocks_left">
         <item quantity="one">Heute noch %d Entsperrung</item>
         <item quantity="other">Heute noch %d Entsperrungen</item>
+    </plurals>
+    <plurals name="opens">
+        <item quantity="one">%d-mal geöffnet</item>
+        <item quantity="other">%d-mal geöffnet</item>
+    </plurals>
+    <plurals name="unlocks_total">
+        <item quantity="one">%d Entsperrung</item>
+        <item quantity="other">%d Entsperrungen</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="one">%d Tag</item>
+        <item quantity="other">%d Tage</item>
     </plurals>
 </resources>

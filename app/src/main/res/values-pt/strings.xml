@@ -87,6 +87,44 @@
     <string name="hours">%d h</string>
     <string name="minutes">%d min</string>
     <string name="hours_minutes">%1$d h %2$d min</string>
+    <string name="screen_time">Tempo de uso</string>
+    <string name="usage_access">Dados de uso</string>
+    <string name="usage_access_note">Permita o acesso para ver seu tempo de uso. Os dados ficam neste celular.</string>
+    <string name="day">Dia</string>
+    <string name="week">Semana</string>
+    <string name="month">Mês</string>
+    <string name="today">Hoje</string>
+    <string name="daily_average">Média diária</string>
+    <string name="usage_less">%s a menos que no período anterior</string>
+    <string name="usage_more">%s a mais que no período anterior</string>
+    <string name="usage_since">Dados desde %s. O Android guarda só alguns dias; o ScreenLess guarda o resto a partir de agora.</string>
+    <string name="usage_none">Sem uso</string>
+    <string name="rules">Regras</string>
+    <string name="your_use">Seu uso</string>
+    <string name="comparison">Comparação</string>
+    <string name="comparison_wait">A comparação aparece depois de um dia completo de dados.</string>
+    <string name="days_counted">Média diária, dias completos contados: %d</string>
+    <string name="you">Você</string>
+    <string name="study_before">Estudantes antes de um estudo</string>
+    <string name="study_during">Os mesmos estudantes, limitando o uso</string>
+    <string name="study_text">%1$d estudantes tentaram usar o celular por no máximo %2$s ao dia durante três semanas. Sintomas de depressão caíram %3$s, de insônia %4$s e estresse %5$s. Quando o uso voltou a subir, a melhora se perdeu.</string>
+    <string name="pace">Nesse ritmo</string>
+    <string name="pace_month">Em um mês</string>
+    <string name="pace_year">Em um ano</string>
+    <string name="pace_year_note">Contando dias de %s acordado</string>
+    <string name="night_use">Uso à noite</string>
+    <string name="night_note">Média diária entre %1$s e %2$s. Especialistas em sono sugerem largar o celular pelo menos %3$s antes de dormir.</string>
+    <string name="unlocks_day">Desbloqueios do celular</string>
+    <string name="signs">Sinais que importam mais que as horas</string>
+    <string name="sign_anxiety">Ansiedade quando o celular não está por perto</string>
+    <string name="sign_control">Usar mais do que pretendia</string>
+    <string name="sign_neglect">Deixar outras atividades de lado</string>
+    <string name="sign_more">Precisar de cada vez mais tempo</string>
+    <string name="sign_harm">Continuar mesmo quando faz mal</string>
+    <string name="signs_note">Cerca de %1$s dos jovens têm uso problemático, segundo uma revisão de %2$d estudos. Se esses sinais atrapalham sua vida, converse com um profissional de saúde.</string>
+    <string name="caution">O que ainda é incerto</string>
+    <string name="caution_text">Um estudo com mais de %s adultos encontrou pouca relação entre uso do celular e humor em quatro semanas. Isto é informação, não um diagnóstico.</string>
+    <string name="sources">Fontes</string>
     <plurals name="apps_blocked">
         <item quantity="one">%d app bloqueado</item>
         <item quantity="many">%d apps bloqueados</item>
@@ -96,5 +134,20 @@
         <item quantity="one">%d desbloqueio restante hoje</item>
         <item quantity="many">%d desbloqueios restantes hoje</item>
         <item quantity="other">%d desbloqueios restantes hoje</item>
+    </plurals>
+    <plurals name="opens">
+        <item quantity="one">Aberto %d vez</item>
+        <item quantity="many">Aberto %d vezes</item>
+        <item quantity="other">Aberto %d vezes</item>
+    </plurals>
+    <plurals name="unlocks_total">
+        <item quantity="one">%d desbloqueio</item>
+        <item quantity="many">%d desbloqueios</item>
+        <item quantity="other">%d desbloqueios</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="one">%d dia</item>
+        <item quantity="many">%d dias</item>
+        <item quantity="other">%d dias</item>
     </plurals>
 </resources>

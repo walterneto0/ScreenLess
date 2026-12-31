@@ -87,6 +87,44 @@
     <string name="hours">%d ч</string>
     <string name="minutes">%d мин</string>
     <string name="hours_minutes">%1$d ч %2$d мин</string>
+    <string name="screen_time">Экранное время</string>
+    <string name="usage_access">Данные об использовании</string>
+    <string name="usage_access_note">Разрешите доступ, чтобы видеть экранное время. Данные остаются на этом телефоне.</string>
+    <string name="day">День</string>
+    <string name="week">Неделя</string>
+    <string name="month">Месяц</string>
+    <string name="today">Сегодня</string>
+    <string name="daily_average">В среднем за день</string>
+    <string name="usage_less">На %s меньше, чем в прошлый период</string>
+    <string name="usage_more">На %s больше, чем в прошлый период</string>
+    <string name="usage_since">Данные с %s. Android хранит только несколько дней; остальное ScreenLess сохраняет с этого момента.</string>
+    <string name="usage_none">Не использовалось</string>
+    <string name="rules">Правила</string>
+    <string name="your_use">Ваше время</string>
+    <string name="comparison">Сравнение</string>
+    <string name="comparison_wait">Сравнение появится после одного полного дня данных.</string>
+    <string name="days_counted">В среднем за день, учтено полных дней: %d</string>
+    <string name="you">Вы</string>
+    <string name="study_before">Студенты до исследования</string>
+    <string name="study_during">Те же студенты с ограничением</string>
+    <string name="study_text">Участников: %1$d. Студенты три недели старались пользоваться телефоном не больше %2$s в день. Симптомы депрессии снизились на %3$s, бессонницы на %4$s, стресс на %5$s. Когда время снова выросло, улучшение исчезло.</string>
+    <string name="pace">В таком темпе</string>
+    <string name="pace_month">За месяц</string>
+    <string name="pace_year">За год</string>
+    <string name="pace_year_note">Если считать по %s бодрствования в день</string>
+    <string name="night_use">Использование ночью</string>
+    <string name="night_note">В среднем за день с %1$s до %2$s. Специалисты по сну советуют откладывать телефон минимум за %3$s до сна.</string>
+    <string name="unlocks_day">Разблокировки телефона</string>
+    <string name="signs">Признаки важнее часов</string>
+    <string name="sign_anxiety">Тревога, когда телефона нет рядом</string>
+    <string name="sign_control">Пользуетесь дольше, чем собирались</string>
+    <string name="sign_neglect">Забрасываете другие занятия</string>
+    <string name="sign_more">Нужно всё больше времени</string>
+    <string name="sign_harm">Продолжаете, даже когда это вредит</string>
+    <string name="signs_note">Примерно у %1$s молодых людей использование проблемное (обзор исследований, всего %2$d). Если эти признаки мешают вам жить, поговорите с врачом или психологом.</string>
+    <string name="caution">Что пока неясно</string>
+    <string name="caution_text">Исследование (взрослых участников: более %s) почти не нашло связи между телефоном и настроением за четыре недели. Это информация, а не диагноз.</string>
+    <string name="sources">Источники</string>
     <plurals name="apps_blocked">
         <item quantity="one">Заблокировано %d приложение</item>
         <item quantity="few">Заблокировано %d приложения</item>
@@ -98,5 +136,23 @@
         <item quantity="few">Сегодня осталось %d разблокировки</item>
         <item quantity="many">Сегодня осталось %d разблокировок</item>
         <item quantity="other">Сегодня осталось %d разблокировки</item>
+    </plurals>
+    <plurals name="opens">
+        <item quantity="one">Открыто %d раз</item>
+        <item quantity="few">Открыто %d раза</item>
+        <item quantity="many">Открыто %d раз</item>
+        <item quantity="other">Открыто %d раза</item>
+    </plurals>
+    <plurals name="unlocks_total">
+        <item quantity="one">%d разблокировка</item>
+        <item quantity="few">%d разблокировки</item>
+        <item quantity="many">%d разблокировок</item>
+        <item quantity="other">%d разблокировки</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="one">%d день</item>
+        <item quantity="few">%d дня</item>
+        <item quantity="many">%d дней</item>
+        <item quantity="other">%d дня</item>
     </plurals>
 </resources>

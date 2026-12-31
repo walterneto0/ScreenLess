@@ -87,10 +87,57 @@
     <string name="hours">%d jam</string>
     <string name="minutes">%d mnt</string>
     <string name="hours_minutes">%1$d jam %2$d mnt</string>
+    <string name="screen_time">Waktu pemakaian</string>
+    <string name="usage_access">Data pemakaian</string>
+    <string name="usage_access_note">Izinkan akses untuk melihat waktu pemakaian Anda. Data tetap di ponsel ini.</string>
+    <string name="day">Hari</string>
+    <string name="week">Minggu</string>
+    <string name="month">Bulan</string>
+    <string name="today">Hari ini</string>
+    <string name="daily_average">Rata-rata harian</string>
+    <string name="usage_less">%s lebih sedikit dari periode sebelumnya</string>
+    <string name="usage_more">%s lebih banyak dari periode sebelumnya</string>
+    <string name="usage_since">Data sejak %s. Android hanya menyimpan beberapa hari; ScreenLess menyimpan sisanya mulai sekarang.</string>
+    <string name="usage_none">Tidak dipakai</string>
+    <string name="rules">Aturan</string>
+    <string name="your_use">Pemakaian Anda</string>
+    <string name="comparison">Perbandingan</string>
+    <string name="comparison_wait">Perbandingan muncul setelah ada data satu hari penuh.</string>
+    <string name="days_counted">Rata-rata harian, hari penuh yang dihitung: %d</string>
+    <string name="you">Anda</string>
+    <string name="study_before">Mahasiswa sebelum penelitian</string>
+    <string name="study_during">Mahasiswa yang sama, membatasi pemakaian</string>
+    <string name="study_text">%1$d mahasiswa mencoba memakai ponsel paling lama %2$s sehari selama tiga minggu. Gejala depresi turun %3$s, insomnia %4$s, dan stres %5$s. Saat pemakaian naik lagi, perbaikannya hilang.</string>
+    <string name="pace">Dengan laju ini</string>
+    <string name="pace_month">Dalam sebulan</string>
+    <string name="pace_year">Dalam setahun</string>
+    <string name="pace_year_note">Dihitung dengan %s terjaga per hari</string>
+    <string name="night_use">Pemakaian malam hari</string>
+    <string name="night_note">Rata-rata harian antara %1$s dan %2$s. Ahli tidur menyarankan meletakkan ponsel setidaknya %3$s sebelum tidur.</string>
+    <string name="unlocks_day">Buka kunci ponsel</string>
+    <string name="signs">Tanda yang lebih penting daripada jumlah jam</string>
+    <string name="sign_anxiety">Cemas saat ponsel tidak ada di dekat Anda</string>
+    <string name="sign_control">Memakai lebih lama dari yang diniatkan</string>
+    <string name="sign_neglect">Mengabaikan kegiatan lain</string>
+    <string name="sign_more">Butuh waktu yang makin lama</string>
+    <string name="sign_harm">Tetap memakai walau merugikan</string>
+    <string name="signs_note">Sekitar %1$s anak muda memakai ponsel secara bermasalah, menurut tinjauan atas %2$d penelitian. Jika tanda ini mengganggu hidup Anda, bicaralah dengan tenaga kesehatan.</string>
+    <string name="caution">Yang belum pasti</string>
+    <string name="caution_text">Penelitian pada lebih dari %s orang dewasa menemukan sedikit kaitan antara pemakaian ponsel dan suasana hati selama empat minggu. Ini informasi, bukan diagnosis.</string>
+    <string name="sources">Sumber</string>
     <plurals name="apps_blocked">
         <item quantity="other">%d aplikasi diblokir</item>
     </plurals>
     <plurals name="unlocks_left">
         <item quantity="other">Sisa %d kali buka blokir hari ini</item>
+    </plurals>
+    <plurals name="opens">
+        <item quantity="other">Dibuka %d kali</item>
+    </plurals>
+    <plurals name="unlocks_total">
+        <item quantity="other">%d kali buka kunci</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="other">%d hari</item>
     </plurals>
 </resources>

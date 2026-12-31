@@ -16,12 +16,15 @@ import android.view.accessibility.AccessibilityManager
 
 /** What still has to be granted for blocking to work. */
 data class Missing(val accessibility: Boolean, val admin: Boolean, val popup: Boolean,
-    val notices: Boolean, val restart: Boolean, val battery: Boolean)
+    val notices: Boolean, val restart: Boolean, val battery: Boolean, val usage: Boolean)
 
 class Permissions(private val context: Context) {
     fun missing() = Missing(!accessibility(), !admin(), !popup(),
         !context.getSystemService(NotificationManager::class.java).areNotificationsEnabled(), !Keeper(context).canRestart(),
-        !context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName))
+        !context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName), !usage())
+
+    fun usage() = context.getSystemService(AppOpsManager::class.java).checkOpNoThrow(
+        AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName) == AppOpsManager.MODE_ALLOWED
 
     private fun accessibility() = context.getSystemService(AccessibilityManager::class.java)
         .getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
@@ -61,6 +64,12 @@ class Permissions(private val context: Context) {
 
     fun openBatterySettings() = try {
         context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+    } catch (e: ActivityNotFoundException) {
+        openSettings()
+    }
+
+    fun openUsageSettings() = try {
+        context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
     } catch (e: ActivityNotFoundException) {
         openSettings()
     }

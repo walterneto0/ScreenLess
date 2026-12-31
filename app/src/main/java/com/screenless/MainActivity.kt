@@ -21,7 +21,9 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -30,8 +32,9 @@ import kotlinx.coroutines.withContext
 private const val HOME = "home"
 private const val SETTINGS = "settings"
 private const val LANGUAGE = "language"
+private const val USAGE = "usage"
 
-/** One activity: home, settings, language and the rules of one app (or the whole phone). */
+/** One activity: home, settings, language, screen time and the rules of one app (or the whole phone). */
 class MainActivity : ComponentActivity() {
     private val policy by lazy { Policy(this) }
     private val permissions by lazy { Permissions(this) }
@@ -60,11 +63,25 @@ class MainActivity : ComponentActivity() {
                 policy.apps().map { (pkg, name) -> AppInfo(pkg, name, policy.autoFree.contains(pkg)) }
             }
         }
+        // Where an app was opened from, to go back there
+        var origin by rememberSaveable { mutableStateOf(HOME) }
+        var period by rememberSaveable { mutableStateOf(Period.Day) }
+        val allowed = remember(tick) { permissions.usage() }
+        val usage by produceState<UsageData?>(null, allowed) {
+            if (!allowed) { value = null; return@produceState }
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (true) {
+                    value = withContext(Dispatchers.IO) { UsageReader(this@MainActivity).load() }
+                    delay(60_000)
+                }
+            }
+        }
         Crossfade(screen, animationSpec = tween(150), label = "screen") { shown ->
             when (shown) {
                 HOME -> HomeScreen(
-                    remember(tick, installed) { homeState(installed) }, query, { query = it }, list,
-                    openApp = { screen = it }, openSettings = { screen = SETTINGS }, fix,
+                    remember(tick, installed) { homeState(installed) },
+                    UsageEntry(usage?.time(ALL, usage!!.today)) { screen = USAGE }, query, { query = it }, list,
+                    openApp = { origin = HOME; screen = it }, openSettings = { screen = SETTINGS }, fix,
                     setVideo = { video, on -> if (on) videos.turnOn(video) else videos.turnOff(video); tick++ }
                 )
                 SETTINGS -> {
@@ -75,12 +92,17 @@ class MainActivity : ComponentActivity() {
                         cancel = { exit.cancel(); tick++ },
                         uninstall = ::uninstall, back = { screen = HOME })
                 }
+                USAGE -> UsageScreen(usage, allowed, period, { period = it },
+                    nameOf = { pkg -> installed.firstOrNull { it.pkg == pkg }?.name ?: label(pkg) },
+                    openApp = { pkg -> if (installed.any { it.pkg == pkg }) { origin = USAGE; screen = pkg } },
+                    fix, back = { screen = HOME })
                 LANGUAGE -> LanguageScreen(languages.current(), { languages.choose(this, it) }, back = { screen = SETTINGS })
                 else -> {
                     val app = installed.firstOrNull { it.pkg == shown }
                     // After being recreated, the screen waits for the app list
                     if (shown == ALL || app != null) AppScreen(
-                        remember(tick, app) { ruleState(shown, app) }, actions(shown) { tick++ }, back = { screen = HOME }
+                        remember(tick, app) { ruleState(shown, app) }, actions(shown) { tick++ },
+                        usage, allowed, period, { period = it }, fix, back = { screen = origin }
                     )
                 }
             }
@@ -92,6 +114,11 @@ class MainActivity : ComponentActivity() {
         videos.installed().map { VideoStatus(it, getString(it.nameRes), videos.blocked(it), videos.blocked(it) && videos.offFrom(it) != ShortRules.ON) },
         installed.map { AppStatus(it, policy.ownLeft(it.pkg), rule(it)) }
     )
+
+    /** Apps outside the list, such as Settings. null: uninstalled. */
+    private fun label(pkg: String) = runCatching {
+        packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
+    }.getOrNull()
 
     private fun rule(app: AppInfo): String? = listOfNotNull(
         Schedule.at(policy.versions(app.pkg), policy.today())?.let { windowText(it) },
@@ -131,6 +158,7 @@ class MainActivity : ComponentActivity() {
         override fun popup() = permissions.openPopupSettings()
         override fun notices() = permissions.openNoticeSettings()
         override fun battery() = permissions.openBatterySettings()
+        override fun usage() = permissions.openUsageSettings()
     }
 
     private fun askExit(done: () -> Unit) =

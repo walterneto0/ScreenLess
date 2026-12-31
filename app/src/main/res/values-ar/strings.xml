@@ -87,6 +87,44 @@
     <string name="hours">%d س</string>
     <string name="minutes">%d د</string>
     <string name="hours_minutes">%1$d س %2$d د</string>
+    <string name="screen_time">وقت الاستخدام</string>
+    <string name="usage_access">بيانات الاستخدام</string>
+    <string name="usage_access_note">اسمح بالوصول لرؤية وقت استخدامك. تبقى البيانات على هذا الهاتف.</string>
+    <string name="day">يوم</string>
+    <string name="week">أسبوع</string>
+    <string name="month">شهر</string>
+    <string name="today">اليوم</string>
+    <string name="daily_average">المتوسط اليومي</string>
+    <string name="usage_less">أقل بنسبة %s من الفترة السابقة</string>
+    <string name="usage_more">أكثر بنسبة %s من الفترة السابقة</string>
+    <string name="usage_since">البيانات منذ %s. يحتفظ Android ببضعة أيام فقط، ويحفظ ScreenLess الباقي من الآن.</string>
+    <string name="usage_none">لا استخدام</string>
+    <string name="rules">القواعد</string>
+    <string name="your_use">استخدامك</string>
+    <string name="comparison">المقارنة</string>
+    <string name="comparison_wait">تظهر المقارنة بعد يوم كامل من البيانات.</string>
+    <string name="days_counted">المتوسط اليومي، الأيام الكاملة المحسوبة: %d</string>
+    <string name="you">أنت</string>
+    <string name="study_before">طلاب قبل الدراسة</string>
+    <string name="study_during">الطلاب أنفسهم مع تقليل الاستخدام</string>
+    <string name="study_text">عدد المشاركين: %1$d. حاول الطلاب ألا يتجاوز استخدام الهاتف %2$s يوميًا لثلاثة أسابيع. انخفضت أعراض الاكتئاب بنسبة %3$s والأرق %4$s والتوتر %5$s. وعندما عاد الاستخدام للارتفاع زال التحسن.</string>
+    <string name="pace">بهذه الوتيرة</string>
+    <string name="pace_month">في الشهر</string>
+    <string name="pace_year">في السنة</string>
+    <string name="pace_year_note">باحتساب %s من اليقظة يوميًا</string>
+    <string name="night_use">الاستخدام ليلًا</string>
+    <string name="night_note">المتوسط اليومي بين %1$s و%2$s. ينصح خبراء النوم بترك الهاتف قبل النوم بما لا يقل عن %3$s.</string>
+    <string name="unlocks_day">مرات فتح قفل الهاتف</string>
+    <string name="signs">علامات أهم من عدد الساعات</string>
+    <string name="sign_anxiety">القلق عندما لا يكون الهاتف قريبًا</string>
+    <string name="sign_control">استخدامه أكثر مما نويت</string>
+    <string name="sign_neglect">إهمال أنشطة أخرى</string>
+    <string name="sign_more">الحاجة إلى وقت أطول باستمرار</string>
+    <string name="sign_harm">الاستمرار رغم الضرر</string>
+    <string name="signs_note">نحو %1$s من الشباب لديهم استخدام إشكالي وفق مراجعة لدراسات عددها %2$d. إذا كانت هذه العلامات تؤثر في حياتك، فتحدث مع مختص صحي.</string>
+    <string name="caution">ما لم يُحسم بعد</string>
+    <string name="caution_text">وجدت دراسة شملت أكثر من %s بالغ صلة ضعيفة بين استخدام الهاتف والمزاج خلال أربعة أسابيع. هذه معلومات وليست تشخيصًا.</string>
+    <string name="sources">المصادر</string>
     <plurals name="apps_blocked">
         <item quantity="zero">لا تطبيقات محظورة (%d)</item>
         <item quantity="one">تطبيق محظور واحد (%d)</item>
@@ -102,5 +140,29 @@
         <item quantity="few">تبقت %d مرات فتح اليوم</item>
         <item quantity="many">تبقت %d مرة فتح اليوم</item>
         <item quantity="other">تبقت %d مرة فتح اليوم</item>
+    </plurals>
+    <plurals name="opens">
+        <item quantity="zero">لم يُفتح (%d)</item>
+        <item quantity="one">فُتح مرة واحدة (%d)</item>
+        <item quantity="two">فُتح مرتين (%d)</item>
+        <item quantity="few">فُتح %d مرات</item>
+        <item quantity="many">فُتح %d مرة</item>
+        <item quantity="other">فُتح %d مرة</item>
+    </plurals>
+    <plurals name="unlocks_total">
+        <item quantity="zero">لا مرات فتح للقفل (%d)</item>
+        <item quantity="one">مرة فتح واحدة للقفل (%d)</item>
+        <item quantity="two">مرتا فتح للقفل (%d)</item>
+        <item quantity="few">%d مرات فتح للقفل</item>
+        <item quantity="many">%d مرة فتح للقفل</item>
+        <item quantity="other">%d مرة فتح للقفل</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="zero">%d يوم</item>
+        <item quantity="one">يوم واحد (%d)</item>
+        <item quantity="two">يومان (%d)</item>
+        <item quantity="few">%d أيام</item>
+        <item quantity="many">%d يومًا</item>
+        <item quantity="other">%d يوم</item>
     </plurals>
 </resources>

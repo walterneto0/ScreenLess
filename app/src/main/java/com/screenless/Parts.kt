@@ -101,7 +101,8 @@ fun Line(
 
 /** One row of a Group. extra goes below the detail, for what is not plain text. */
 class GroupRow(
-    @param:DrawableRes val icon: Int, val title: String, val detail: String? = null, val warns: Boolean = false,
+    @param:DrawableRes val icon: Int?, val title: String, val detail: String? = null, val warns: Boolean = false,
+    val value: String? = null,
     val danger: Boolean = false, val extra: (@Composable () -> Unit)? = null, val onClick: (() -> Unit)? = null
 )
 
@@ -121,7 +122,8 @@ fun Group(rows: List<GroupRow>) = Column(
             supportingContent = if (row.detail == null && row.extra == null) null else {
                 { Column { row.detail?.let { Text(it) }; row.extra?.invoke() } }
             },
-            leadingContent = { Icon(painterResource(row.icon), null) },
+            leadingContent = row.icon?.let { { Icon(painterResource(it), null) } },
+            trailingContent = row.value?.let { { Text(it, style = MaterialTheme.typography.bodyMedium) } },
             colors = ListItemDefaults.colors(
                 containerColor = colors.surfaceContainer,
                 headlineColor = if (row.danger) colors.error else colors.onSurface,

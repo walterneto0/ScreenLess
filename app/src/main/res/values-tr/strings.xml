@@ -87,6 +87,44 @@
     <string name="hours">%d sa</string>
     <string name="minutes">%d dk</string>
     <string name="hours_minutes">%1$d sa %2$d dk</string>
+    <string name="screen_time">Ekran süresi</string>
+    <string name="usage_access">Kullanım verileri</string>
+    <string name="usage_access_note">Ekran sürenizi görmek için erişime izin verin. Veriler bu telefonda kalır.</string>
+    <string name="day">Gün</string>
+    <string name="week">Hafta</string>
+    <string name="month">Ay</string>
+    <string name="today">Bugün</string>
+    <string name="daily_average">Günlük ortalama</string>
+    <string name="usage_less">Önceki döneme göre %s daha az</string>
+    <string name="usage_more">Önceki döneme göre %s daha fazla</string>
+    <string name="usage_since">Verilerin başlangıcı: %s. Android yalnızca birkaç günü saklar; ScreenLess gerisini bundan sonra kaydeder.</string>
+    <string name="usage_none">Kullanım yok</string>
+    <string name="rules">Kurallar</string>
+    <string name="your_use">Kullanımınız</string>
+    <string name="comparison">Karşılaştırma</string>
+    <string name="comparison_wait">Karşılaştırma, bir tam günlük veriden sonra görünür.</string>
+    <string name="days_counted">Günlük ortalama, sayılan tam gün: %d</string>
+    <string name="you">Siz</string>
+    <string name="study_before">Araştırma öncesi öğrenciler</string>
+    <string name="study_during">Aynı öğrenciler, kullanımı sınırlarken</string>
+    <string name="study_text">%1$d öğrenci üç hafta boyunca telefonu günde en fazla %2$s kullanmaya çalıştı. Depresyon belirtileri %3$s, uykusuzluk %4$s ve stres %5$s azaldı. Kullanım yeniden artınca iyileşme kayboldu.</string>
+    <string name="pace">Bu hızla</string>
+    <string name="pace_month">Bir ayda</string>
+    <string name="pace_year">Bir yılda</string>
+    <string name="pace_year_note">Uyanık geçen süre günde %s sayılarak</string>
+    <string name="night_use">Gece kullanımı</string>
+    <string name="night_note">%1$s ile %2$s arasındaki günlük ortalama. Uyku uzmanları telefonu yatmadan en az %3$s önce bırakmayı öneriyor.</string>
+    <string name="unlocks_day">Telefon kilidi açma</string>
+    <string name="signs">Saatlerden daha önemli belirtiler</string>
+    <string name="sign_anxiety">Telefon yanınızda olmayınca kaygı</string>
+    <string name="sign_control">Niyet ettiğinizden fazla kullanmak</string>
+    <string name="sign_neglect">Diğer etkinlikleri ihmal etmek</string>
+    <string name="sign_more">Giderek daha fazla süreye ihtiyaç duymak</string>
+    <string name="sign_harm">Zarar verse de sürdürmek</string>
+    <string name="signs_note">%2$d araştırmanın incelemesine göre gençlerin yaklaşık %1$s kadarında sorunlu kullanım var. Bu belirtiler hayatınızı etkiliyorsa bir sağlık uzmanıyla konuşun.</string>
+    <string name="caution">Henüz kesin olmayanlar</string>
+    <string name="caution_text">%s üzerinde yetişkinle yapılan bir araştırma, dört haftada telefon kullanımı ile ruh hâli arasında çok az bağ buldu. Bu bir bilgidir, tanı değildir.</string>
+    <string name="sources">Kaynaklar</string>
     <plurals name="apps_blocked">
         <item quantity="one">%d uygulama engellendi</item>
         <item quantity="other">%d uygulama engellendi</item>
@@ -94,5 +132,17 @@
     <plurals name="unlocks_left">
         <item quantity="one">Bugün %d kilit açma hakkı kaldı</item>
         <item quantity="other">Bugün %d kilit açma hakkı kaldı</item>
+    </plurals>
+    <plurals name="opens">
+        <item quantity="one">%d kez açıldı</item>
+        <item quantity="other">%d kez açıldı</item>
+    </plurals>
+    <plurals name="unlocks_total">
+        <item quantity="one">%d kilit açma</item>
+        <item quantity="other">%d kilit açma</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="one">%d gün</item>
+        <item quantity="other">%d gün</item>
     </plurals>
 </resources>

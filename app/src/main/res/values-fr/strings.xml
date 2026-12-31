@@ -87,6 +87,44 @@
     <string name="hours">%d h</string>
     <string name="minutes">%d min</string>
     <string name="hours_minutes">%1$d h %2$d min</string>
+    <string name="screen_time">Temps d\'écran</string>
+    <string name="usage_access">Données d\'utilisation</string>
+    <string name="usage_access_note">Autorisez l\'accès pour voir votre temps d\'écran. Les données restent sur ce téléphone.</string>
+    <string name="day">Jour</string>
+    <string name="week">Semaine</string>
+    <string name="month">Mois</string>
+    <string name="today">Aujourd\'hui</string>
+    <string name="daily_average">Moyenne quotidienne</string>
+    <string name="usage_less">%s de moins que la période précédente</string>
+    <string name="usage_more">%s de plus que la période précédente</string>
+    <string name="usage_since">Données depuis le %s. Android ne garde que quelques jours ; ScreenLess garde la suite à partir de maintenant.</string>
+    <string name="usage_none">Aucune utilisation</string>
+    <string name="rules">Règles</string>
+    <string name="your_use">Votre utilisation</string>
+    <string name="comparison">Comparaison</string>
+    <string name="comparison_wait">La comparaison apparaît après une journée complète de données.</string>
+    <string name="days_counted">Moyenne quotidienne, jours complets comptés : %d</string>
+    <string name="you">Vous</string>
+    <string name="study_before">Étudiants avant une étude</string>
+    <string name="study_during">Les mêmes étudiants, en se limitant</string>
+    <string name="study_text">%1$d étudiants ont essayé d\'utiliser le téléphone au plus %2$s par jour pendant trois semaines. Les symptômes de dépression ont baissé de %3$s, l\'insomnie de %4$s et le stress de %5$s. Quand l\'utilisation a remonté, l\'amélioration a disparu.</string>
+    <string name="pace">À ce rythme</string>
+    <string name="pace_month">En un mois</string>
+    <string name="pace_year">En un an</string>
+    <string name="pace_year_note">En comptant des journées de %s éveillé</string>
+    <string name="night_use">Utilisation la nuit</string>
+    <string name="night_note">Moyenne quotidienne entre %1$s et %2$s. Les spécialistes du sommeil conseillent de poser le téléphone au moins %3$s avant de dormir.</string>
+    <string name="unlocks_day">Déverrouillages du téléphone</string>
+    <string name="signs">Des signes plus importants que les heures</string>
+    <string name="sign_anxiety">Anxiété quand le téléphone n\'est pas là</string>
+    <string name="sign_control">L\'utiliser plus que prévu</string>
+    <string name="sign_neglect">Délaisser d\'autres activités</string>
+    <string name="sign_more">Avoir besoin de toujours plus de temps</string>
+    <string name="sign_harm">Continuer même quand cela fait du mal</string>
+    <string name="signs_note">Environ %1$s des jeunes ont une utilisation problématique, selon une analyse de %2$d études. Si ces signes perturbent votre vie, parlez-en à un professionnel de santé.</string>
+    <string name="caution">Ce qui reste incertain</string>
+    <string name="caution_text">Une étude sur plus de %s adultes a trouvé peu de lien entre le téléphone et l\'humeur sur quatre semaines. Ceci est une information, pas un diagnostic.</string>
+    <string name="sources">Sources</string>
     <plurals name="apps_blocked">
         <item quantity="one">%d appli bloquée</item>
         <item quantity="many">%d applis bloquées</item>
@@ -96,5 +134,20 @@
         <item quantity="one">%d déblocage restant aujourd\'hui</item>
         <item quantity="many">%d déblocages restants aujourd\'hui</item>
         <item quantity="other">%d déblocages restants aujourd\'hui</item>
+    </plurals>
+    <plurals name="opens">
+        <item quantity="one">Ouverte %d fois</item>
+        <item quantity="many">Ouverte %d fois</item>
+        <item quantity="other">Ouverte %d fois</item>
+    </plurals>
+    <plurals name="unlocks_total">
+        <item quantity="one">%d déverrouillage</item>
+        <item quantity="many">%d déverrouillages</item>
+        <item quantity="other">%d déverrouillages</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="one">%d jour</item>
+        <item quantity="many">%d jours</item>
+        <item quantity="other">%d jours</item>
     </plurals>
 </resources>

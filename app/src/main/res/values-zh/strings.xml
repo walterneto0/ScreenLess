@@ -87,10 +87,57 @@
     <string name="hours">%d 小时</string>
     <string name="minutes">%d 分钟</string>
     <string name="hours_minutes">%1$d 小时 %2$d 分钟</string>
+    <string name="screen_time">使用时间</string>
+    <string name="usage_access">使用数据</string>
+    <string name="usage_access_note">允许访问即可查看你的使用时间。数据只保存在这部手机上。</string>
+    <string name="day">日</string>
+    <string name="week">周</string>
+    <string name="month">月</string>
+    <string name="today">今天</string>
+    <string name="daily_average">每日平均</string>
+    <string name="usage_less">比上一周期少 %s</string>
+    <string name="usage_more">比上一周期多 %s</string>
+    <string name="usage_since">数据始于 %s。Android 只保留几天的数据，其余的从现在起由 ScreenLess 保存。</string>
+    <string name="usage_none">未使用</string>
+    <string name="rules">规则</string>
+    <string name="your_use">你的使用</string>
+    <string name="comparison">对比</string>
+    <string name="comparison_wait">有一整天的数据后才会显示对比。</string>
+    <string name="days_counted">每日平均，计入的完整天数：%d</string>
+    <string name="you">你</string>
+    <string name="study_before">研究开始前的学生</string>
+    <string name="study_during">同一批学生限制使用后</string>
+    <string name="study_text">%1$d 名学生尝试在三周内每天使用手机不超过 %2$s。抑郁症状下降 %3$s，失眠下降 %4$s，压力下降 %5$s。使用时间回升后，改善随之消失。</string>
+    <string name="pace">照此速度</string>
+    <string name="pace_month">一个月</string>
+    <string name="pace_year">一年</string>
+    <string name="pace_year_note">按每天清醒 %s 计算</string>
+    <string name="night_use">夜间使用</string>
+    <string name="night_note">%1$s 至 %2$s 之间的每日平均。睡眠专家建议至少在睡前 %3$s 放下手机。</string>
+    <string name="unlocks_day">手机解锁</string>
+    <string name="signs">比时长更重要的信号</string>
+    <string name="sign_anxiety">手机不在身边时感到焦虑</string>
+    <string name="sign_control">使用时间超出原本打算</string>
+    <string name="sign_neglect">忽略其他活动</string>
+    <string name="sign_more">需要的时间越来越多</string>
+    <string name="sign_harm">明知有害仍继续使用</string>
+    <string name="signs_note">一项涵盖 %2$d 项研究的综述显示，约 %1$s 的年轻人存在问题性使用。如果这些信号影响了你的生活，请咨询专业医务人员。</string>
+    <string name="caution">尚无定论的部分</string>
+    <string name="caution_text">一项针对超过 %s 名成年人的研究发现，四周内手机使用与情绪几乎没有关联。以上仅为信息，并非诊断。</string>
+    <string name="sources">来源</string>
     <plurals name="apps_blocked">
         <item quantity="other">已屏蔽 %d 个应用</item>
     </plurals>
     <plurals name="unlocks_left">
         <item quantity="other">今天还可解锁 %d 次</item>
+    </plurals>
+    <plurals name="opens">
+        <item quantity="other">打开 %d 次</item>
+    </plurals>
+    <plurals name="unlocks_total">
+        <item quantity="other">解锁 %d 次</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="other">%d 天</item>
     </plurals>
 </resources>

@@ -87,6 +87,44 @@
     <string name="hours">%d h</string>
     <string name="minutes">%d min</string>
     <string name="hours_minutes">%1$d h %2$d min</string>
+    <string name="screen_time">Screen time</string>
+    <string name="usage_access">Usage data</string>
+    <string name="usage_access_note">Allow access to see your screen time. The data stays on this phone.</string>
+    <string name="day">Day</string>
+    <string name="week">Week</string>
+    <string name="month">Month</string>
+    <string name="today">Today</string>
+    <string name="daily_average">Daily average</string>
+    <string name="usage_less">%s less than the previous period</string>
+    <string name="usage_more">%s more than the previous period</string>
+    <string name="usage_since">Data since %s. Android keeps only a few days; ScreenLess saves the rest from now on.</string>
+    <string name="usage_none">No use</string>
+    <string name="rules">Rules</string>
+    <string name="your_use">Your use</string>
+    <string name="comparison">Comparison</string>
+    <string name="comparison_wait">The comparison appears after one full day of data.</string>
+    <string name="days_counted">Daily average, full days counted: %d</string>
+    <string name="you">You</string>
+    <string name="study_before">Students before a study</string>
+    <string name="study_during">The same students, limiting use</string>
+    <string name="study_text">%1$d students tried to use the phone for at most %2$s a day for three weeks. Symptoms of depression fell %3$s, insomnia %4$s and stress %5$s. When use rose again, the gains faded.</string>
+    <string name="pace">At this pace</string>
+    <string name="pace_month">In a month</string>
+    <string name="pace_year">In a year</string>
+    <string name="pace_year_note">Counting days of %s awake</string>
+    <string name="night_use">Use at night</string>
+    <string name="night_note">Daily average between %1$s and %2$s. Sleep specialists suggest putting the phone down at least %3$s before bed.</string>
+    <string name="unlocks_day">Phone unlocks</string>
+    <string name="signs">Signs that matter more than hours</string>
+    <string name="sign_anxiety">Anxiety when the phone is not around</string>
+    <string name="sign_control">Using it more than you intended</string>
+    <string name="sign_neglect">Leaving other activities aside</string>
+    <string name="sign_more">Needing more and more time</string>
+    <string name="sign_harm">Carrying on even when it does harm</string>
+    <string name="signs_note">About %1$s of young people show problematic use, according to a review of %2$d studies. If these signs get in the way of your life, talk to a health professional.</string>
+    <string name="caution">What is not settled</string>
+    <string name="caution_text">A study of more than %s adults found little link between phone use and mood over four weeks. This is information, not a diagnosis.</string>
+    <string name="sources">Sources</string>
     <plurals name="apps_blocked">
         <item quantity="one">%d app blocked</item>
         <item quantity="other">%d apps blocked</item>
@@ -94,5 +132,17 @@
     <plurals name="unlocks_left">
         <item quantity="one">%d unlock left today</item>
         <item quantity="other">%d unlocks left today</item>
+    </plurals>
+    <plurals name="opens">
+        <item quantity="one">Opened %d time</item>
+        <item quantity="other">Opened %d times</item>
+    </plurals>
+    <plurals name="unlocks_total">
+        <item quantity="one">%d unlock</item>
+        <item quantity="other">%d unlocks</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
     </plurals>
 </resources>

@@ -87,10 +87,57 @@
     <string name="hours">%d時間</string>
     <string name="minutes">%d分</string>
     <string name="hours_minutes">%1$d時間%2$d分</string>
+    <string name="screen_time">利用時間</string>
+    <string name="usage_access">使用状況データ</string>
+    <string name="usage_access_note">利用時間を見るにはアクセスを許可してください。データはこのスマホの中だけに保存されます。</string>
+    <string name="day">日</string>
+    <string name="week">週</string>
+    <string name="month">月</string>
+    <string name="today">今日</string>
+    <string name="daily_average">1日の平均</string>
+    <string name="usage_less">前の期間より %s 少ない</string>
+    <string name="usage_more">前の期間より %s 多い</string>
+    <string name="usage_since">%s からのデータです。Android は数日分しか保存しないため、以降は ScreenLess が保存します。</string>
+    <string name="usage_none">使用なし</string>
+    <string name="rules">ルール</string>
+    <string name="your_use">あなたの利用</string>
+    <string name="comparison">比較</string>
+    <string name="comparison_wait">丸1日分のデータがそろうと比較が表示されます。</string>
+    <string name="days_counted">1日の平均（集計した日数: %d）</string>
+    <string name="you">あなた</string>
+    <string name="study_before">研究前の学生</string>
+    <string name="study_during">制限中の同じ学生</string>
+    <string name="study_text">学生 %1$d 人が3週間、スマホの利用を1日%2$s以内に抑えることに取り組みました。抑うつ症状は %3$s、不眠は %4$s、ストレスは %5$s 減りました。利用が再び増えると、改善は失われました。</string>
+    <string name="pace">このペースだと</string>
+    <string name="pace_month">1か月で</string>
+    <string name="pace_year">1年で</string>
+    <string name="pace_year_note">起きている時間を1日%sとして計算</string>
+    <string name="night_use">夜間の利用</string>
+    <string name="night_note">%1$s から %2$s までの1日の平均です。睡眠の専門家は、寝る%3$s以上前にスマホを置くことを勧めています。</string>
+    <string name="unlocks_day">スマホのロック解除</string>
+    <string name="signs">時間よりも大切なサイン</string>
+    <string name="sign_anxiety">スマホが手元にないと不安になる</string>
+    <string name="sign_control">思っていたより長く使ってしまう</string>
+    <string name="sign_neglect">ほかの活動がおろそかになる</string>
+    <string name="sign_more">必要な時間がどんどん増える</string>
+    <string name="sign_harm">害があっても続けてしまう</string>
+    <string name="signs_note">%2$d 件の研究をまとめた分析では、若者の約 %1$s に問題のある利用が見られます。こうしたサインが生活に影響しているなら、医療の専門家に相談してください。</string>
+    <string name="caution">まだはっきりしていないこと</string>
+    <string name="caution_text">%s 人を超える成人の研究では、4週間のスマホ利用と気分にほとんど関連がありませんでした。これは情報であり、診断ではありません。</string>
+    <string name="sources">出典</string>
     <plurals name="apps_blocked">
         <item quantity="other">%d 個のアプリをブロック中</item>
     </plurals>
     <plurals name="unlocks_left">
         <item quantity="other">今日のロック解除は残り %d 回</item>
+    </plurals>
+    <plurals name="opens">
+        <item quantity="other">%d 回開きました</item>
+    </plurals>
+    <plurals name="unlocks_total">
+        <item quantity="other">ロック解除 %d 回</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="other">%d日</item>
     </plurals>
 </resources>

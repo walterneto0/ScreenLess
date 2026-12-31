@@ -24,6 +24,7 @@ interface Fix {
     fun popup()
     fun notices()
     fun battery()
+    fun usage()
 }
 
 /** Without these, blocking fails or can be removed: they also show on the home screen. */
@@ -54,6 +55,7 @@ private fun setupRows(missing: Missing, fix: Fix) = essentialRows(missing, fix) 
         stringResource(R.string.notices_note), warns = true, onClick = fix::notices) else null,
     if (missing.battery) GroupRow(R.drawable.ic_battery, stringResource(R.string.battery),
         stringResource(R.string.battery_note), warns = true, onClick = fix::battery) else null,
+    if (missing.usage) usageAccessRow(fix) else null,
     if (missing.restart) GroupRow(R.drawable.ic_restart, stringResource(R.string.restart),
         stringResource(R.string.restart_note), warns = true, extra = { Command() }) else null
 )

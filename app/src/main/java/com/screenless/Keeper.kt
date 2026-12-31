@@ -18,6 +18,7 @@ import android.database.ContentObserver
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import kotlin.concurrent.thread
 
 /** Android service list: components separated by ":". */
 object ServiceList {
@@ -126,6 +127,8 @@ class KeeperJob : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
         val keeper = Keeper(this)
         keeper.ensure(checkBound = false)
+        // Android deletes old usage events: saves each day even if the app is never opened
+        if (params.jobId == Keeper.PERIODIC) thread { UsageReader(this).record() }
         // The process may have just started: gives Android time to bind the service
         handler.postDelayed({ keeper.ensure(checkBound = true) }, 5_000)
         handler.postDelayed({

@@ -27,6 +27,7 @@
 - **Daily limits** per app, counted only while the app is on screen.
 - **Short videos:** blocks YouTube Shorts and Instagram Reels without blocking the rest of the app, TikTok and Kwai entirely, and short-video pages in Chrome.
 - **Limited unlocks:** the device password lifts a block for 5 minutes, at most twice a day.
+- **Screen time** by day, week and month, for each app and for the whole phone, with a comparison with published research and its sources.
 - **Uninstall barrier:** uninstalling takes a request, a 24-hour wait and a confirmation.
 - **Any phone with Android 11 or later:** protected screens are identified from the system itself, not from a list of manufacturers.
 - **15 languages**, chosen in the app: English, Portuguese, Spanish, French, German, Italian, Indonesian, Turkish, Russian, Arabic, Hindi, Bengali, Chinese, Japanese and Korean. Corrections from native speakers are welcome.
@@ -36,7 +37,7 @@ Loosening a rule never shortens a block that is already running.
 
 ## Privacy
 
-ScreenLess has no account, server, ads or analytics, and does not request internet access. It uses Android's accessibility service to tell which app or page is open. What it reads is used to decide on blocking and then discarded.
+ScreenLess has no account, server, ads or analytics, and does not request internet access. It uses Android's accessibility service to tell which app or page is open. What it reads is used to decide on blocking and then discarded. Screen time is optional: it needs Android's usage access, and the daily totals are kept only on the phone for 62 days, outside backups.
 
 ## Getting started
 
