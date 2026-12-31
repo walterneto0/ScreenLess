@@ -13,3 +13,4 @@ Do not assume a manufacturer or language: `SystemScreens` asks the system (docs/
 Screen time: `Usage` and `Goal` (pure) and `UsageReader` (docs/specs/usage.md). Research numbers in the app always need a source checked at the origin.
 Updates: `Updates` compares with the latest GitHub release and `Updater` installs it; how to release in docs/specs/updates.md. It is the only use of the internet.
 Emergency if the barrier misbehaves: `files/emergency`, see the spec.
+Website: `site/` (docs/specs/site.md), plain HTML, CSS and JS with GSAP; texts in `site/lang`, all 15 languages always. `gsap-*` guides the animations.

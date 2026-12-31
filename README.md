@@ -80,6 +80,7 @@ On Xiaomi phones, this command first requires **USB debugging (Security settings
 | `app/src/main/java/com/screenless` | App code. `Rules.kt` holds the blocking decision as pure functions |
 | `app/src/test` | Unit tests |
 | `docs/specs` | Behavior, limits and acceptance criteria of each feature |
+| `site` | [Website](https://walterneto0.github.io/ScreenLess/), published by GitHub Pages |
 | `.claude/skills` | Instructions for AI-assisted development; [third-party ones](.claude/skills/THIRD_PARTY.md) keep their own licenses |
 
 Run the tests with `./gradlew testDebugUnitTest`.
