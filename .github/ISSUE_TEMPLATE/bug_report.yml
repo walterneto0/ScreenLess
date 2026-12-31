@@ -1,0 +1,23 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Include what you expected and the steps to reproduce it.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      placeholder: Redmi Note 12, Android 15
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: Blocked app and its version
+      description: For short-video issues. View ids change between app versions.
