@@ -11,5 +11,5 @@ The blocking decision lives in `Rules.reason` (pure); `Policy` only gathers the 
 Current slice: 5 (docs/specs/short-videos.md): Shorts, Reels, TikTok, Kwai and Chrome; one file per app. Slice 4 (docs/specs/uninstall-barrier.md) still has items to check on a device.
 Do not assume a manufacturer or language: `SystemScreens` asks the system (docs/specs/compatibility.md).
 Screen time: `Usage` and `Goal` (pure) and `UsageReader` (docs/specs/usage.md). Research numbers in the app always need a source checked at the origin.
-Updates: `Updates` compares with the latest GitHub release; how to release in docs/specs/updates.md. It is the only use of the internet.
+Updates: `Updates` compares with the latest GitHub release and `Updater` installs it; how to release in docs/specs/updates.md. It is the only use of the internet.
 Emergency if the barrier misbehaves: `files/emergency`, see the spec.

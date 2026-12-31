@@ -151,6 +151,15 @@
     <string name="update_checking">Memeriksa…</string>
     <string name="update_none">Sudah versi terbaru</string>
     <string name="update_failed">Tidak dapat memeriksa. Ketuk untuk mencoba lagi</string>
+    <string name="restricted">Setelan terbatas</string>
+    <string name="restricted_note">Jika Android menolak aksesibilitas, ketuk di sini, buka menu ⋮, lalu pilih “Izinkan setelan terbatas”. Opsi ini baru muncul setelah penolakan.</string>
+    <string name="allow">Izinkan</string>
+    <string name="update_permission">Agar dapat memperbarui diri, ScreenLess memerlukan izin memasang aplikasi. Izinkan di layar berikutnya, lalu kembali.</string>
+    <string name="update_downloading">Mengunduh… %s</string>
+    <string name="update_installing">Memasang… Aplikasi akan tertutup setelah selesai.</string>
+    <string name="update_error">Tidak dapat memperbarui. Periksa koneksi dan coba lagi.</string>
+    <string name="updated_title">ScreenLess telah diperbarui</string>
+    <string name="updated_text">Sekarang versi %s.</string>
     <plurals name="apps_blocked">
         <item quantity="other">%d aplikasi diblokir</item>
     </plurals>

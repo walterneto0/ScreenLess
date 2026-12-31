@@ -8,3 +8,4 @@ The Xiaomi permission has no public API. If the check fails, the shortcut stays 
 ## Acceptance (physical device)
 - [ ] The Xiaomi shortcut opens the right screen and disappears once granted
 - [x] The block screen appears with the permission
+- **Restricted settings** (Android 13 or later): shown before accessibility when the app was installed from a file and accessibility was never on. Android does not tell an app whether it was already allowed, so the text says when to use it. It opens App info; the option is in its menu.

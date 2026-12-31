@@ -151,6 +151,15 @@
     <string name="update_checking">Controllo in corso…</string>
     <string name="update_none">Aggiornato</string>
     <string name="update_failed">Impossibile controllare. Tocca per riprovare</string>
+    <string name="restricted">Impostazioni con restrizioni</string>
+    <string name="restricted_note">Se Android rifiuta l\'accessibilità, tocca qui, apri il menu ⋮ e scegli “Consenti impostazioni con restrizioni”. L\'opzione appare solo dopo un rifiuto.</string>
+    <string name="allow">Consenti</string>
+    <string name="update_permission">Per aggiornarsi da solo, ScreenLess deve poter installare app. Consentilo nella schermata successiva e torna qui.</string>
+    <string name="update_downloading">Download… %s</string>
+    <string name="update_installing">Installazione… L\'app si chiude al termine.</string>
+    <string name="update_error">Impossibile aggiornare. Controlla la connessione e riprova.</string>
+    <string name="updated_title">ScreenLess è stato aggiornato</string>
+    <string name="updated_text">Ora alla versione %s.</string>
     <plurals name="apps_blocked">
         <item quantity="one">%d app bloccata</item>
         <item quantity="many">%d app bloccate</item>

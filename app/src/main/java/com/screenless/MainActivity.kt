@@ -1,12 +1,10 @@
 package com.screenless
 
 import android.app.admin.DevicePolicyManager
-import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
-import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
@@ -56,6 +54,11 @@ class MainActivity : ComponentActivity() {
         setContent { AppTheme { Content() } }
     }
 
+    override fun onResume() {
+        super.onResume()
+        Updater.resume(this)
+    }
+
     @Composable
     private fun Content() {
         var screen by rememberSaveable { mutableStateOf(HOME) }
@@ -92,7 +95,13 @@ class MainActivity : ComponentActivity() {
         }
         LaunchedEffect(Unit) { repeatOnLifecycle(Lifecycle.State.STARTED) { check(force = false) } }
         val update = remember(tick) { updates.state() }
-        if (update.ask && screen == HOME) UpdateDialog(update, { updates.later(); tick++ }) { updates.later(); tick++; openUpdate() }
+        val step = Updater.step
+        var hidden by rememberSaveable { mutableStateOf(false) }
+        val startUpdate = { hidden = false; updates.later(); tick++; Updater.start(this) }
+        // A failure shows even if the dialog was hidden
+        if (update.available != null && (if (step == UpdateStep.Idle) update.ask && screen == HOME else !hidden || step == UpdateStep.Failed)) {
+            UpdateDialog(update, step, { updates.later(); Updater.close(); tick++ }, startUpdate, permissions::openInstallSettings) { hidden = true }
+        }
         Crossfade(screen, animationSpec = tween(150), label = "screen") { shown ->
             when (shown) {
                 HOME -> HomeScreen(
@@ -105,7 +114,7 @@ class MainActivity : ComponentActivity() {
                     val (missing, phase) = remember(tick) { permissions.missing() to exit.phase() }
                     SettingsScreen(missing, phase, fix, languages.current(),
                         openLanguage = { screen = LANGUAGE }, update, checking,
-                        onVersion = { if (update.available != null) openUpdate() else if (!checking) scope.launch { check(force = true) } },
+                        onVersion = { if (update.available != null) startUpdate() else if (!checking) scope.launch { check(force = true) } },
                         ask = { askExit { exit.ask(); tick++ } },
                         cancel = { exit.cancel(); tick++ },
                         uninstall = ::uninstall, back = { screen = HOME })
@@ -135,10 +144,6 @@ class MainActivity : ComponentActivity() {
         videos.installed().map { VideoStatus(it, videos.app(it), getString(it.nameRes), videos.blocked(it), videos.blocked(it) && videos.offFrom(it) != ShortRules.ON) },
         installed.map { AppStatus(it, policy.ownLeft(it.pkg), rule(it)) }
     )
-
-    private fun openUpdate() = try {
-        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Updates.PAGE)))
-    } catch (e: ActivityNotFoundException) { }
 
     /** Apps outside the list, such as Settings. null: uninstalled. */
     private fun label(pkg: String) = runCatching {
@@ -189,6 +194,7 @@ class MainActivity : ComponentActivity() {
         override fun notices() = permissions.openNoticeSettings()
         override fun battery() = permissions.openBatterySettings()
         override fun usage() = permissions.openUsageSettings()
+        override fun restricted() = permissions.openAppInfo()
     }
 
     private fun askExit(done: () -> Unit) =

@@ -36,6 +36,7 @@ class Keeper(private val context: Context) {
     private val state = context.getSharedPreferences("keeper", Context.MODE_PRIVATE)
     private val notices = context.getSystemService(NotificationManager::class.java)
     private val handler = Handler(Looper.getMainLooper())
+    private val texts by lazy { context.localized() }
 
     private fun list() = Settings.Secure.getString(resolver, KEY)
 
@@ -56,7 +57,7 @@ class Keeper(private val context: Context) {
         val listed = listed()
         if (listed && (!checkBound || BlockerService.running)) return
         if (!canRestart()) {
-            notify(OFF, R.string.off_title, if (listed) R.string.accessibility_stopped else R.string.off_text)
+            notify(OFF, R.string.off_title, texts.getString(if (listed) R.string.accessibility_stopped else R.string.off_text))
             return
         }
         if (listed) {
@@ -70,20 +71,25 @@ class Keeper(private val context: Context) {
         val service = ComponentName(context, BlockerService::class.java).flattenToString()
         put(ServiceList.with(list(), context.packageName, service))
         Settings.Secure.putInt(resolver, Settings.Secure.ACCESSIBILITY_ENABLED, 1)
-        notify(BACK, R.string.restarted_title, R.string.restarted_text)
+        notify(BACK, R.string.restarted_title, texts.getString(R.string.restarted_text))
     }
 
     private fun put(value: String) { Settings.Secure.putString(resolver, KEY, value) }
 
-    private fun notify(id: Int, title: Int, text: Int) {
-        val texts = context.localized()
+    private fun notify(id: Int, title: Int, text: String) {
         notices.createNotificationChannel(
             NotificationChannel(CHANNEL, texts.getString(R.string.channel_protection), NotificationManager.IMPORTANCE_DEFAULT))
         val open = PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         notices.notify(id, Notification.Builder(context, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
-            .setContentTitle(texts.getString(title)).setContentText(texts.getString(text))
+            .setContentTitle(texts.getString(title)).setContentText(text)
             .setContentIntent(open).setAutoCancel(true).setOnlyAlertOnce(true).build())
+    }
+
+    /** Installing closes the app: tells that it finished. */
+    fun updated() {
+        val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
+        notify(UPDATED, R.string.updated_title, texts.getString(R.string.updated_text, version))
     }
 
     /** The periodic job survives a reboot; the one watching the setting must be armed again. */
@@ -121,6 +127,7 @@ class Keeper(private val context: Context) {
         private const val CHANNEL = "protection"
         private const val OFF = 1
         private const val BACK = 2
+        private const val UPDATED = 3
     }
 }
 

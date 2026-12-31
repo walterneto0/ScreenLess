@@ -151,6 +151,15 @@
     <string name="update_checking">Denetleniyor…</string>
     <string name="update_none">Güncel</string>
     <string name="update_failed">Denetlenemedi. Yeniden denemek için dokunun</string>
+    <string name="restricted">Kısıtlanmış ayarlar</string>
+    <string name="restricted_note">Android erişilebilirliği reddederse buraya dokunun, ⋮ menüsünü açın ve “Kısıtlanmış ayarlara izin ver”i seçin. Seçenek yalnızca bir retten sonra görünür.</string>
+    <string name="allow">İzin ver</string>
+    <string name="update_permission">ScreenLess\'in kendini güncellemesi için uygulama yükleme izni gerekir. Sonraki ekranda izin verip geri dönün.</string>
+    <string name="update_downloading">İndiriliyor… %s</string>
+    <string name="update_installing">Yükleniyor… Bitince uygulama kapanır.</string>
+    <string name="update_error">Güncellenemedi. Bağlantıyı denetleyip yeniden deneyin.</string>
+    <string name="updated_title">ScreenLess güncellendi</string>
+    <string name="updated_text">Şu anki sürüm: %s.</string>
     <plurals name="apps_blocked">
         <item quantity="one">%d uygulama engellendi</item>
         <item quantity="other">%d uygulama engellendi</item>

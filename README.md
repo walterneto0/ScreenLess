@@ -31,14 +31,14 @@
 - **Uninstall barrier:** uninstalling takes a request, a 24-hour wait and a confirmation.
 - **Any phone with Android 11 or later:** protected screens are identified from the system itself, not from a list of manufacturers.
 - **15 languages**, chosen in the app: English, Portuguese, Spanish, French, German, Italian, Indonesian, Turkish, Russian, Arabic, Hindi, Bengali, Chinese, Japanese and Korean. Corrections from native speakers are welcome.
-- **Update notice** when a newer [release](docs/specs/updates.md) is available.
+- **Updates itself** from the [releases](docs/specs/updates.md) of this repository, after asking.
 - **Light and dark themes.**
 
 Loosening a rule never shortens a block that is already running.
 
 ## Privacy
 
-ScreenLess has no account, server, ads or analytics, and uses the internet only to look for a newer version on GitHub, without sending any data about you or the phone. It uses Android's accessibility service to tell which app or page is open. What it reads is used to decide on blocking and then discarded. Screen time is optional: it needs Android's usage access, and the daily totals are kept only on the phone for 62 days, outside backups.
+ScreenLess has no account, server, ads or analytics, and uses the internet only to look for a newer version on GitHub and download it, without sending any data about you or the phone. It uses Android's accessibility service to tell which app or page is open. What it reads is used to decide on blocking and then discarded. Screen time is optional: it needs Android's usage access, and the daily totals are kept only on the phone for 62 days, outside backups.
 
 ## Getting started
 
@@ -59,7 +59,7 @@ Then open ScreenLess and enable what appears under **Needs setup**. To let the a
 adb shell pm grant com.screenless android.permission.WRITE_SECURE_SETTINGS
 ```
 
-If the APK was not installed with `adb`, Android 13 and later may refuse to enable accessibility: open App info, tap the menu and choose **Allow restricted settings**.
+If the APK was not installed with `adb`, Android 13 and later may refuse to enable accessibility: open App info, tap the menu and choose **Allow restricted settings**. The app shows a shortcut to that page.
 
 On Xiaomi phones, this command first requires **USB debugging (Security settings)** in Developer options.
 

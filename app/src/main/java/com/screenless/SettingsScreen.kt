@@ -3,12 +3,14 @@ package com.screenless
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -26,6 +28,7 @@ interface Fix {
     fun notices()
     fun battery()
     fun usage()
+    fun restricted()
 }
 
 /** Without these, blocking fails or can be removed: they also show on the home screen. */
@@ -34,6 +37,9 @@ val Missing.essential get() = accessibility || admin || popup
 /** What blocks or protects less while missing. */
 @Composable
 private fun essentialRows(missing: Missing, fix: Fix) = listOfNotNull(
+    // Before accessibility: without it, Android refuses to turn that on
+    if (missing.restricted) GroupRow(R.drawable.ic_admin, stringResource(R.string.restricted),
+        stringResource(R.string.restricted_note), warns = true, onClick = fix::restricted) else null,
     if (missing.accessibility) GroupRow(R.drawable.ic_accessibility, stringResource(R.string.accessibility),
         stringResource(if (missing.stopped) R.string.accessibility_stopped else R.string.accessibility_note), warns = true, onClick = fix::accessibility) else null,
     if (missing.admin) GroupRow(R.drawable.ic_admin, stringResource(R.string.admin),
@@ -80,7 +86,7 @@ private fun exitRows(phase: ExitPhase, ask: () -> Unit, cancel: () -> Unit, unin
     else GroupRow(R.drawable.ic_close, stringResource(R.string.uninstall_cancel), onClick = cancel)
 )
 
-/** Tapping opens the newer version or, without one, checks again. */
+/** Tapping starts the update or, without one, checks again. */
 @Composable
 private fun versionRow(update: UpdateState, checking: Boolean, onClick: () -> Unit) = GroupRow(
     R.drawable.ic_update, stringResource(R.string.version, update.current), when {
@@ -91,15 +97,42 @@ private fun versionRow(update: UpdateState, checking: Boolean, onClick: () -> Un
     }, warns = update.available != null, onClick = onClick
 )
 
-/** "Later" and leaving the dialog wait a day. */
+/** Asks, then follows the update to the end. hide: the update goes on without the dialog. */
 @Composable
-fun UpdateDialog(update: UpdateState, later: () -> Unit, open: () -> Unit) = AlertDialog(
-    onDismissRequest = later,
-    title = { Text(stringResource(R.string.update_available, update.available.orEmpty())) },
-    text = { Text(stringResource(R.string.update_text, update.current)) },
-    confirmButton = { LinkButton(open) { Text(stringResource(R.string.update)) } },
-    dismissButton = { LinkButton(later) { Text(stringResource(R.string.update_later)) } }
-)
+fun UpdateDialog(update: UpdateState, step: UpdateStep, later: () -> Unit, start: () -> Unit, allow: () -> Unit, hide: () -> Unit) {
+    val working = step is UpdateStep.Downloading || step == UpdateStep.Installing
+    val leave = if (working) hide else later
+    AlertDialog(
+        onDismissRequest = leave,
+        title = { Text(stringResource(R.string.update_available, update.available.orEmpty())) },
+        text = {
+            Column {
+                Text(when (step) {
+                    UpdateStep.Idle -> stringResource(R.string.update_text, update.current)
+                    UpdateStep.NeedsPermission -> stringResource(R.string.update_permission)
+                    is UpdateStep.Downloading -> stringResource(R.string.update_downloading, percent(step.done.toDouble()))
+                    UpdateStep.Installing -> stringResource(R.string.update_installing)
+                    UpdateStep.Failed -> stringResource(R.string.update_error)
+                })
+                if (working) {
+                    val bar = Modifier.padding(top = 16.dp).fillMaxWidth()
+                    val color = MaterialTheme.colorScheme.secondary
+                    val track = MaterialTheme.colorScheme.outlineVariant
+                    if (step is UpdateStep.Downloading) LinearProgressIndicator({ step.done }, bar, color, track)
+                    else LinearProgressIndicator(bar, color, track)
+                }
+            }
+        },
+        confirmButton = {
+            when {
+                working -> LinkButton(hide) { Text(stringResource(R.string.back)) }
+                step == UpdateStep.NeedsPermission -> LinkButton(allow) { Text(stringResource(R.string.allow)) }
+                else -> LinkButton(start) { Text(stringResource(R.string.update)) }
+            }
+        },
+        dismissButton = if (working) null else { { LinkButton(later) { Text(stringResource(R.string.update_later)) } } }
+    )
+}
 
 @Composable
 fun SettingsScreen(

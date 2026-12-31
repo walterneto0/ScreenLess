@@ -151,6 +151,15 @@
     <string name="update_checking">Проверка…</string>
     <string name="update_none">Установлена последняя версия</string>
     <string name="update_failed">Не удалось проверить. Нажмите, чтобы повторить</string>
+    <string name="restricted">Ограниченные настройки</string>
+    <string name="restricted_note">Если Android не даёт включить спец. возможности, нажмите здесь, откройте меню ⋮ и выберите «Разрешить ограниченные настройки». Пункт появляется только после отказа.</string>
+    <string name="allow">Разрешить</string>
+    <string name="update_permission">Чтобы обновляться самостоятельно, ScreenLess нужно разрешение на установку приложений. Разрешите на следующем экране и вернитесь.</string>
+    <string name="update_downloading">Загрузка… %s</string>
+    <string name="update_installing">Установка… По завершении приложение закроется.</string>
+    <string name="update_error">Не удалось обновить. Проверьте подключение и повторите.</string>
+    <string name="updated_title">ScreenLess обновлён</string>
+    <string name="updated_text">Текущая версия: %s.</string>
     <plurals name="apps_blocked">
         <item quantity="one">Заблокировано %d приложение</item>
         <item quantity="few">Заблокировано %d приложения</item>

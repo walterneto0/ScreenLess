@@ -151,6 +151,15 @@
     <string name="update_checking">যাচাই করা হচ্ছে…</string>
     <string name="update_none">আপ-টু-ডেট</string>
     <string name="update_failed">যাচাই করা যায়নি। আবার চেষ্টা করতে ট্যাপ করুন</string>
+    <string name="restricted">সীমাবদ্ধ সেটিংস</string>
+    <string name="restricted_note">Android অ্যাক্সেসিবিলিটি চালু করতে না দিলে এখানে ট্যাপ করুন, ⋮ মেনু খুলে “সীমাবদ্ধ সেটিংসে অনুমতি দিন” বেছে নিন। প্রত্যাখ্যানের পরেই বিকল্পটি দেখা যায়।</string>
+    <string name="allow">অনুমতি দিন</string>
+    <string name="update_permission">নিজে আপডেট হতে ScreenLess-এর অ্যাপ ইনস্টল করার অনুমতি লাগে। পরের স্ক্রিনে অনুমতি দিয়ে ফিরে আসুন।</string>
+    <string name="update_downloading">ডাউনলোড হচ্ছে… %s</string>
+    <string name="update_installing">ইনস্টল হচ্ছে… শেষ হলে অ্যাপ বন্ধ হবে।</string>
+    <string name="update_error">আপডেট করা যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।</string>
+    <string name="updated_title">ScreenLess আপডেট হয়েছে</string>
+    <string name="updated_text">এখন সংস্করণ %s।</string>
     <plurals name="apps_blocked">
         <item quantity="one">%dটি অ্যাপ ব্লক করা আছে</item>
         <item quantity="other">%dটি অ্যাপ ব্লক করা আছে</item>

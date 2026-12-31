@@ -21,6 +21,11 @@ object Versions {
     }
 }
 
+/** sha256: null when GitHub does not give it. */
+data class Apk(val url: String, val size: Long, val sha256: String?)
+
+data class Release(val tag: String, val apk: Apk)
+
 /** available: a newer version, if any. failed: the last check had no answer. */
 data class UpdateState(val current: String, val available: String?, val failed: Boolean, val ask: Boolean)
 
@@ -40,21 +45,26 @@ class Updates(context: Context) {
     /** Blocks the thread. force: even if it was checked a short while ago. */
     fun check(force: Boolean) {
         if (!force && recent("checked", WAIT)) return
-        val latest = runCatching(::fetch).getOrNull()
+        // Empty: no release to install
+        val latest = runCatching { release()?.tag.orEmpty() }.getOrNull()
         prefs.edit().putLong("checked", now()).putBoolean("failed", latest == null)
             .apply { if (latest != null) putString("latest", latest) }.commit()
     }
 
-    /** Tag of the latest release, empty when none was published. */
-    private fun fetch(): String {
-        val connection = URL("https://api.github.com/repos/$REPOSITORY/releases/latest").openConnection() as HttpURLConnection
+    /** The latest release with an APK. null when there is none. */
+    fun release(): Release? {
+        val connection = connect("https://api.github.com/repos/$REPOSITORY/releases/latest")
         try {
-            connection.connectTimeout = 10_000
-            connection.readTimeout = 10_000
-            // The default would tell the phone model
-            connection.setRequestProperty("User-Agent", "ScreenLess")
-            if (connection.responseCode == HttpURLConnection.HTTP_NOT_FOUND) return ""
-            return JSONObject(connection.inputStream.bufferedReader().use { it.readText() }).getString("tag_name")
+            if (connection.responseCode == HttpURLConnection.HTTP_NOT_FOUND) return null
+            val json = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+            val files = json.getJSONArray("assets")
+            return (0 until files.length()).map(files::getJSONObject).firstOrNull {
+                it.getString("name").endsWith(".apk") && it.getString("state") == "uploaded" &&
+                    it.getString("browser_download_url").startsWith("https://github.com/$REPOSITORY/releases/download/")
+            }?.let {
+                Release(json.getString("tag_name"), Apk(it.getString("browser_download_url"), it.getLong("size"),
+                    it.optString("digest").takeIf { d -> d.startsWith("sha256:") }?.removePrefix("sha256:")))
+            }
         } finally {
             connection.disconnect()
         }
@@ -66,8 +76,14 @@ class Updates(context: Context) {
 
     companion object {
         private const val REPOSITORY = "walterneto0/ScreenLess"
-        const val PAGE = "https://github.com/$REPOSITORY/releases/latest"
         private const val WAIT = 6 * 3_600_000L
         private const val DAY = 24 * 3_600_000L
+
+        fun connect(address: String) = (URL(address).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 10_000
+            readTimeout = 20_000
+            // The default would tell the phone model
+            setRequestProperty("User-Agent", "ScreenLess")
+        }
     }
 }

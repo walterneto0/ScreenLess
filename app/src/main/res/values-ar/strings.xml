@@ -151,6 +151,15 @@
     <string name="update_checking">جارٍ التحقق…</string>
     <string name="update_none">محدّث</string>
     <string name="update_failed">تعذّر التحقق. انقر للمحاولة مجددًا</string>
+    <string name="restricted">الإعدادات المقيّدة</string>
+    <string name="restricted_note">إذا رفض Android إمكانية الوصول، فانقر هنا وافتح القائمة ⋮ واختر «السماح بالإعدادات المقيّدة». لا يظهر الخيار إلا بعد الرفض.</string>
+    <string name="allow">سماح</string>
+    <string name="update_permission">ليحدّث ScreenLess نفسه يحتاج إلى إذن تثبيت التطبيقات. اسمح به في الشاشة التالية ثم عُد.</string>
+    <string name="update_downloading">جارٍ التنزيل… %s</string>
+    <string name="update_installing">جارٍ التثبيت… سيُغلق التطبيق عند الانتهاء.</string>
+    <string name="update_error">تعذّر التحديث. تحقق من الاتصال وحاول مجددًا.</string>
+    <string name="updated_title">تم تحديث ScreenLess</string>
+    <string name="updated_text">الإصدار الحالي %s.</string>
     <plurals name="apps_blocked">
         <item quantity="zero">لا تطبيقات محظورة (%d)</item>
         <item quantity="one">تطبيق محظور واحد (%d)</item>
