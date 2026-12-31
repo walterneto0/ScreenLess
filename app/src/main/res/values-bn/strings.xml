@@ -143,6 +143,14 @@
     <string name="notifications">বিজ্ঞপ্তি</string>
     <string name="notifications_note">শুধু যেগুলি আপনাকে সতর্ক করেছে</string>
     <string name="categories">বিভাগ</string>
+    <string name="version">সংস্করণ %s</string>
+    <string name="update_available">সংস্করণ %s পাওয়া যাচ্ছে</string>
+    <string name="update_text">আপনার সংস্করণ %s। আপডেট করলে আপনার নিয়ম ও ডেটা থেকে যায়।</string>
+    <string name="update">আপডেট করুন</string>
+    <string name="update_later">পরে</string>
+    <string name="update_checking">যাচাই করা হচ্ছে…</string>
+    <string name="update_none">আপ-টু-ডেট</string>
+    <string name="update_failed">যাচাই করা যায়নি। আবার চেষ্টা করতে ট্যাপ করুন</string>
     <plurals name="apps_blocked">
         <item quantity="one">%dটি অ্যাপ ব্লক করা আছে</item>
         <item quantity="other">%dটি অ্যাপ ব্লক করা আছে</item>

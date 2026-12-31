@@ -143,6 +143,14 @@
     <string name="notifications">Уведомления</string>
     <string name="notifications_note">Только со звуком, вибрацией или всплывающие</string>
     <string name="categories">Категории</string>
+    <string name="version">Версия %s</string>
+    <string name="update_available">Доступна версия %s</string>
+    <string name="update_text">У вас версия %s. Правила и данные сохранятся при обновлении.</string>
+    <string name="update">Обновить</string>
+    <string name="update_later">Позже</string>
+    <string name="update_checking">Проверка…</string>
+    <string name="update_none">Установлена последняя версия</string>
+    <string name="update_failed">Не удалось проверить. Нажмите, чтобы повторить</string>
     <plurals name="apps_blocked">
         <item quantity="one">Заблокировано %d приложение</item>
         <item quantity="few">Заблокировано %d приложения</item>

@@ -143,6 +143,14 @@
     <string name="notifications">Bildirimler</string>
     <string name="notifications_note">Yalnızca sizi uyaranlar</string>
     <string name="categories">Kategoriler</string>
+    <string name="version">Sürüm %s</string>
+    <string name="update_available">Sürüm %s kullanılabilir</string>
+    <string name="update_text">Sizdeki sürüm: %s. Güncellediğinizde kurallarınız ve verileriniz korunur.</string>
+    <string name="update">Güncelle</string>
+    <string name="update_later">Daha sonra</string>
+    <string name="update_checking">Denetleniyor…</string>
+    <string name="update_none">Güncel</string>
+    <string name="update_failed">Denetlenemedi. Yeniden denemek için dokunun</string>
     <plurals name="apps_blocked">
         <item quantity="one">%d uygulama engellendi</item>
         <item quantity="other">%d uygulama engellendi</item>

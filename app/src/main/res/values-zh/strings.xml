@@ -143,6 +143,14 @@
     <string name="notifications">通知</string>
     <string name="notifications_note">仅包括提醒过你的通知</string>
     <string name="categories">类别</string>
+    <string name="version">版本 %s</string>
+    <string name="update_available">版本 %s 可用</string>
+    <string name="update_text">你当前的版本是 %s。更新后规则和数据会保留。</string>
+    <string name="update">更新</string>
+    <string name="update_later">稍后</string>
+    <string name="update_checking">正在检查…</string>
+    <string name="update_none">已是最新版本</string>
+    <string name="update_failed">无法检查。点按重试</string>
     <plurals name="apps_blocked">
         <item quantity="other">已屏蔽 %d 个应用</item>
     </plurals>

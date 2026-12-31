@@ -143,6 +143,14 @@
     <string name="notifications">الإشعارات</string>
     <string name="notifications_note">التي نبّهتك فقط</string>
     <string name="categories">الفئات</string>
+    <string name="version">الإصدار %s</string>
+    <string name="update_available">الإصدار %s متاح</string>
+    <string name="update_text">لديك الإصدار %s. تبقى قواعدك وبياناتك عند التحديث.</string>
+    <string name="update">تحديث</string>
+    <string name="update_later">لاحقًا</string>
+    <string name="update_checking">جارٍ التحقق…</string>
+    <string name="update_none">محدّث</string>
+    <string name="update_failed">تعذّر التحقق. انقر للمحاولة مجددًا</string>
     <plurals name="apps_blocked">
         <item quantity="zero">لا تطبيقات محظورة (%d)</item>
         <item quantity="one">تطبيق محظور واحد (%d)</item>

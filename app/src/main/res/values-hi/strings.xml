@@ -143,6 +143,14 @@
     <string name="notifications">सूचनाएं</string>
     <string name="notifications_note">सिर्फ़ वे जिन्होंने आपको अलर्ट किया</string>
     <string name="categories">श्रेणियां</string>
+    <string name="version">वर्शन %s</string>
+    <string name="update_available">वर्शन %s उपलब्ध है</string>
+    <string name="update_text">आपके पास वर्शन %s है। अपडेट करने पर आपके नियम और डेटा बने रहते हैं।</string>
+    <string name="update">अपडेट करें</string>
+    <string name="update_later">बाद में</string>
+    <string name="update_checking">जांच हो रही है…</string>
+    <string name="update_none">अप-टू-डेट</string>
+    <string name="update_failed">जांच नहीं हो सकी। फिर कोशिश करने के लिए टैप करें</string>
     <plurals name="apps_blocked">
         <item quantity="one">%d ऐप्लिकेशन ब्लॉक है</item>
         <item quantity="other">%d ऐप्लिकेशन ब्लॉक हैं</item>

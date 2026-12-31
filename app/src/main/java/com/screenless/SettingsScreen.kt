@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -45,7 +46,6 @@ private fun essentialRows(missing: Missing, fix: Fix) = listOfNotNull(
 @Composable
 fun Essentials(missing: Missing, fix: Fix) = Group(essentialRows(missing, fix))
 
-
 @Composable
 private fun setupRows(missing: Missing, fix: Fix) = essentialRows(missing, fix) + listOfNotNull(
     if (missing.notices) GroupRow(R.drawable.ic_notices, stringResource(R.string.notices),
@@ -80,9 +80,31 @@ private fun exitRows(phase: ExitPhase, ask: () -> Unit, cancel: () -> Unit, unin
     else GroupRow(R.drawable.ic_close, stringResource(R.string.uninstall_cancel), onClick = cancel)
 )
 
+/** Tapping opens the newer version or, without one, checks again. */
+@Composable
+private fun versionRow(update: UpdateState, checking: Boolean, onClick: () -> Unit) = GroupRow(
+    R.drawable.ic_update, stringResource(R.string.version, update.current), when {
+        checking -> stringResource(R.string.update_checking)
+        update.available != null -> stringResource(R.string.update_available, update.available)
+        update.failed -> stringResource(R.string.update_failed)
+        else -> stringResource(R.string.update_none)
+    }, warns = update.available != null, onClick = onClick
+)
+
+/** "Later" and leaving the dialog wait a day. */
+@Composable
+fun UpdateDialog(update: UpdateState, later: () -> Unit, open: () -> Unit) = AlertDialog(
+    onDismissRequest = later,
+    title = { Text(stringResource(R.string.update_available, update.available.orEmpty())) },
+    text = { Text(stringResource(R.string.update_text, update.current)) },
+    confirmButton = { LinkButton(open) { Text(stringResource(R.string.update)) } },
+    dismissButton = { LinkButton(later) { Text(stringResource(R.string.update_later)) } }
+)
+
 @Composable
 fun SettingsScreen(
     missing: Missing, phase: ExitPhase, fix: Fix, language: String?, openLanguage: () -> Unit,
+    update: UpdateState, checking: Boolean, onVersion: () -> Unit,
     ask: () -> Unit, cancel: () -> Unit, uninstall: () -> Unit, back: () -> Unit
 ) {
     BackHandler(onBack = back)
@@ -95,7 +117,8 @@ fun SettingsScreen(
                 Spacer(Modifier.height(16.dp))
             }
             Group(listOf(GroupRow(R.drawable.ic_language, stringResource(R.string.language),
-                LANGUAGES.toMap()[language] ?: stringResource(R.string.language_system), onClick = openLanguage)))
+                LANGUAGES.toMap()[language] ?: stringResource(R.string.language_system), onClick = openLanguage),
+                versionRow(update, checking, onVersion)))
             Section(stringResource(R.string.uninstall))
             Group(exitRows(phase, ask, cancel, uninstall))
         }

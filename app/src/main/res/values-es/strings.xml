@@ -143,6 +143,14 @@
     <string name="notifications">Notificaciones</string>
     <string name="notifications_note">Solo las que te avisaron</string>
     <string name="categories">Categorías</string>
+    <string name="version">Versión %s</string>
+    <string name="update_available">La versión %s está disponible</string>
+    <string name="update_text">Tienes la versión %s. Tus reglas y datos se conservan al actualizar.</string>
+    <string name="update">Actualizar</string>
+    <string name="update_later">Más tarde</string>
+    <string name="update_checking">Comprobando…</string>
+    <string name="update_none">Actualizado</string>
+    <string name="update_failed">No se pudo comprobar. Toca para reintentar</string>
     <plurals name="apps_blocked">
         <item quantity="one">%d app bloqueada</item>
         <item quantity="many">%d apps bloqueadas</item>

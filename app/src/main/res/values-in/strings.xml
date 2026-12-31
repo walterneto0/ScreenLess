@@ -143,6 +143,14 @@
     <string name="notifications">Notifikasi</string>
     <string name="notifications_note">Hanya yang memberi peringatan</string>
     <string name="categories">Kategori</string>
+    <string name="version">Versi %s</string>
+    <string name="update_available">Versi %s tersedia</string>
+    <string name="update_text">Anda memakai versi %s. Aturan dan data Anda tetap ada saat memperbarui.</string>
+    <string name="update">Perbarui</string>
+    <string name="update_later">Nanti</string>
+    <string name="update_checking">Memeriksa…</string>
+    <string name="update_none">Sudah versi terbaru</string>
+    <string name="update_failed">Tidak dapat memeriksa. Ketuk untuk mencoba lagi</string>
     <plurals name="apps_blocked">
         <item quantity="other">%d aplikasi diblokir</item>
     </plurals>

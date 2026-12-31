@@ -5,7 +5,7 @@ Actions for the same app were split across two screens (24 h on one, schedule an
 ## Structure
 - **Home:** the first line answers "what is blocked right now?". Then: pinned search, missing essential permissions, screen time today (number and hours, the one highlight of the screen), blocks (whole phone and short videos), apps with rules and other apps.
 - **App:** usage (see usage.md), schedule, daily limit, whether the whole-phone block applies and, at the bottom, block for 24 h. "Whole phone" uses the same screen with only the schedule.
-- **Settings:** grouped rows with an outline icon: what is missing (only while missing), language and, last, uninstall.
+- **Settings:** grouped rows with an outline icon: what is missing (only while missing), language, version and, last, uninstall.
 - **Blocked app:** name, time left, go to the home screen and, less prominent, unlock.
 ## Search
 - Filters while typing, ignoring accents and case; also covers short videos.

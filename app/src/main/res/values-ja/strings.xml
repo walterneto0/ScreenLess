@@ -143,6 +143,14 @@
     <string name="notifications">通知</string>
     <string name="notifications_note">音や振動、ポップアップで知らせたもののみ</string>
     <string name="categories">カテゴリ</string>
+    <string name="version">バージョン %s</string>
+    <string name="update_available">バージョン %s が利用できます</string>
+    <string name="update_text">現在のバージョンは %s です。更新してもルールとデータは残ります。</string>
+    <string name="update">更新</string>
+    <string name="update_later">後で</string>
+    <string name="update_checking">確認中…</string>
+    <string name="update_none">最新の状態です</string>
+    <string name="update_failed">確認できませんでした。タップして再試行</string>
     <plurals name="apps_blocked">
         <item quantity="other">%d 個のアプリをブロック中</item>
     </plurals>
