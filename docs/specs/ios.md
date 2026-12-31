@@ -39,7 +39,7 @@ Through SideStore, as in [the guide](../ios-install.md): free, a computer only f
 ## Releasing
 1. Raise `MARKETING_VERSION` in `ios/project.yml`, commit and push.
 2. Download `ScreenLess-unsigned` from the `iOS` workflow run and unzip it once, to get the `.ipa`.
-3. Publish it on GitHub with the tag `ios-v0.1`, marked as **pre-release**. Otherwise it becomes the latest release and Android stops finding its own updates.
+3. Publish it on GitHub with the tag `ios-v0.1` on the branch that has the code, with the `.ipa` attached, marked as **pre-release**. Otherwise it becomes the latest release and Android stops finding its own updates.
 ## Build
 On a Mac: `ios/generate.sh`, then open `ios/ScreenLess.xcodeproj`.
 ## Acceptance
