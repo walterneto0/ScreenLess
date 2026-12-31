@@ -5,6 +5,13 @@ import android.os.SystemClock
 import android.provider.Settings
 import java.util.TimeZone
 
+fun Block.encode() = "$endWall;$endElapsed;$boot"
+
+fun decodeBlock(key: String, s: String): Block {
+    val p = s.split(";")
+    return Block(key, p[0].toLong(), p[1].toLong(), p[2].toInt())
+}
+
 class BlockStore(private val context: Context) {
     private val prefs = context.getSharedPreferences("blocks", Context.MODE_PRIVATE)
 
@@ -15,18 +22,14 @@ class BlockStore(private val context: Context) {
     )
 
     fun get(pkg: String): Block? {
-        val p = prefs.getString(pkg, null)?.split(";") ?: return null
-        return Block(pkg, p[0].toLong(), p[1].toLong(), p[2].toInt())
+        return decodeBlock(pkg, prefs.getString(pkg, null) ?: return null)
     }
 
     private val quota = context.getSharedPreferences("unlocks", Context.MODE_PRIVATE)
 
     private fun read(key: String): Block? {
-        val p = quota.getString(key, null)?.split(";") ?: return null
-        return Block(key, p[0].toLong(), p[1].toLong(), p[2].toInt())
+        return decodeBlock(key, quota.getString(key, null) ?: return null)
     }
-
-    private fun Block.encode() = "$endWall;$endElapsed;$boot"
 
     fun unlockOf(pkg: String) = read(pkg)
 
@@ -62,6 +65,6 @@ class BlockStore(private val context: Context) {
         val current = get(pkg)
         if (current != null && Rules.remaining(current, now) > 0) return
         val b = Rules.newBlock(pkg, now)
-        prefs.edit().putString(pkg, "${b.endWall};${b.endElapsed};${b.boot}").commit()
+        prefs.edit().putString(pkg, b.encode()).commit()
     }
 }

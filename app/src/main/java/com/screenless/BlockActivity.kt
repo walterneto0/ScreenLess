@@ -1,11 +1,7 @@
 package com.screenless
 
-import android.app.KeyguardManager
 import android.content.Intent
-import android.hardware.biometrics.BiometricManager
-import android.hardware.biometrics.BiometricPrompt
 import android.os.Bundle
-import android.os.CancellationSignal
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
@@ -44,7 +40,7 @@ class BlockActivity : ComponentActivity() {
         val reason = policy.reason(pkg) ?: return finish()
         val minutes = reason.minutes
         val left = store.left()
-        val secure = getSystemService(KeyguardManager::class.java).isDeviceSecure
+        val secure = hasPassword()
         setContent {
             MaterialTheme {
                 Surface(Modifier.fillMaxSize()) {
@@ -57,7 +53,7 @@ class BlockActivity : ComponentActivity() {
                         Text("Faltam ${minutes / 60} h ${minutes % 60} min")
                         Text("Desbloqueios restantes hoje: $left")
                         if (left > 0 && secure) {
-                            Button(onClick = { askPassword(pkg, reason.keys) }) { Text("Desbloquear por 5 min") }
+                            Button(onClick = { unlock(pkg, reason.keys) }) { Text("Desbloquear por 5 min") }
                         }
                         TextButton(onClick = { goHome() }) { Text("Voltar") }
                     }
@@ -66,20 +62,11 @@ class BlockActivity : ComponentActivity() {
         }
     }
 
-    private fun askPassword(pkg: String, keys: List<String>) {
-        BiometricPrompt.Builder(this)
-            .setTitle("Desbloquear por 5 minutos")
-            .setAllowedAuthenticators(BiometricManager.Authenticators.DEVICE_CREDENTIAL)
-            .build()
-            .authenticate(CancellationSignal(), mainExecutor,
-                object : BiometricPrompt.AuthenticationCallback() {
-                    override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                        if (BlockStore(this@BlockActivity).unlock(keys)) {
-                            packageManager.getLaunchIntentForPackage(pkg)?.let { startActivity(it) }
-                            finish()
-                        }
-                    }
-                })
+    private fun unlock(pkg: String, keys: List<String>) = askPassword("Desbloquear por 5 minutos") {
+        if (BlockStore(this).unlock(keys)) {
+            packageManager.getLaunchIntentForPackage(pkg)?.let { startActivity(it) }
+            finish()
+        }
     }
 
     private fun goHome() {

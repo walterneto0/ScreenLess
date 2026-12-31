@@ -2,22 +2,24 @@ package com.screenless
 
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.AppOpsManager
+import android.app.NotificationManager
 import android.app.admin.DevicePolicyManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.os.Process
 import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
 
 /** O que ainda falta habilitar para o bloqueio funcionar. */
-data class Missing(val accessibility: Boolean, val admin: Boolean, val popup: Boolean)
+data class Missing(val accessibility: Boolean, val admin: Boolean, val popup: Boolean,
+    val notices: Boolean, val restart: Boolean)
 
 class Permissions(private val context: Context) {
-    fun missing() = Missing(!accessibility(), !admin(), !popup())
+    fun missing() = Missing(!accessibility(), !admin(), !popup(),
+        !context.getSystemService(NotificationManager::class.java).areNotificationsEnabled(), !Keeper(context).canRestart())
 
     private fun accessibility() = context.getSystemService(AccessibilityManager::class.java)
         .getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
@@ -40,19 +42,21 @@ class Permissions(private val context: Context) {
         }
     }
 
-    /** Abre "Outras permissões" do Xiaomi; se não existir, a tela de informações do app. */
+    /** Abre "Outras permissões" do Xiaomi; se não existir, as Configurações (as informações do app são protegidas). */
     fun openPopupSettings() {
         try {
             context.startActivity(Intent("miui.intent.action.APP_PERM_EDITOR").putExtra("extra_pkgname", context.packageName))
         } catch (e: ActivityNotFoundException) {
-            openAppDetails()
+            openSettings()
         } catch (e: SecurityException) {
-            openAppDetails()
+            openSettings()
         }
     }
 
-    private fun openAppDetails() = context.startActivity(
-        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+    private fun openSettings() = context.startActivity(Intent(Settings.ACTION_SETTINGS))
+
+    fun openNoticeSettings() = context.startActivity(
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
     )
 
     private companion object { const val MIUI_BACKGROUND_START = 10021 }

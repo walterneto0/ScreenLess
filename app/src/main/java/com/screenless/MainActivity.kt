@@ -27,6 +27,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.Composable
+import androidx.lifecycle.lifecycleScope
 import androidx.compose.runtime.produceState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -37,10 +40,12 @@ class MainActivity : ComponentActivity() {
         val store = BlockStore(this)
         val policy = Policy(this)
         val permissions = Permissions(this)
+        val exit = Exit(this)
         setContent {
             MaterialTheme {
                 var blocks by remember { mutableStateOf(store.active()) }
                 var missing by remember { mutableStateOf(permissions.missing()) }
+                var phase by remember { mutableStateOf(exit.phase()) }
                 var left by remember { mutableStateOf(store.left()) }
                 val apps by produceState(emptyList<Pair<String, String>>()) {
                     value = withContext(Dispatchers.Default) { policy.apps() }
@@ -51,6 +56,7 @@ class MainActivity : ComponentActivity() {
                         blocks = store.active()
                         left = store.left()
                         missing = permissions.missing()
+                        phase = exit.phase()
                         delay(2_000)
                     }
                 }
@@ -68,6 +74,13 @@ class MainActivity : ComponentActivity() {
                             Button(onClick = { permissions.openPopupSettings() }) { Text("Permitir tela de bloqueio") }
                             Text("Ative \"Abrir novas janelas enquanto executa em segundo plano\".")
                         }
+                        if (missing.notices) {
+                            Button(onClick = { permissions.openNoticeSettings() }) { Text("Permitir avisos") }
+                        }
+                        if (missing.restart) {
+                            Text("Para religar sozinho, rode uma vez no computador: " +
+                                "adb shell pm grant com.screenless android.permission.WRITE_SECURE_SETTINGS")
+                        }
                         Button(onClick = {
                             startActivity(Intent(this@MainActivity, ScheduleActivity::class.java))
                         }) { Text("Horários") }
@@ -79,6 +92,12 @@ class MainActivity : ComponentActivity() {
                         val minutes = (Rules.remaining(b, store.now()) + 59_999) / 60_000
                         val name = apps.firstOrNull { it.first == b.pkg }?.second ?: b.pkg
                         Text("$name: faltam ${minutes / 60} h ${minutes % 60} min", Modifier.padding(vertical = 8.dp))
+                    }
+                    item {
+                        ExitSection(phase,
+                            ask = { askExit { exit.ask(); phase = exit.phase() } },
+                            cancel = { exit.cancel(); phase = exit.phase() },
+                            confirm = { uninstall(exit) })
                     }
                     item {
                         Text("Toque para bloquear por 24 h", style = MaterialTheme.typography.titleLarge)
@@ -103,6 +122,36 @@ class MainActivity : ComponentActivity() {
                     )
                 }
             }
+        }
+    }
+
+    @Composable
+    private fun ExitSection(phase: ExitPhase, ask: () -> Unit, cancel: () -> Unit, confirm: () -> Unit) {
+        fun time(ms: Long) = ((ms + 59_999) / 60_000).let { "${it / 60} h ${it % 60} min" }
+        Text("Desinstalar", style = MaterialTheme.typography.titleLarge)
+        when (phase) {
+            ExitPhase.None -> {
+                Text("O pedido leva 24 horas; os bloqueios continuam valendo.")
+                TextButton(onClick = ask) { Text("Pedir desinstalação") }
+            }
+            is ExitPhase.Waiting -> Text("Liberada em ${time(phase.left)}, por 1 hora.")
+            is ExitPhase.Open -> {
+                Text("Confirme em até ${time(phase.left)}.")
+                Button(onClick = confirm) { Text("Desinstalar agora") }
+            }
+        }
+        if (phase != ExitPhase.None) TextButton(onClick = cancel) { Text("Cancelar pedido") }
+    }
+
+    private fun askExit(done: () -> Unit) =
+        if (hasPassword()) askPassword("Pedir desinstalação", done) else done()
+
+    /** A remoção do administrador é assíncrona: espera até 5 s antes de abrir a desinstalação. */
+    private fun uninstall(exit: Exit) {
+        if (!exit.confirm()) return
+        lifecycleScope.launch {
+            repeat(25) { if (exit.adminActive()) delay(200) }
+            startActivity(exit.uninstallIntent())
         }
     }
 

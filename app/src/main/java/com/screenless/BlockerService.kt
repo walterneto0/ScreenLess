@@ -1,8 +1,6 @@
 package com.screenless
 
 import android.accessibilityservice.AccessibilityService
-import android.app.admin.DevicePolicyManager
-import android.content.ComponentName
 import android.content.Intent
 import android.os.Handler
 import android.os.Looper
@@ -16,6 +14,8 @@ class BlockerService : AccessibilityService() {
     private var screenClass = ""
 
     private var shownAt = 0L
+    private var guardedAt = 0L
+    private val exit by lazy { Exit(this) }
     private var tickAt = 0L
     private val policy by lazy { Policy(this) }
     private val handler = Handler(Looper.getMainLooper())
@@ -29,6 +29,7 @@ class BlockerService : AccessibilityService() {
             // Só trabalha com a tela ligada
             if (getSystemService(PowerManager::class.java).isInteractive) {
                 rootInActiveWindow?.packageName?.toString()?.let {
+                    if (it == screenPackage) guard(it)
                     if (!check(it) && policy.limits.current(it) != null) {
                         policy.limits.add(it, spent)
                     }
@@ -39,11 +40,14 @@ class BlockerService : AccessibilityService() {
     }
 
     override fun onServiceConnected() {
+        running = true
+        Keeper(this).connected()
         handler.removeCallbacks(tick)
         handler.post(tick)
     }
 
     override fun onDestroy() {
+        running = false
         handler.removeCallbacks(tick)
         super.onDestroy()
     }
@@ -68,13 +72,19 @@ class BlockerService : AccessibilityService() {
             screenClass = event.className?.toString() ?: ""
             if (check(pkg)) return
         }
-        if (pkg != screenPackage || !screenClass.contains("DeviceAdmin")) return
-        val admin = getSystemService(DevicePolicyManager::class.java)
-            .isAdminActive(ComponentName(this, AdminReceiver::class.java))
-        val showsName = !rootInActiveWindow?.findAccessibilityNodeInfosByText("ScreenLess").isNullOrEmpty()
-        if (Rules.isAdminScreen(screenClass, showsName, admin)) {
-            screenClass = ""
-            block("Desativação bloqueada")
+        if (pkg == screenPackage) guard(pkg)
+    }
+
+    /** Fecha as telas que desligariam ou removeriam o ScreenLess. */
+    private fun guard(pkg: String) {
+        if (!Barrier.watches(pkg) || SystemClock.elapsedRealtime() - guardedAt < 500 || exit.released()) return
+        val root = rootInActiveWindow?.takeIf { it.packageName?.toString() == pkg } ?: return
+        val guarded = Barrier.guarded(pkg, screenClass, exit.adminActive(), getString(R.string.service_description)) {
+            root.findAccessibilityNodeInfosByText(it).isNotEmpty()
+        }
+        if (guarded) {
+            guardedAt = SystemClock.elapsedRealtime()
+            block("Protegido. Para desinstalar, peça no ScreenLess.")
         }
     }
 
@@ -84,4 +94,10 @@ class BlockerService : AccessibilityService() {
     }
 
     override fun onInterrupt() {}
+
+    companion object {
+        /** Ligado neste processo; some junto com ele se travar. */
+        @Volatile var running = false
+            private set
+    }
 }

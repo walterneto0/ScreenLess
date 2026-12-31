@@ -21,15 +21,35 @@ data class AppRules(
     val freeFrom: Long = Long.MAX_VALUE
 )
 
+/** Andamento do pedido de desinstalação. */
+sealed interface ExitPhase {
+    data object None : ExitPhase
+    data class Waiting(val left: Long) : ExitPhase
+    data class Open(val left: Long) : ExitPhase
+}
+
 object Rules {
     const val DAY = 24 * 60 * 60 * 1000L
 
     fun newBlock(pkg: String, now: Now) = Block(pkg, now.wall + DAY, now.elapsed + DAY, now.boot)
 
     /** No mesmo boot usa o relógio monotônico; após reiniciar, a hora do sistema. */
-    fun remaining(block: Block, now: Now): Long {
-        val left = if (block.boot == now.boot) block.endElapsed - now.elapsed else block.endWall - now.wall
-        return left.coerceAtLeast(0)
+    fun remaining(block: Block, now: Now): Long = signed(block, now).coerceAtLeast(0)
+
+    /** Negativo depois do fim. */
+    private fun signed(block: Block, now: Now) =
+        if (block.boot == now.boot) block.endElapsed - now.elapsed else block.endWall - now.wall
+
+    const val EXIT_WINDOW = 60 * 60 * 1000L
+
+    /** 24 h de espera e 1 h para confirmar; depois o pedido expira. */
+    fun exitPhase(request: Block?, now: Now): ExitPhase {
+        val left = signed(request ?: return ExitPhase.None, now)
+        return when {
+            left > 0 -> ExitPhase.Waiting(left)
+            left > -EXIT_WINDOW -> ExitPhase.Open(left + EXIT_WINDOW)
+            else -> ExitPhase.None
+        }
     }
 
     private fun running(block: Block?, now: Now) = block != null && remaining(block, now) > 0
