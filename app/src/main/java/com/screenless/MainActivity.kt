@@ -7,160 +7,133 @@ import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import androidx.compose.runtime.Composable
-import androidx.lifecycle.lifecycleScope
-import androidx.compose.runtime.produceState
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+private const val HOME = "home"
+private const val SETTINGS = "settings"
+
+/** Uma atividade, três telas: início, ajustes e as regras de um app (ou do celular todo). */
 class MainActivity : ComponentActivity() {
+    private val policy by lazy { Policy(this) }
+    private val permissions by lazy { Permissions(this) }
+    private val exit by lazy { Exit(this) }
+    private val videos by lazy { ShortVideos(this) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val store = BlockStore(this)
-        val policy = Policy(this)
-        val permissions = Permissions(this)
-        val exit = Exit(this)
-        setContent {
-            MaterialTheme {
-                var blocks by remember { mutableStateOf(store.active()) }
-                var missing by remember { mutableStateOf(permissions.missing()) }
-                var phase by remember { mutableStateOf(exit.phase()) }
-                var left by remember { mutableStateOf(store.left()) }
-                val apps by produceState(emptyList<Pair<String, String>>()) {
-                    value = withContext(Dispatchers.Default) { policy.apps() }
+        enableEdgeToEdge()
+        setContent { AppTheme { Content() } }
+    }
+
+    @Composable
+    private fun Content() {
+        var screen by rememberSaveable { mutableStateOf(HOME) }
+        var query by rememberSaveable { mutableStateOf("") }
+        val list = rememberLazyListState()
+        // Muda a cada ação e a cada 2 s, para as telas relerem as regras
+        var tick by remember { mutableIntStateOf(0) }
+        LaunchedEffect(Unit) { while (true) { delay(2_000); tick++ } }
+        val installed by produceState(emptyList<AppInfo>()) {
+            value = withContext(Dispatchers.Default) {
+                policy.apps().map { (pkg, name) -> AppInfo(pkg, name, policy.autoFree.contains(pkg)) }
+            }
+        }
+        Crossfade(screen, animationSpec = tween(150), label = "tela") { shown ->
+            when (shown) {
+                HOME -> HomeScreen(
+                    remember(tick, installed) { homeState(installed) }, query, { query = it }, list,
+                    openApp = { screen = it }, openSettings = { screen = SETTINGS }, fix,
+                    setVideo = { video, on -> if (on) videos.turnOn(video) else videos.turnOff(video); tick++ }
+                )
+                SETTINGS -> {
+                    val (missing, phase) = remember(tick) { permissions.missing() to exit.phase() }
+                    SettingsScreen(missing, phase, fix,
+                        ask = { askExit { exit.ask(); tick++ } },
+                        cancel = { exit.cancel(); tick++ },
+                        uninstall = ::uninstall, back = { screen = HOME })
                 }
-                var chosen by remember { mutableStateOf<Pair<String, String>?>(null) }
-                LaunchedEffect(Unit) {
-                    while (true) {
-                        blocks = store.active()
-                        left = store.left()
-                        missing = permissions.missing()
-                        phase = exit.phase()
-                        delay(2_000)
-                    }
-                }
-                val blocked = blocks.associateBy { it.pkg }
-                LazyColumn(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 24.dp)) {
-                    item {
-                        Text("ScreenLess", style = MaterialTheme.typography.headlineMedium)
-                        if (missing.accessibility) {
-                            Button(onClick = { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }) {
-                                Text("Ativar acessibilidade")
-                            }
-                        }
-                        if (missing.admin) Button(onClick = { askAdmin() }) { Text("Ativar administrador") }
-                        if (missing.popup) {
-                            Button(onClick = { permissions.openPopupSettings() }) { Text("Permitir tela de bloqueio") }
-                            Text("Ative \"Abrir novas janelas enquanto executa em segundo plano\".")
-                        }
-                        if (missing.notices) {
-                            Button(onClick = { permissions.openNoticeSettings() }) { Text("Permitir avisos") }
-                        }
-                        if (missing.restart) {
-                            Text("Para religar sozinho, rode uma vez no computador: " +
-                                "adb shell pm grant com.screenless android.permission.WRITE_SECURE_SETTINGS")
-                        }
-                        Button(onClick = {
-                            startActivity(Intent(this@MainActivity, ScheduleActivity::class.java))
-                        }) { Text("Horários") }
-                        Text("Bloqueados", style = MaterialTheme.typography.titleLarge)
-                        if (blocks.isEmpty()) Text("Nenhum app bloqueado.")
-                        Text("Desbloqueios restantes hoje: $left")
-                    }
-                    items(blocks) { b ->
-                        val minutes = (Rules.remaining(b, store.now()) + 59_999) / 60_000
-                        val name = apps.firstOrNull { it.first == b.pkg }?.second ?: b.pkg
-                        Text("$name: faltam ${minutes / 60} h ${minutes % 60} min", Modifier.padding(vertical = 8.dp))
-                    }
-                    item {
-                        ExitSection(phase,
-                            ask = { askExit { exit.ask(); phase = exit.phase() } },
-                            cancel = { exit.cancel(); phase = exit.phase() },
-                            confirm = { uninstall(exit) })
-                    }
-                    item {
-                        Text("Toque para bloquear por 24 h", style = MaterialTheme.typography.titleLarge)
-                    }
-                    items(apps.filter { it.first !in blocked }, key = { it.first }) { app ->
-                        Text(app.second, Modifier.fillMaxWidth().clickable { chosen = app }.padding(vertical = 14.dp))
-                    }
-                }
-                chosen?.let { app ->
-                    AlertDialog(
-                        onDismissRequest = { chosen = null },
-                        title = { Text("Bloquear ${app.second}?") },
-                        text = { Text("Por 24 horas, sem cancelamento pelo app.") },
-                        confirmButton = {
-                            TextButton(onClick = {
-                                store.start(app.first)
-                                blocks = store.active()
-                                chosen = null
-                            }) { Text("Bloquear") }
-                        },
-                        dismissButton = { TextButton(onClick = { chosen = null }) { Text("Voltar") } }
+                else -> {
+                    val app = installed.firstOrNull { it.pkg == shown }
+                    // Depois de recriada, a tela espera a lista de apps
+                    if (shown == ALL || app != null) AppScreen(
+                        remember(tick, app) { ruleState(shown, app) }, actions(shown) { tick++ }, back = { screen = HOME }
                     )
                 }
             }
         }
     }
 
-    @Composable
-    private fun ExitSection(phase: ExitPhase, ask: () -> Unit, cancel: () -> Unit, confirm: () -> Unit) {
-        fun time(ms: Long) = ((ms + 59_999) / 60_000).let { "${it / 60} h ${it % 60} min" }
-        Text("Desinstalar", style = MaterialTheme.typography.titleLarge)
-        when (phase) {
-            ExitPhase.None -> {
-                Text("O pedido leva 24 horas; os bloqueios continuam valendo.")
-                TextButton(onClick = ask) { Text("Pedir desinstalação") }
-            }
-            is ExitPhase.Waiting -> Text("Liberada em ${time(phase.left)}, por 1 hora.")
-            is ExitPhase.Open -> {
-                Text("Confirme em até ${time(phase.left)}.")
-                Button(onClick = confirm) { Text("Desinstalar agora") }
-            }
-        }
-        if (phase != ExitPhase.None) TextButton(onClick = cancel) { Text("Cancelar pedido") }
+    private fun homeState(installed: List<AppInfo>) = HomeState(
+        permissions.missing(), Schedule.at(policy.versions(ALL), policy.today()), policy.generalLeft(), policy.store.left(),
+        videos.installed().map { VideoStatus(it, videos.blocked(it), videos.blocked(it) && videos.offFrom(it) != ShortRules.ON) },
+        installed.map { AppStatus(it, policy.ownLeft(it.pkg), rule(it)) }
+    )
+
+    private fun rule(app: AppInfo): String? = listOfNotNull(
+        Schedule.at(policy.versions(app.pkg), policy.today())?.toString(),
+        policy.limits.current(app.pkg)?.let { "${duration(it.toLong())} por dia" },
+        if (!app.auto && policy.freeFrom(app.pkg) <= policy.today()) "Fora de Celular todo" else null
+    ).joinToString(" · ").ifEmpty { null }
+
+    private fun ruleState(key: String, app: AppInfo?): RuleState {
+        val windows = policy.versions(key)
+        val limits = policy.limits.versions(key)
+        val day = policy.limits.day(key)
+        val free = policy.freeFrom(key)
+        val block = policy.store.get(key)
+        return RuleState(
+            app, if (app == null) policy.generalLeft() else policy.ownLeft(key),
+            block != null && Rules.remaining(block, policy.store.now()) > 0,
+            Schedule.at(windows, policy.today()), Schedule.at(windows, policy.today() + 1),
+            Schedule.at(limits, day)?.start, Schedule.at(limits, day + 1)?.start,
+            free = free <= policy.today(), leaving = free != Long.MAX_VALUE && free > policy.today()
+        )
+    }
+
+    private fun actions(key: String, done: () -> Unit) = object : RuleActions {
+        override fun window(value: Window?) { policy.setWindow(key, value); done() }
+        override fun limit(minutes: Int?) { policy.limits.set(key, minutes); done() }
+        override fun free(value: Boolean) { policy.setFree(key, value); done() }
+        override fun blockDay() { policy.store.start(key); done() }
+    }
+
+    private val fix = object : Fix {
+        override fun accessibility() = startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        override fun admin() = startActivity(
+            Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).putExtra(
+                DevicePolicyManager.EXTRA_DEVICE_ADMIN, ComponentName(this@MainActivity, AdminReceiver::class.java)
+            )
+        )
+        override fun popup() = permissions.openPopupSettings()
+        override fun notices() = permissions.openNoticeSettings()
     }
 
     private fun askExit(done: () -> Unit) =
         if (hasPassword()) askPassword("Pedir desinstalação", done) else done()
 
     /** A remoção do administrador é assíncrona: espera até 5 s antes de abrir a desinstalação. */
-    private fun uninstall(exit: Exit) {
+    private fun uninstall() {
         if (!exit.confirm()) return
         lifecycleScope.launch {
             repeat(25) { if (exit.adminActive()) delay(200) }
             startActivity(exit.uninstallIntent())
         }
-    }
-
-    private fun askAdmin() {
-        startActivity(
-            Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).putExtra(
-                DevicePolicyManager.EXTRA_DEVICE_ADMIN,
-                ComponentName(this, AdminReceiver::class.java)
-            )
-        )
     }
 }

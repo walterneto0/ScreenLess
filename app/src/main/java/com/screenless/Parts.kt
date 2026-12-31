@@ -1,0 +1,110 @@
+package com.screenless
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.util.LruCache
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+private val icons = LruCache<String, Bitmap>(200)
+
+/** Ícone do app, carregado fora da tela principal. O espaço fica reservado enquanto carrega. */
+@Composable
+fun AppIcon(pkg: String, size: Dp = 40.dp) {
+    val pm = LocalContext.current.packageManager
+    val bitmap by produceState(icons.get(pkg), pkg) {
+        value = icons.get(pkg) ?: withContext(Dispatchers.IO) {
+            runCatching {
+                val icon = pm.getApplicationIcon(pkg)
+                Bitmap.createBitmap(ICON_PX, ICON_PX, Bitmap.Config.ARGB_8888).also {
+                    icon.setBounds(0, 0, ICON_PX, ICON_PX)
+                    icon.draw(Canvas(it))
+                    icons.put(pkg, it)
+                }
+            }.getOrNull()
+        }
+    }
+    Box(Modifier.size(size)) { bitmap?.let { Image(it.asImageBitmap(), null, Modifier.size(size)) } }
+}
+
+private const val ICON_PX = 144
+
+@Composable
+fun Section(text: String) = Text(
+    text, Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 4.dp).semantics { heading() },
+    color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleSmall
+)
+
+/** Texto de apoio fora das linhas. */
+@Composable
+fun Note(text: String) = Text(
+    text, Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+    color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium
+)
+
+@Composable
+fun Line(
+    title: String, detail: String? = null, value: String? = null, modifier: Modifier = Modifier,
+    titleColor: Color = MaterialTheme.colorScheme.onSurface,
+    valueColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    icon: (@Composable () -> Unit)? = null, onClick: (() -> Unit)? = null
+) = ListItem(
+    headlineContent = { Text(title) },
+    modifier = if (onClick == null) modifier else modifier.clickable(role = Role.Button, onClick = onClick),
+    supportingContent = detail?.let { { Text(it) } },
+    leadingContent = icon,
+    trailingContent = value?.let { { Text(it, style = MaterialTheme.typography.bodyMedium) } },
+    colors = ListItemDefaults.colors(containerColor = Color.Transparent, headlineColor = titleColor,
+        trailingIconColor = valueColor)
+)
+
+@Composable
+fun SwitchLine(title: String, detail: String?, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) =
+    ListItem(
+        headlineContent = { Text(title) },
+        modifier = Modifier.toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange),
+        supportingContent = detail?.let { { Text(it) } },
+        trailingContent = { Switch(checked, onCheckedChange = null, enabled = enabled) },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+    )
+
+@Composable
+fun Action(@DrawableRes icon: Int, label: String, onClick: () -> Unit) = IconButton(onClick) {
+    Icon(painterResource(icon), label, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun BackBar(title: String, back: () -> Unit) = TopAppBar(
+    title = { Text(title, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
+    navigationIcon = { Action(R.drawable.ic_back, "Voltar", back) }
+)

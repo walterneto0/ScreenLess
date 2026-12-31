@@ -1,8 +1,11 @@
 package com.screenless
 
+/** 1320 -> "22:00". */
+fun clock(minute: Int) = "%02d:%02d".format(minute / 60, minute % 60)
+
 /** Horário diário em minutos do dia. Pode atravessar a meia-noite. */
 data class Window(val start: Int, val end: Int) {
-    override fun toString() = "%02d:%02d às %02d:%02d".format(start / 60, start % 60, end / 60, end % 60)
+    override fun toString() = "${clock(start)} às ${clock(end)}"
 }
 
 data class Version(val from: Long, val window: Window?)

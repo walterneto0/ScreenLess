@@ -66,6 +66,21 @@ class Policy(private val context: Context) {
             .sortedBy { it.second.lowercase() }
     }
 
+    /** Minutos do bloqueio do próprio app (24 h, horário ou limite), sem contar o geral. */
+    fun ownLeft(pkg: String): Long? {
+        val time = LocalDateTime.now()
+        val app = AppRules(pkg, store.get(pkg), store.unlockOf(pkg), versions(pkg), limits.exceeded(pkg))
+        return Rules.reason(app, emptyList(), null, store.now(), time.toLocalDate().toEpochDay(), minuteOf(time)) { true }
+            ?.minutes
+    }
+
+    /** Minutos do bloqueio geral em andamento, se não estiver desbloqueado pela senha. */
+    fun generalLeft(): Long? {
+        val time = LocalDateTime.now()
+        return Rules.reason(AppRules(ALL), versions(ALL), store.unlockOf(ALL), store.now(),
+            time.toLocalDate().toEpochDay(), minuteOf(time)) { false }?.minutes
+    }
+
     fun reason(pkg: String): Reason? {
         if (pkg == dialer()) return null
         val time = LocalDateTime.now()

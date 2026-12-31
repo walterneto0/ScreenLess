@@ -5,22 +5,28 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 class BlockActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = goHome()
         })
@@ -38,24 +44,28 @@ class BlockActivity : ComponentActivity() {
         val policy = Policy(this)
         val store = policy.store
         val reason = policy.reason(pkg) ?: return finish()
-        val minutes = reason.minutes
         val left = store.left()
         val secure = hasPassword()
+        val name = runCatching {
+            packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
+        }.getOrDefault("App")
         setContent {
-            MaterialTheme {
-                Surface(Modifier.fillMaxSize()) {
-                    Column(
-                        Modifier.padding(24.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text("App bloqueado", style = MaterialTheme.typography.headlineMedium)
-                        Text("Faltam ${minutes / 60} h ${minutes % 60} min")
-                        Text("Desbloqueios restantes hoje: $left")
-                        if (left > 0 && secure) {
-                            Button(onClick = { unlock(pkg, reason.keys) }) { Text("Desbloquear por 5 min") }
-                        }
-                        TextButton(onClick = { goHome() }) { Text("Voltar") }
+            AppTheme {
+                Column(Modifier.safeDrawingPadding().padding(horizontal = 16.dp, vertical = 24.dp)) {
+                    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                        Arrangement.Center, Alignment.CenterHorizontally) {
+                        AppIcon(pkg, 56.dp)
+                        Text("$name bloqueado", Modifier.padding(top = 16.dp), textAlign = TextAlign.Center,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleMedium)
+                        Text(duration(reason.minutes), Modifier.padding(top = 8.dp), textAlign = TextAlign.Center,
+                            fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.displaySmall)
+                        Text("restantes", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Button({ goHome() }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Voltar ao início") }
+                    Column(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        if (left > 0 && secure) LinkButton({ unlock(pkg, reason.keys) }) { Text("Desbloquear por 5 min") }
+                        Text(unlocksText(left), color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
