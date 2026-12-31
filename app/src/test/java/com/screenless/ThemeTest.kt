@@ -6,7 +6,7 @@ import androidx.compose.ui.graphics.luminance
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Todo texto precisa de contraste mínimo de 4,5:1, no claro e no escuro. */
+/** All text needs a contrast of at least 4.5:1, in light and dark. */
 class ThemeTest {
     private fun contrast(a: Color, b: Color): Float {
         val (dark, light) = listOf(a.luminance(), b.luminance()).sorted()
@@ -19,8 +19,8 @@ class ThemeTest {
         c.onTertiaryContainer to c.tertiaryContainer, c.onErrorContainer to c.errorContainer,
         c.onSurface to c.surface, c.onSurfaceVariant to c.surface, c.onSurface to c.surfaceContainerHigh,
         c.secondary to c.surface, c.secondary to c.surfaceContainerHigh, c.tertiary to c.surface, c.error to c.surface
-    ).forEachIndexed { i, (text, back) -> assertTrue("par $i", contrast(text, back) >= 4.5f) }
+    ).forEachIndexed { i, (text, back) -> assertTrue("pair $i", contrast(text, back) >= 4.5f) }
 
-    @Test fun claro() = check(LightColors)
-    @Test fun escuro() = check(DarkColors)
+    @Test fun light() = check(LightColors)
+    @Test fun dark() = check(DarkColors)
 }

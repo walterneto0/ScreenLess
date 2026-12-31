@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -37,7 +38,7 @@ import kotlinx.coroutines.withContext
 
 private val icons = LruCache<String, Bitmap>(200)
 
-/** Ícone do app, carregado fora da tela principal. O espaço fica reservado enquanto carrega. */
+/** App icon, loaded off the main thread. Its space is reserved while loading. */
 @Composable
 fun AppIcon(pkg: String, size: Dp = 40.dp) {
     val pm = LocalContext.current.packageManager
@@ -64,7 +65,7 @@ fun Section(text: String) = Text(
     color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleSmall
 )
 
-/** Texto de apoio fora das linhas. */
+/** Supporting text outside the rows. */
 @Composable
 fun Note(text: String) = Text(
     text, Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -106,5 +107,5 @@ fun Action(@DrawableRes icon: Int, label: String, onClick: () -> Unit) = IconBut
 @Composable
 fun BackBar(title: String, back: () -> Unit) = TopAppBar(
     title = { Text(title, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
-    navigationIcon = { Action(R.drawable.ic_back, "Voltar", back) }
+    navigationIcon = { Action(R.drawable.ic_back, stringResource(R.string.back), back) }
 )

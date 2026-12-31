@@ -48,7 +48,7 @@ class BlockStore(private val context: Context) {
         return edit.commit()
     }
 
-    /** Fim do bloqueio noturno de hoje; sem ele, 6h. */
+    /** End of today's whole-phone block; without one, 6 am. */
     fun resetAt(): Int {
         val s = context.getSharedPreferences("schedules", Context.MODE_PRIVATE).getString("*", null)
         return Schedule.at(Schedule.decode(s), java.time.LocalDate.now().toEpochDay())?.end ?: 360
@@ -59,7 +59,7 @@ class BlockStore(private val context: Context) {
         return prefs.all.keys.mapNotNull { get(it) }.filter { Rules.remaining(it, now) > 0 }
     }
 
-    /** Um bloqueio ativo nunca é substituído nem removido. */
+    /** An active block is never replaced or removed. */
     fun start(pkg: String) {
         val now = now()
         val current = get(pkg)

@@ -19,49 +19,49 @@ class RulesTest {
     private val blocked = AppRules("app", block)
     private val night = listOf(Version(0, Window(22 * 60, 6 * 60)))
 
-    @Test fun bloqueiaAteOFim() = assertEquals(Reason(1, listOf("app")), reason(blocked, after(Rules.DAY - 1)))
-    @Test fun liberaNoFim() = assertNull(reason(blocked, after(Rules.DAY)))
-    @Test fun semBloqueioLibera() = assertNull(reason(AppRules("app")))
-    @Test fun mudarAHoraNaoLibera() =
+    @Test fun blocksUntilTheEnd() = assertEquals(Reason(1, listOf("app")), reason(blocked, after(Rules.DAY - 1)))
+    @Test fun freesAtTheEnd() = assertNull(reason(blocked, after(Rules.DAY)))
+    @Test fun noBlockIsFree() = assertNull(reason(AppRules("app")))
+    @Test fun changingTheClockDoesNotFree() =
         assertNotNull(reason(blocked, start.copy(wall = start.wall + 2 * Rules.DAY)))
-    @Test fun aposReiniciarUsaAHora() =
+    @Test fun usesSystemTimeAfterReboot() =
         assertEquals(Rules.DAY - 1000, Rules.remaining(block, Now(start.wall + 1000, 10, 2)))
-    @Test fun protegeAdministrador() = assertTrue(Rules.isAdminScreen("x.DeviceAdminAdd", true, true))
+    @Test fun protectsDeviceAdmin() = assertTrue(Rules.isAdminScreen("x.DeviceAdminAdd", true, true))
 
-    @Test fun liberaPorCincoMinutos() {
+    @Test fun unlocksForFiveMinutes() {
         val unlock = Rules.newUnlock("app", start)
         assertNull(reason(blocked.copy(unlock = unlock), after(Rules.UNLOCK_TIME - 1)))
         assertNotNull(reason(blocked.copy(unlock = unlock), after(Rules.UNLOCK_TIME)))
     }
-    @Test fun limiteDeDoisAteAs6h() {
+    @Test fun twoUnlocksUntil6am() {
         val window = Rules.newQuotaWindow(start, java.util.TimeZone.getTimeZone("UTC"))
         assertEquals(6 * 60 * 60 * 1000L, window.endWall)
         assertEquals(0, Rules.unlocksLeft(2, window, start))
         assertEquals(2, Rules.unlocksLeft(2, window, after(6 * 60 * 60 * 1000L)))
     }
 
-    @Test fun horarioELimiteDoApp() {
+    @Test fun appScheduleAndLimit() {
         assertEquals(Reason(420, listOf("app")), reason(AppRules("app", schedule = night)))
         assertEquals(Reason(90, listOf("app")), reason(AppRules("app", limitLeft = 90)))
     }
-    @Test fun geralBloqueiaMenosIsentos() {
+    @Test fun wholePhoneBlocksAllButExempt() {
         assertEquals(Reason(420, listOf(ALL)), reason(AppRules("app"), general = night))
         assertNull(reason(AppRules("app"), general = night, exempt = true))
     }
-    @Test fun isentoDoGeralAindaTemRegraPropria() =
+    @Test fun exemptAppKeepsItsOwnRules() =
         assertEquals(listOf("app"), reason(blocked, general = night, exempt = true)?.keys)
-    @Test fun senhaPrecisaLiberarTodosOsMotivos() {
+    @Test fun passwordMustUnlockEveryReason() {
         assertEquals(Reason(1440, listOf("app", ALL)), reason(blocked, general = night))
         val unlock = Rules.newUnlock(ALL, start)
         assertNull(reason(AppRules("app"), general = night, generalUnlock = unlock))
         assertEquals(listOf("app"), reason(blocked, general = night, generalUnlock = unlock)?.keys)
     }
-    @Test fun appRetiradoSoSaiDoProximoBloqueio() {
+    @Test fun removedAppLeavesOnlyTheNextBlock() {
         val app = AppRules("app", freeFrom = 101)
         assertNotNull(reason(app, general = night, today = 101, minute = 60))
         assertNull(reason(app, general = night, today = 101))
     }
-    @Test fun horarioNovoNaoEncurtaOBloqueioDeOntem() {
+    @Test fun newScheduleDoesNotShortenYesterdaysBlock() {
         val changed = night + Version(101, Window(0, 5 * 60))
         assertEquals(Reason(300, listOf(ALL)),
             reason(AppRules("app", freeFrom = 101), general = changed, today = 101, minute = 60))

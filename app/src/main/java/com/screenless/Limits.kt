@@ -3,7 +3,7 @@ package com.screenless
 import android.content.Context
 import java.util.TimeZone
 
-/** Limite diário: criar ou diminuir vale na hora; aumentar ou apagar, no próximo ciclo de uso. */
+/** Daily limit: creating or lowering takes effect now; raising or deleting, in the next usage cycle. */
 object LimitRules {
     fun change(v: List<Version>, minutes: Int?, today: Long): List<Version> {
         val current = Schedule.at(v, today)?.start
@@ -21,13 +21,13 @@ class Limits(context: Context, private val store: BlockStore) {
     private fun window(pkg: String) = read(pkg)?.second
         ?: Rules.newQuotaWindow(store.now(), TimeZone.getDefault(), store.resetAt())
 
-    /** Dia do limite: só avança quando o uso do app zera. */
+    /** Limit day: only advances when the app's usage resets. */
     fun day(pkg: String) = Rules.cycleDay(window(pkg), TimeZone.getDefault())
 
     fun current(pkg: String) = Schedule.at(versions(pkg), day(pkg))?.start
 
     fun set(pkg: String, minutes: Int?) {
-        // Fixa o ciclo atual: mudar o horário geral depois não o desloca
+        // Pins the current cycle: changing the whole-phone schedule later does not shift it
         if (read(pkg) == null) add(pkg, 0)
         val today = day(pkg)
         limits.edit().putString(pkg, Schedule.encode(LimitRules.change(versions(pkg), minutes, today))).commit()
@@ -45,7 +45,7 @@ class Limits(context: Context, private val store: BlockStore) {
         usage.edit().putString(pkg, "$used;${w.endWall};${w.endElapsed};${w.boot}").apply()
     }
 
-    /** Minutos até zerar, se o limite de hoje já foi atingido. */
+    /** Minutes until reset, if today's limit was reached. */
     fun exceeded(pkg: String): Long? {
         val limit = current(pkg) ?: return null
         val (used, window) = read(pkg) ?: return null

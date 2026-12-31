@@ -1,11 +1,12 @@
 # ScreenLess
-Android, Kotlin, Compose. Instalado por adb. minSdk 30. Sem Device Owner.
-Testes: `./gradlew testDebugUnitTest` (RulesTest, ScheduleTest, LimitTest, AutoFreeTest, BarrierTest, ShortVideoTest, ThemeTest, TextsTest).
-Método e decisões de base: skill `screenless-app` (.claude/skills). Origem das skills de terceiros: .claude/skills/ORIGEM.md.
-Design: minimalista, sem aparência de IA. `xermio-app-design` guia as telas, `impeccable` simplifica e revisa, `material-3` resolve o Compose.
-Se divergirem, valem nesta ordem: decisões do usuário, `screenless-app`, as cores de `Theme.kt`, as outras. Sem cor dinâmica.
-Cores: principal #0EC926; alternativas #72C90E, #C9360E, #C90E40, #2F7438. Só em `Theme.kt`. Logo original: docs/design/icon.png.
-Telas: `MainActivity` (navegação e dados), `HomeScreen`, `AppScreen`, `SettingsScreen`; peças comuns em `Parts.kt`. Ver docs/specs/design.md.
-A decisão de bloquear fica em `Rules.reason` (pura); `Policy` só junta os dados.
-Fatia atual: 5 (docs/specs/videos-curtos.md): Shorts, Reels, TikTok, Kwai e Chrome; um arquivo por app. A 4 (docs/specs/barreira.md) ainda tem itens a conferir em aparelho.
-Emergência se a barreira errar: arquivo `files/emergencia`, ver a spec.
+Android, Kotlin, Compose. Installed over adb. minSdk 30. No Device Owner.
+Everything in the repository is in English. UI text: `values` (English) and `values-pt` (Portuguese), always both. Talk to the user in Brazilian Portuguese.
+Tests: `./gradlew testDebugUnitTest`.
+Method and base decisions: skill `screenless-app` (.claude/skills). Source of third-party skills: .claude/skills/THIRD_PARTY.md.
+Design: minimalist, must not look AI-generated. `xermio-app-design` guides the screens, `impeccable` simplifies and reviews, `material-3` covers Compose.
+If they disagree, in this order: user decisions, `screenless-app`, the colors in `Theme.kt`, the others. No dynamic color.
+Colors: primary #0EC926; alternatives #72C90E, #C9360E, #C90E40, #2F7438. In Compose, only through `Theme.kt`. Original logo: docs/design/icon.png.
+Screens: `MainActivity` (navigation and data), `HomeScreen`, `AppScreen`, `SettingsScreen`; shared parts in `Parts.kt`. See docs/specs/design.md.
+The blocking decision lives in `Rules.reason` (pure); `Policy` only gathers the data.
+Current slice: 5 (docs/specs/short-videos.md): Shorts, Reels, TikTok, Kwai and Chrome; one file per app. Slice 4 (docs/specs/uninstall-barrier.md) still has items to check on a device.
+Emergency if the barrier misbehaves: `files/emergency`, see the spec.

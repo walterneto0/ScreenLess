@@ -13,7 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 
-/** Cores da marca. Os verdes claros só preenchem, com texto escuro por cima: sobre branco são ilegíveis. */
+/** Brand colors. The light greens are only fills, with dark text on top: they are unreadable on white. */
 object Brand {
     val Green = Color(0xFF0EC926)
     val Lime = Color(0xFF72C90E)
@@ -23,7 +23,7 @@ object Brand {
     val Ink = Color(0xFF111411)
 }
 
-/** secondary: textos clicáveis. tertiary: o que precisa de atenção. error: bloqueio e remoção. */
+/** secondary: clickable text. tertiary: what needs attention. error: blocking and removal. */
 val LightColors = lightColorScheme(
     primary = Brand.Green, onPrimary = Brand.Ink,
     primaryContainer = Color(0xFFD9F5DC), onPrimaryContainer = Brand.Ink, inversePrimary = Brand.Lime,
@@ -42,7 +42,7 @@ val LightColors = lightColorScheme(
     outline = Color(0xFF7A827A), outlineVariant = Color(0xFFD5DAD5)
 )
 
-/** No escuro, laranja e carmim ficam mais claros para continuar legíveis. */
+/** In dark mode, orange and crimson get lighter to stay readable. */
 val DarkColors = darkColorScheme(
     primary = Brand.Green, onPrimary = Brand.Ink,
     primaryContainer = Brand.DeepGreen, onPrimaryContainer = Color.White, inversePrimary = Brand.DeepGreen,
@@ -68,7 +68,7 @@ fun AppTheme(content: @Composable () -> Unit) {
     }
 }
 
-/** Botão de texto na cor legível da marca; o padrão do Material usaria o verde claro. */
+/** Text button in the readable brand color; the Material default would use the light green. */
 @Composable
 fun LinkButton(onClick: () -> Unit, content: @Composable RowScope.() -> Unit) = TextButton(
     onClick = onClick,

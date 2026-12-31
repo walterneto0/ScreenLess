@@ -8,7 +8,7 @@ import android.net.Uri
 import android.provider.MediaStore
 import android.provider.Settings
 
-/** Apps de funcionalidade, liberados sozinhos no bloqueio geral. */
+/** Utility apps, automatically left out of the whole-phone block. */
 class AutoFree(context: Context) {
     private val pm = context.packageManager
     private val cache = HashMap<String, Boolean>()
@@ -27,7 +27,7 @@ class AutoFree(context: Context) {
 
     private fun check(pkg: String): Boolean {
         val info = try { pm.getApplicationInfo(pkg, 0) } catch (e: PackageManager.NameNotFoundException) { return false }
-        // Jogos, vídeo e redes sociais nunca são liberados sozinhos
+        // Games, video and social apps are never freed automatically
         if (info.category == ApplicationInfo.CATEGORY_GAME || info.category == ApplicationInfo.CATEGORY_VIDEO ||
             info.category == ApplicationInfo.CATEGORY_SOCIAL) return false
         val system = info.flags and ApplicationInfo.FLAG_SYSTEM != 0
@@ -41,7 +41,7 @@ class AutoFree(context: Context) {
         private val TOOLS = listOf("settings", "calculator", "calculadora", "camera", "câmera")
         private val WORDS = setOf("banco", "authenticator", "autenticador")
 
-        /** Ferramentas só se vieram com o aparelho; bancos e autenticadores, pela palavra no nome visível. */
+        /** Tools only if preinstalled; banks and authenticators, by a word in the visible name. */
         fun freeByName(pkg: String, label: String, system: Boolean): Boolean {
             val text = "$pkg $label".lowercase()
             if (system && TOOLS.any { it in text }) return true

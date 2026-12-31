@@ -1,4 +1,4 @@
 package com.screenless
 
-/** O app é todo de vídeos curtos: bloqueia inteiro. */
-val Kwai = ShortVideo(listOf("com.kwai.video"), "Kwai (app inteiro)", Target.WholeApp)
+/** The whole app is short videos: block all of it. */
+val Kwai = ShortVideo(listOf("com.kwai.video"), R.string.kwai, Target.WholeApp)

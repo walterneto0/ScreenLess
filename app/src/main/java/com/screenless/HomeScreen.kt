@@ -28,8 +28,11 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -38,12 +41,12 @@ import androidx.compose.ui.unit.dp
 
 data class AppInfo(val pkg: String, val name: String, val auto: Boolean)
 
-/** left: minutos de bloqueio próprio em andamento. rule: resumo das regras, se houver. */
+/** left: minutes left in the app's own running block. rule: summary of its rules, if any. */
 data class AppStatus(val app: AppInfo, val left: Long?, val rule: String?)
 
-data class VideoStatus(val video: ShortVideo, val blocked: Boolean, val ending: Boolean)
+data class VideoStatus(val video: ShortVideo, val name: String, val blocked: Boolean, val ending: Boolean)
 
-/** Tudo o que a tela inicial mostra, lido de uma vez. */
+/** Everything the home screen shows, read in one go. */
 data class HomeState(
     val missing: Missing, val general: Window?, val generalLeft: Long?, val unlocks: Int,
     val videos: List<VideoStatus>, val apps: List<AppStatus>
@@ -63,7 +66,7 @@ fun HomeScreen(
         if (query.isBlank()) {
             LazyColumn(Modifier.fillMaxSize(), list, padding) { overview(state, openApp, fix, setVideo) }
         } else {
-            // Lista própria: ao limpar, a tela inicial volta à posição em que estava
+            // Separate list: clearing the search restores the home scroll position
             LazyColumn(Modifier.fillMaxSize(), rememberLazyListState(), padding) {
                 results(state, query, onQuery, openApp, setVideo)
             }
@@ -75,21 +78,21 @@ fun HomeScreen(
 private fun Status(state: HomeState, openSettings: () -> Unit) {
     val blocked = state.apps.count { it.left != null }
     val title = when {
-        state.missing.accessibility -> "Bloqueio desligado"
-        state.generalLeft != null -> "Celular bloqueado"
-        blocked == 1 -> "1 app bloqueado"
-        blocked > 1 -> "$blocked apps bloqueados"
-        else -> "Nada bloqueado"
+        state.missing.accessibility -> stringResource(R.string.status_off)
+        state.generalLeft != null -> stringResource(R.string.status_phone_blocked)
+        blocked > 0 -> pluralStringResource(R.plurals.apps_blocked, blocked, blocked)
+        else -> stringResource(R.string.status_none)
     }
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 16.dp, bottom = 16.dp)) {
         Column(Modifier.weight(1f)) {
             Text(title, Modifier.semantics { heading() }, fontWeight = FontWeight.SemiBold,
                 style = MaterialTheme.typography.headlineMedium)
-            Text(listOfNotNull(state.generalLeft?.takeIf { !state.missing.accessibility }?.let { "Faltam ${duration(it)}" }, unlocksText(state.unlocks))
+            Text(listOfNotNull(state.generalLeft?.takeIf { !state.missing.accessibility }?.let { stringResource(R.string.time_left, duration(it)) },
+                LocalContext.current.unlocksText(state.unlocks))
                 .joinToString(" · "),
                 color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         }
-        Action(R.drawable.ic_settings, "Ajustes", openSettings)
+        Action(R.drawable.ic_settings, stringResource(R.string.settings), openSettings)
     }
 }
 
@@ -99,10 +102,10 @@ private fun SearchField(query: String, onQuery: (String) -> Unit) {
     val container = MaterialTheme.colorScheme.surfaceVariant
     TextField(
         query, onQuery, Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
-        placeholder = { Text("Buscar app") },
+        placeholder = { Text(stringResource(R.string.search_app)) },
         leadingIcon = { Icon(painterResource(R.drawable.ic_search), null) },
         trailingIcon = if (query.isEmpty()) null else {
-            { Action(R.drawable.ic_close, "Limpar busca") { onQuery("") } }
+            { Action(R.drawable.ic_close, stringResource(R.string.clear_search)) { onQuery("") } }
         },
         keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
@@ -119,20 +122,21 @@ private fun LazyListScope.overview(
     state: HomeState, openApp: (String) -> Unit, fix: Fix, setVideo: (ShortVideo, Boolean) -> Unit
 ) {
     if (state.missing.essential) {
-        item { Section("Falta ativar") }
+        item { Section(stringResource(R.string.needs_setup)) }
         item { EssentialLines(state.missing, fix) }
     }
-    item { Section("Bloqueios") }
-    item(ALL) { Line("Celular todo", value = state.general?.toString() ?: "Sem horário") { openApp(ALL) } }
+    item { Section(stringResource(R.string.blocks)) }
+    item(ALL) { Line(stringResource(R.string.whole_phone),
+        value = state.general?.let { LocalContext.current.windowText(it) } ?: stringResource(R.string.no_schedule)) { openApp(ALL) } }
     items(state.videos, { "video ${it.video.key}" }) { VideoLine(it, setVideo) }
     val (ruled, others) = state.apps.partition { it.left != null || it.rule != null }
     if (ruled.isNotEmpty()) {
-        item { Section("Apps com regra") }
-        // Bloqueados primeiro; a ordem alfabética se mantém dentro de cada grupo
+        item { Section(stringResource(R.string.ruled_apps)) }
+        // Blocked first; alphabetical order is kept within each group
         items(ruled.sortedBy { it.left == null }, { it.app.pkg }) { AppLine(it, openApp) }
     }
     if (others.isNotEmpty()) {
-        item { Section(if (ruled.isEmpty()) "Apps" else "Outros apps") }
+        item { Section(stringResource(if (ruled.isEmpty()) R.string.apps else R.string.other_apps)) }
         items(others, { it.app.pkg }) { AppLine(it, openApp) }
     }
 }
@@ -142,13 +146,13 @@ private fun LazyListScope.results(
     openApp: (String) -> Unit, setVideo: (ShortVideo, Boolean) -> Unit
 ) {
     val apps = state.apps.filter { matches(query, it.app.name) }
-    val videos = state.videos.filter { matches(query, it.video.name) }
+    val videos = state.videos.filter { matches(query, it.name) }
     items(apps, { it.app.pkg }) { AppLine(it, openApp) }
     items(videos, { "video ${it.video.key}" }) { VideoLine(it, setVideo) }
     if (apps.isEmpty() && videos.isEmpty()) {
         item {
-            Note("Nenhum app com \"${query.trim()}\".")
-            Row(Modifier.padding(start = 4.dp)) { LinkButton({ onQuery("") }) { Text("Limpar busca") } }
+            Note(stringResource(R.string.no_results, query.trim()))
+            Row(Modifier.padding(start = 4.dp)) { LinkButton({ onQuery("") }) { Text(stringResource(R.string.clear_search)) } }
         }
     }
 }
@@ -161,5 +165,5 @@ private fun AppLine(s: AppStatus, open: (String) -> Unit) = Line(
 
 @Composable
 private fun VideoLine(s: VideoStatus, set: (ShortVideo, Boolean) -> Unit) = SwitchLine(
-    s.video.name, if (s.ending) "Bloqueado até o fim do dia" else null, s.blocked && !s.ending
+    s.name, if (s.ending) stringResource(R.string.until_day_end) else null, s.blocked && !s.ending
 ) { set(s.video, it) }

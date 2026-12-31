@@ -13,7 +13,7 @@ class BarrierTest {
     private fun guarded(pkg: String, cls: String, vararg texts: String, admin: Boolean = true) =
         Barrier.guarded(pkg, cls, admin, "Bloqueia o app escolhido.") { t -> texts.any { it.contains(t, ignoreCase = true) } }
 
-    @Test fun fechaTelasQueDesligam() {
+    @Test fun closesScreensThatDisable() {
         assertTrue(guarded(settings, "x.DeviceAdminAdd", "ScreenLess"))
         assertTrue(guarded(settings, "x.SubSettings", "Bloqueia o app escolhido."))
         assertTrue(guarded(settings, "x.SubSettings", "ScreenLess", "Forçar parada"))
@@ -22,16 +22,16 @@ class BarrierTest {
         assertTrue(guarded(installer, "android.app.AlertDialog", "ScreenLess", "Você quer desinstalar este app?"))
     }
 
-    @Test fun deixaOResto() {
+    @Test fun leavesTheRest() {
         assertFalse(guarded(settings, "x.SubSettings", "ScreenLess"))
         assertFalse(guarded(settings, "x.DeviceAdminAdd", "ScreenLess", admin = false))
         assertFalse(guarded(miui, "x.PermissionsEditorActivity", "ScreenLess", "Outras permissões"))
         assertFalse(guarded(miui, "com.miui.appmanager.ApplicationsDetailsActivity", "YouTube", "Forçar parada"))
         assertFalse(guarded(installer, "x.InstallActivity", "ScreenLess", "Atualizar"))
-        assertFalse(guarded("com.outro", "x", "ScreenLess", "Forçar parada"))
+        assertFalse(guarded("com.other", "x", "ScreenLess", "Forçar parada"))
     }
 
-    @Test fun pedidoEsperaAbreEExpira() {
+    @Test fun requestWaitsOpensAndExpires() {
         val start = Now(1_000_000, 5_000, 1)
         val request = Rules.newBlock("uninstall", start)
         fun at(ms: Long) = Rules.exitPhase(request, Now(start.wall + ms, start.elapsed + ms, 1))
@@ -43,7 +43,7 @@ class BarrierTest {
         assertEquals(ExitPhase.Waiting(Rules.DAY), Rules.exitPhase(request, start.copy(wall = start.wall + 2 * Rules.DAY)))
     }
 
-    @Test fun religarPreservaOutrosServicos() {
+    @Test fun restartKeepsOtherServices() {
         val me = "com.screenless/com.screenless.BlockerService"
         assertEquals("a/b:$me", ServiceList.with("a/b", "com.screenless", me))
         assertEquals("a/b:$me", ServiceList.with("com.screenless/.BlockerService:a/b", "com.screenless", me))

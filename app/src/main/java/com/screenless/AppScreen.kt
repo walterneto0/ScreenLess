@@ -13,6 +13,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -23,7 +24,6 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.TimeInput
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
@@ -35,10 +35,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
-/** Regras de um app ou, com app nulo, do celular todo. next: o que passa a valer depois. */
+/** Rules of one app or, when app is null, of the whole phone. next: what applies later. */
 data class RuleState(
     val app: AppInfo?, val left: Long?, val dayBlock: Boolean,
     val window: Window?, val nextWindow: Window?,
@@ -54,40 +56,44 @@ interface RuleActions {
 
 private enum class Ask { Window, Limit, Day }
 
-private fun limitText(minutes: Int?) = minutes?.let { duration(it.toLong()) } ?: "Sem limite"
+@Composable
+private fun limitText(minutes: Int?) = minutes?.let { duration(it.toLong()) } ?: stringResource(R.string.no_limit)
 
 @Composable
 fun AppScreen(state: RuleState, actions: RuleActions, back: () -> Unit) {
     BackHandler(onBack = back)
     var ask by rememberSaveable { mutableStateOf<Ask?>(null) }
     val app = state.app
+    val context = LocalContext.current
     Scaffold(
-        topBar = { BackBar(app?.name ?: "Celular todo", back) },
+        topBar = { BackBar(app?.name ?: stringResource(R.string.whole_phone), back) },
         bottomBar = {
             if (app != null && !state.dayBlock) {
                 Button({ ask = Ask.Day }, Modifier.fillMaxWidth().navigationBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 12.dp).heightIn(min = 48.dp)) { Text("Bloquear por 24 h") }
+                    .padding(horizontal = 16.dp, vertical = 12.dp).heightIn(min = 48.dp)) { Text(stringResource(R.string.block_day)) }
             }
         }
     ) { inner ->
         Column(Modifier.padding(inner).verticalScroll(rememberScrollState())) {
             state.left?.let {
-                Text("Bloqueado por mais ${duration(it)}", Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                Text(stringResource(R.string.blocked_for, duration(it)), Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                     color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleMedium)
             }
-            Line("Horário bloqueado",
-                if (state.nextWindow != state.window) "Amanhã: ${state.nextWindow ?: "nenhum"}" else null,
-                state.window?.toString() ?: "Nenhum") { ask = Ask.Window }
+            Line(stringResource(R.string.blocked_hours),
+                if (state.nextWindow == state.window) null
+                else state.nextWindow?.let { stringResource(R.string.tomorrow, context.windowText(it)) } ?: stringResource(R.string.tomorrow_none),
+                state.window?.let(context::windowText) ?: stringResource(R.string.none)) { ask = Ask.Window }
             if (app == null) {
-                Note("Bloqueia os apps todos os dias nesse horário. Telefone, relógio, bancos e ferramentas do " +
-                    "celular ficam liberados. Para liberar outro app, abra-o na lista.")
+                Note(stringResource(R.string.whole_phone_note))
             } else {
-                Line("Limite diário",
-                    if (state.nextLimit != state.limit) "Quando o uso zerar: ${limitText(state.nextLimit).lowercase()}" else null,
+                Line(stringResource(R.string.daily_limit),
+                    if (state.nextLimit == state.limit) null
+                    else state.nextLimit?.let { stringResource(R.string.limit_next, duration(it.toLong())) }
+                        ?: stringResource(R.string.limit_next_none),
                     limitText(state.limit)) { ask = Ask.Limit }
-                SwitchLine("Incluir em Celular todo", when {
-                    app.auto -> "Este app sempre fica liberado"
-                    state.leaving -> "Sai do bloqueio amanhã"
+                SwitchLine(stringResource(R.string.include_whole_phone), when {
+                    app.auto -> stringResource(R.string.always_free)
+                    state.leaving -> stringResource(R.string.leaving_tomorrow)
                     else -> null
                 }, !app.auto && !state.free && !state.leaving, enabled = !app.auto) { actions.free(!it) }
             }
@@ -99,10 +105,10 @@ fun AppScreen(state: RuleState, actions: RuleActions, back: () -> Unit) {
         Ask.Limit -> LimitDialog(state.nextLimit, close) { actions.limit(it); close() }
         Ask.Day -> AlertDialog(
             onDismissRequest = close,
-            title = { Text("Bloquear ${app?.name}?") },
-            text = { Text("Por 24 horas, sem cancelamento pelo app.") },
-            confirmButton = { DangerButton("Bloquear") { actions.blockDay(); close() } },
-            dismissButton = { LinkButton(close) { Text("Voltar") } }
+            title = { Text(stringResource(R.string.block_confirm_title, app?.name.orEmpty())) },
+            text = { Text(stringResource(R.string.block_confirm_text)) },
+            confirmButton = { DangerButton(stringResource(R.string.block)) { actions.blockDay(); close() } },
+            dismissButton = { LinkButton(close) { Text(stringResource(R.string.back)) } }
         )
         null -> Unit
     }
@@ -113,7 +119,7 @@ fun DangerButton(text: String, onClick: () -> Unit) = TextButton(
     onClick, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
 ) { Text(text) }
 
-/** Início e fim em uma só janela, para comparar os dois antes de salvar. */
+/** Start and end in one dialog, to compare both before saving. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun WindowDialog(state: RuleState, close: () -> Unit, save: (Window?) -> Unit) {
@@ -124,33 +130,34 @@ private fun WindowDialog(state: RuleState, close: () -> Unit, save: (Window?) ->
     val chosen = Window(start.hour * 60 + start.minute, end.hour * 60 + end.minute)
     AlertDialog(
         onDismissRequest = close,
-        title = { Text("Horário bloqueado") },
+        title = { Text(stringResource(R.string.blocked_hours)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(16.dp),
                 Alignment.CenterHorizontally) {
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    listOf("Início ${clock(chosen.start)}", "Fim ${clock(chosen.end)}").forEachIndexed { i, label ->
+                    listOf(stringResource(R.string.start_at, clock(chosen.start)),
+                        stringResource(R.string.end_at, clock(chosen.end))).forEachIndexed { i, label ->
                         SegmentedButton(second == (i == 1), { second = i == 1 }, SegmentedButtonDefaults.itemShape(i, 2),
                             icon = {}) { Text(label) }
                     }
                 }
                 val time = if (second) end else start
-                // Deitado, o relógio não cabe na janela
+                // In landscape the dial does not fit the dialog
                 if (LocalConfiguration.current.screenHeightDp < 500) TimeInput(time) else TimePicker(time)
                 Text(when {
-                    chosen.start == chosen.end -> "Início e fim precisam ser diferentes."
-                    state.window == null -> "Vale a partir de agora."
-                    else -> "Vale a partir de amanhã."
+                    chosen.start == chosen.end -> stringResource(R.string.window_invalid)
+                    state.window == null -> stringResource(R.string.starts_now)
+                    else -> stringResource(R.string.starts_tomorrow)
                 }, style = MaterialTheme.typography.bodyMedium)
             }
         },
         confirmButton = {
-            LinkButton({ if (chosen.start != chosen.end) save(chosen) }) { Text("Salvar") }
+            LinkButton({ if (chosen.start != chosen.end) save(chosen) }) { Text(stringResource(R.string.save)) }
         },
         dismissButton = {
             Row {
-                if (state.nextWindow != null) DangerButton("Remover") { save(null) }
-                LinkButton(close) { Text("Voltar") }
+                if (state.nextWindow != null) DangerButton(stringResource(R.string.remove)) { save(null) }
+                LinkButton(close) { Text(stringResource(R.string.back)) }
             }
         }
     )
@@ -159,7 +166,7 @@ private fun WindowDialog(state: RuleState, close: () -> Unit, save: (Window?) ->
 @Composable
 private fun LimitDialog(current: Int?, close: () -> Unit, save: (Int?) -> Unit) = AlertDialog(
     onDismissRequest = close,
-    title = { Text("Limite diário") },
+    title = { Text(stringResource(R.string.daily_limit)) },
     text = {
         Column(Modifier.verticalScroll(rememberScrollState())) {
             listOf(1, 15, 30, 60, 120, null).forEach { option ->
@@ -172,9 +179,9 @@ private fun LimitDialog(current: Int?, close: () -> Unit, save: (Int?) -> Unit) 
                         style = MaterialTheme.typography.bodyLarge)
                 }
             }
-            Text("Aumentar ou tirar o limite só vale quando o uso zerar.", Modifier.padding(top = 8.dp),
+            Text(stringResource(R.string.limit_note), Modifier.padding(top = 8.dp),
                 style = MaterialTheme.typography.bodyMedium)
         }
     },
-    confirmButton = { LinkButton(close) { Text("Voltar") } }
+    confirmButton = { LinkButton(close) { Text(stringResource(R.string.back)) } }
 )

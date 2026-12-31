@@ -13,7 +13,7 @@ import android.os.Process
 import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
 
-/** O que ainda falta habilitar para o bloqueio funcionar. */
+/** What still has to be granted for blocking to work. */
 data class Missing(val accessibility: Boolean, val admin: Boolean, val popup: Boolean,
     val notices: Boolean, val restart: Boolean)
 
@@ -28,7 +28,7 @@ class Permissions(private val context: Context) {
     private fun admin() = context.getSystemService(DevicePolicyManager::class.java)
         .isAdminActive(ComponentName(context, AdminReceiver::class.java))
 
-    /** Só o Xiaomi exige. Sem API pública: se a consulta falhar, considera que falta e mantém o atalho. */
+    /** Xiaomi only. No public API: if the check fails, treats it as missing and keeps the shortcut. */
     private fun popup(): Boolean {
         if (!Build.MANUFACTURER.equals("Xiaomi", ignoreCase = true)) return true
         return try {
@@ -42,7 +42,7 @@ class Permissions(private val context: Context) {
         }
     }
 
-    /** Abre "Outras permissões" do Xiaomi; se não existir, as Configurações (as informações do app são protegidas). */
+    /** Opens Xiaomi's "Other permissions"; if unavailable, Settings (the app info page is protected). */
     fun openPopupSettings() {
         try {
             context.startActivity(Intent("miui.intent.action.APP_PERM_EDITOR").putExtra("extra_pkgname", context.packageName))

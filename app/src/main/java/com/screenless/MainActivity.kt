@@ -29,7 +29,7 @@ import kotlinx.coroutines.withContext
 private const val HOME = "home"
 private const val SETTINGS = "settings"
 
-/** Uma atividade, três telas: início, ajustes e as regras de um app (ou do celular todo). */
+/** One activity, three screens: home, settings and the rules of one app (or the whole phone). */
 class MainActivity : ComponentActivity() {
     private val policy by lazy { Policy(this) }
     private val permissions by lazy { Permissions(this) }
@@ -47,7 +47,7 @@ class MainActivity : ComponentActivity() {
         var screen by rememberSaveable { mutableStateOf(HOME) }
         var query by rememberSaveable { mutableStateOf("") }
         val list = rememberLazyListState()
-        // Muda a cada ação e a cada 2 s, para as telas relerem as regras
+        // Changes on every action and every 2 s, so the screens read the rules again
         var tick by remember { mutableIntStateOf(0) }
         LaunchedEffect(Unit) { while (true) { delay(2_000); tick++ } }
         val installed by produceState(emptyList<AppInfo>()) {
@@ -55,7 +55,7 @@ class MainActivity : ComponentActivity() {
                 policy.apps().map { (pkg, name) -> AppInfo(pkg, name, policy.autoFree.contains(pkg)) }
             }
         }
-        Crossfade(screen, animationSpec = tween(150), label = "tela") { shown ->
+        Crossfade(screen, animationSpec = tween(150), label = "screen") { shown ->
             when (shown) {
                 HOME -> HomeScreen(
                     remember(tick, installed) { homeState(installed) }, query, { query = it }, list,
@@ -71,7 +71,7 @@ class MainActivity : ComponentActivity() {
                 }
                 else -> {
                     val app = installed.firstOrNull { it.pkg == shown }
-                    // Depois de recriada, a tela espera a lista de apps
+                    // After being recreated, the screen waits for the app list
                     if (shown == ALL || app != null) AppScreen(
                         remember(tick, app) { ruleState(shown, app) }, actions(shown) { tick++ }, back = { screen = HOME }
                     )
@@ -82,14 +82,14 @@ class MainActivity : ComponentActivity() {
 
     private fun homeState(installed: List<AppInfo>) = HomeState(
         permissions.missing(), Schedule.at(policy.versions(ALL), policy.today()), policy.generalLeft(), policy.store.left(),
-        videos.installed().map { VideoStatus(it, videos.blocked(it), videos.blocked(it) && videos.offFrom(it) != ShortRules.ON) },
+        videos.installed().map { VideoStatus(it, getString(it.nameRes), videos.blocked(it), videos.blocked(it) && videos.offFrom(it) != ShortRules.ON) },
         installed.map { AppStatus(it, policy.ownLeft(it.pkg), rule(it)) }
     )
 
     private fun rule(app: AppInfo): String? = listOfNotNull(
-        Schedule.at(policy.versions(app.pkg), policy.today())?.toString(),
-        policy.limits.current(app.pkg)?.let { "${duration(it.toLong())} por dia" },
-        if (!app.auto && policy.freeFrom(app.pkg) <= policy.today()) "Fora de Celular todo" else null
+        Schedule.at(policy.versions(app.pkg), policy.today())?.let { windowText(it) },
+        policy.limits.current(app.pkg)?.let { getString(R.string.per_day, duration(it.toLong())) },
+        if (!app.auto && policy.freeFrom(app.pkg) <= policy.today()) getString(R.string.excluded) else null
     ).joinToString(" · ").ifEmpty { null }
 
     private fun ruleState(key: String, app: AppInfo?): RuleState {
@@ -126,9 +126,9 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun askExit(done: () -> Unit) =
-        if (hasPassword()) askPassword("Pedir desinstalação", done) else done()
+        if (hasPassword()) askPassword(getString(R.string.uninstall_ask), done) else done()
 
-    /** A remoção do administrador é assíncrona: espera até 5 s antes de abrir a desinstalação. */
+    /** Removing the device admin is asynchronous: waits up to 5 s before opening the uninstaller. */
     private fun uninstall() {
         if (!exit.confirm()) return
         lifecycleScope.launch {

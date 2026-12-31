@@ -19,7 +19,7 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 
-/** Lista de serviços do Android: componentes separados por ":". */
+/** Android service list: components separated by ":". */
 object ServiceList {
     fun without(list: String?, pkg: String) =
         list.orEmpty().split(":").filter { it.isNotBlank() && it.substringBefore("/") != pkg }
@@ -29,7 +29,7 @@ object ServiceList {
     fun with(list: String?, pkg: String, service: String) = (without(list, pkg) + service).joinToString(":")
 }
 
-/** Religa o serviço de acessibilidade quando ele é desligado ou trava. */
+/** Turns the accessibility service back on when it is disabled or crashes. */
 class Keeper(private val context: Context) {
     private val resolver = context.contentResolver
     private val state = context.getSharedPreferences("keeper", Context.MODE_PRIVATE)
@@ -46,17 +46,17 @@ class Keeper(private val context: Context) {
         notices.cancel(OFF)
     }
 
-    /** checkBound: também religa se está na lista, mas não está rodando (travou). */
+    /** checkBound: also restarts it when listed but not running (crashed). */
     fun ensure(checkBound: Boolean) {
         if (!state.getBoolean("wasOn", false) || Exit(context).released()) return
         val listed = ServiceList.contains(list(), context.packageName)
         if (listed && (!checkBound || BlockerService.running)) return
         if (!canRestart()) {
-            notify(OFF, "O ScreenLess está desligado", "Toque para ativar a acessibilidade.")
+            notify(OFF, R.string.off_title, R.string.off_text)
             return
         }
         if (listed) {
-            // O Android só religa um serviço travado depois de vê-lo sair da lista
+            // Android only restarts a crashed service after seeing it leave the list
             put(ServiceList.without(list(), context.packageName).joinToString(":"))
             handler.postDelayed({ turnOn() }, 1_000)
         } else turnOn()
@@ -66,21 +66,22 @@ class Keeper(private val context: Context) {
         val service = ComponentName(context, BlockerService::class.java).flattenToString()
         put(ServiceList.with(list(), context.packageName, service))
         Settings.Secure.putInt(resolver, Settings.Secure.ACCESSIBILITY_ENABLED, 1)
-        notify(BACK, "O ScreenLess foi religado", "A acessibilidade estava desligada.")
+        notify(BACK, R.string.restarted_title, R.string.restarted_text)
     }
 
     private fun put(value: String) { Settings.Secure.putString(resolver, KEY, value) }
 
-    private fun notify(id: Int, title: String, text: String) {
+    private fun notify(id: Int, title: Int, text: Int) {
         notices.createNotificationChannel(
-            NotificationChannel("protecao", "Proteção", NotificationManager.IMPORTANCE_DEFAULT))
+            NotificationChannel(CHANNEL, context.getString(R.string.channel_protection), NotificationManager.IMPORTANCE_DEFAULT))
         val open = PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
-        notices.notify(id, Notification.Builder(context, "protecao")
-            .setSmallIcon(android.R.drawable.ic_lock_idle_lock).setContentTitle(title).setContentText(text)
+        notices.notify(id, Notification.Builder(context, CHANNEL)
+            .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
+            .setContentTitle(context.getString(title)).setContentText(context.getString(text))
             .setContentIntent(open).setAutoCancel(true).setOnlyAlertOnce(true).build())
     }
 
-    /** O job periódico sobrevive a reinício; o que vigia a configuração precisa ser rearmado. */
+    /** The periodic job survives a reboot; the one watching the setting must be armed again. */
     fun schedule() {
         val jobs = context.getSystemService(JobScheduler::class.java)
         if (jobs.getPendingJob(PERIODIC) == null) {
@@ -95,7 +96,7 @@ class Keeper(private val context: Context) {
             .setTriggerContentUpdateDelay(0).setTriggerContentMaxDelay(1_000).build())
     }
 
-    /** Após um travamento. Se repetir em menos de 1 min, espera o job periódico para não travar em ciclo. */
+    /** After a crash. If it repeats within 1 min, waits for the periodic job to avoid a crash loop. */
     fun afterCrash() {
         val now = System.currentTimeMillis()
         val last = state.getLong("crash", 0)
@@ -112,6 +113,7 @@ class Keeper(private val context: Context) {
         const val PERIODIC = 1
         const val WATCH = 2
         const val CRASH = 3
+        private const val CHANNEL = "protection"
         private const val OFF = 1
         private const val BACK = 2
     }
@@ -123,7 +125,7 @@ class KeeperJob : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
         val keeper = Keeper(this)
         keeper.ensure(checkBound = false)
-        // O processo pode ter acabado de nascer: dá tempo de o Android ligar o serviço
+        // The process may have just started: gives Android time to bind the service
         handler.postDelayed({ keeper.ensure(checkBound = true) }, 5_000)
         handler.postDelayed({
             jobFinished(params, false)

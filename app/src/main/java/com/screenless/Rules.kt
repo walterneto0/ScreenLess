@@ -8,10 +8,10 @@ data class Block(val pkg: String, val endWall: Long, val endElapsed: Long, val b
 
 data class Now(val wall: Long, val elapsed: Long, val boot: Int)
 
-/** Por que um app está bloqueado: minutos restantes e o que a senha precisa liberar. */
+/** Why an app is blocked: minutes left and what the password must unlock. */
 data class Reason(val minutes: Long, val keys: List<String>)
 
-/** Regras de um app. limitLeft: minutos até zerar, se o limite diário foi atingido. */
+/** Rules of one app. limitLeft: minutes until reset, if the daily limit was reached. */
 data class AppRules(
     val pkg: String,
     val block: Block? = null,
@@ -21,7 +21,7 @@ data class AppRules(
     val freeFrom: Long = Long.MAX_VALUE
 )
 
-/** Andamento do pedido de desinstalação. */
+/** Progress of the uninstall request. */
 sealed interface ExitPhase {
     data object None : ExitPhase
     data class Waiting(val left: Long) : ExitPhase
@@ -33,16 +33,16 @@ object Rules {
 
     fun newBlock(pkg: String, now: Now) = Block(pkg, now.wall + DAY, now.elapsed + DAY, now.boot)
 
-    /** No mesmo boot usa o relógio monotônico; após reiniciar, a hora do sistema. */
+    /** Uses the monotonic clock within the same boot; after a reboot, the system time. */
     fun remaining(block: Block, now: Now): Long = signed(block, now).coerceAtLeast(0)
 
-    /** Negativo depois do fim. */
+    /** Negative after the end. */
     private fun signed(block: Block, now: Now) =
         if (block.boot == now.boot) block.endElapsed - now.elapsed else block.endWall - now.wall
 
     const val EXIT_WINDOW = 60 * 60 * 1000L
 
-    /** 24 h de espera e 1 h para confirmar; depois o pedido expira. */
+    /** 24 h wait and 1 h to confirm; then the request expires. */
     fun exitPhase(request: Block?, now: Now): ExitPhase {
         val left = signed(request ?: return ExitPhase.None, now)
         return when {
@@ -54,7 +54,7 @@ object Rules {
 
     private fun running(block: Block?, now: Now) = block != null && remaining(block, now) > 0
 
-    /** Decisão central. exempt só é consultado se o bloqueio geral for alcançar o app. */
+    /** Central decision. exempt is only evaluated when the whole-phone block would reach the app. */
     fun reason(
         app: AppRules, general: List<Version>, generalUnlock: Block?,
         now: Now, today: Long, minute: Int, exempt: () -> Boolean
@@ -83,7 +83,7 @@ object Rules {
     fun newUnlock(pkg: String, now: Now) =
         Block(pkg, now.wall + UNLOCK_TIME, now.elapsed + UNLOCK_TIME, now.boot)
 
-    /** Janela do contador: vai até as próximas 6h. */
+    /** Counter window: runs until the next reset time (6 am by default). */
     fun newQuotaWindow(now: Now, zone: TimeZone, resetAt: Int = 360): Block {
         val c = Calendar.getInstance(zone)
         c.timeInMillis = now.wall
@@ -95,7 +95,7 @@ object Rules {
         return Block("quota", c.timeInMillis, now.elapsed + c.timeInMillis - now.wall, now.boot)
     }
 
-    /** Dia do ciclo de uso: muda quando o contador zera, não à meia-noite. */
+    /** Usage cycle day: changes when the counter resets, not at midnight. */
     fun cycleDay(window: Block, zone: TimeZone): Long =
         Instant.ofEpochMilli(window.endWall).atZone(zone.toZoneId()).toLocalDate().toEpochDay() - 1
 

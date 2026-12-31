@@ -29,7 +29,7 @@ class Policy(private val context: Context) {
         schedules.edit().putString(key, Schedule.encode(new)).commit()
     }
 
-    /** Dia a partir do qual o app fica fora do bloqueio geral. */
+    /** Day from which the app is left out of the whole-phone block. */
     fun freeFrom(pkg: String) = free.getLong(pkg, Long.MAX_VALUE)
 
     fun setFree(pkg: String, value: Boolean) {
@@ -45,7 +45,7 @@ class Policy(private val context: Context) {
         fun default(i: Intent) = pm.resolveActivity(i, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
         val keyboards = context.getSystemService(InputMethodManager::class.java)
             .enabledInputMethodList.map { it.packageName }
-        // Todas as telas iniciais: sem uma padrão definida, o Android pergunta qual abrir
+        // Every launcher: without a default one, Android asks which to open
         val homes = pm.queryIntentActivities(
             Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY
         ).map { it.activityInfo.packageName }
@@ -66,7 +66,7 @@ class Policy(private val context: Context) {
             .sortedBy { it.second.lowercase() }
     }
 
-    /** Minutos do bloqueio do próprio app (24 h, horário ou limite), sem contar o geral. */
+    /** Minutes left in the app's own block (24 h, schedule or limit), ignoring the whole-phone one. */
     fun ownLeft(pkg: String): Long? {
         val time = LocalDateTime.now()
         val app = AppRules(pkg, store.get(pkg), store.unlockOf(pkg), versions(pkg), limits.exceeded(pkg))
@@ -74,7 +74,7 @@ class Policy(private val context: Context) {
             ?.minutes
     }
 
-    /** Minutos do bloqueio geral em andamento, se não estiver desbloqueado pela senha. */
+    /** Minutes left in the running whole-phone block, unless unlocked by password. */
     fun generalLeft(): Long? {
         val time = LocalDateTime.now()
         return Rules.reason(AppRules(ALL), versions(ALL), store.unlockOf(ALL), store.now(),
@@ -91,7 +91,7 @@ class Policy(private val context: Context) {
             app, versions(ALL), store.unlockOf(ALL), store.now(),
             time.toLocalDate().toEpochDay(), minuteOf(time)
         ) {
-            // Só apps com ícone: evita travar telas do sistema. Lista sempre atual: launcher e teclado podem mudar
+            // Only apps with an icon: avoids blocking system screens. Always read fresh: launcher and keyboard may change
             autoFree.contains(pkg) || pm.getLaunchIntentForPackage(pkg) == null || pkg in alwaysFree()
         }
     }

@@ -1,8 +1,8 @@
 package com.screenless
 
-/** O app é todo de vídeos curtos: bloqueia inteiro. */
+/** The whole app is short videos: block all of it. */
 val TikTok = ShortVideo(
     listOf("com.zhiliaoapp.musically", "com.ss.android.ugc.trill", "com.zhiliaoapp.musically.go",
         "com.ss.android.ugc.tiktok.lite"),
-    "TikTok (app inteiro)", Target.WholeApp
+    R.string.tiktok, Target.WholeApp
 )

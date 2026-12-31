@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -55,15 +56,15 @@ class BlockActivity : ComponentActivity() {
                     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
                         Arrangement.Center, Alignment.CenterHorizontally) {
                         AppIcon(pkg, 56.dp)
-                        Text("$name bloqueado", Modifier.padding(top = 16.dp), textAlign = TextAlign.Center,
+                        Text(stringResource(R.string.app_blocked, name), Modifier.padding(top = 16.dp), textAlign = TextAlign.Center,
                             color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleMedium)
                         Text(duration(reason.minutes), Modifier.padding(top = 8.dp), textAlign = TextAlign.Center,
                             fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.displaySmall)
-                        Text("restantes", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.remaining), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Button({ goHome() }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Voltar ao início") }
+                    Button({ goHome() }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.go_home)) }
                     Column(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        if (left > 0 && secure) LinkButton({ unlock(pkg, reason.keys) }) { Text("Desbloquear por 5 min") }
+                        if (left > 0 && secure) LinkButton({ unlock(pkg, reason.keys) }) { Text(stringResource(R.string.unlock)) }
                         Text(unlocksText(left), color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.bodySmall)
                     }
@@ -72,7 +73,7 @@ class BlockActivity : ComponentActivity() {
         }
     }
 
-    private fun unlock(pkg: String, keys: List<String>) = askPassword("Desbloquear por 5 minutos") {
+    private fun unlock(pkg: String, keys: List<String>) = askPassword(getString(R.string.unlock)) {
         if (BlockStore(this).unlock(keys)) {
             packageManager.getLaunchIntentForPackage(pkg)?.let { startActivity(it) }
             finish()

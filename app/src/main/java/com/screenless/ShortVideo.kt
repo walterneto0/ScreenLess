@@ -1,29 +1,30 @@
 package com.screenless
 
 import android.content.Context
+import androidx.annotation.StringRes
 import java.time.LocalDate
 
-/** O que bloquear em um app de vídeos curtos. */
+/** What to block in a short-video app. */
 sealed interface Target {
-    /** Só o player, reconhecido por um identificador da tela. */
+    /** Only the player, recognized by a view id. */
     data class Player(val viewId: String) : Target
     data object WholeApp : Target
-    /** Páginas de um navegador, reconhecidas pela barra de endereço. */
+    /** Browser pages, recognized by the address bar. */
     data class Address(val viewId: String) : Target
 }
 
-/** Uma opção de bloqueio. Os identificadores ficam em um arquivo por app. */
-data class ShortVideo(val pkgs: List<String>, val name: String, val target: Target) {
+/** One blocking option. View ids live in one file per app. */
+data class ShortVideo(val pkgs: List<String>, @param:StringRes val nameRes: Int, val target: Target) {
     val key get() = pkgs.first()
 }
 
-/** Ligar vale na hora; desligar, no dia seguinte. offFrom: primeiro dia sem bloqueio. */
+/** Turning on takes effect now; turning off, the next day. offFrom: first day without the block. */
 object ShortRules {
     const val ON = Long.MAX_VALUE
 
     fun blocked(offFrom: Long, day: Long) = day < offFrom
 
-    /** Desligar de novo não adia nem antecipa o que já foi pedido. */
+    /** Turning off again neither delays nor advances a previous request. */
     fun turnOff(offFrom: Long, today: Long) = minOf(offFrom, today + 1)
 }
 

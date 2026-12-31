@@ -24,13 +24,13 @@ class BlockerService : AccessibilityService() {
     private val policy by lazy { Policy(this) }
     private val handler = Handler(Looper.getMainLooper())
 
-    // Pega o app que já está aberto quando os 5 minutos acabam
+    // Catches the app that is already open when the 5 minutes end
     private val tick = object : Runnable {
         override fun run() {
             val now = SystemClock.elapsedRealtime()
             val spent = (now - tickAt).coerceAtMost(3_000)
             tickAt = now
-            // Só trabalha com a tela ligada
+            // Only works while the screen is on
             if (getSystemService(PowerManager::class.java).isInteractive) {
                 rootInActiveWindow?.packageName?.toString()?.let {
                     if (it == screenPackage) guard(it)
@@ -63,7 +63,7 @@ class BlockerService : AccessibilityService() {
         shownAt = SystemClock.elapsedRealtime()
         startActivity(Intent(this, BlockActivity::class.java).putExtra("pkg", pkg)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
-        // Se o fabricante impedir a tela de bloqueio, volta ao início
+        // If the manufacturer prevents the block screen, go to the home screen
         handler.postDelayed({
             if (rootInActiveWindow?.packageName?.toString() == pkg) performGlobalAction(GLOBAL_ACTION_HOME)
         }, 1_200)
@@ -83,28 +83,28 @@ class BlockerService : AccessibilityService() {
 
     private fun showsShorts(video: ShortVideo): Boolean {
         val root = rootInActiveWindow?.takeIf { it.packageName?.toString() in video.pkgs } ?: return false
-        // Instagram: sem reler, o player volta à tela ainda marcado como oculto.
-        // YouTube: a releitura falha e mantém o valor já lido, que está certo. Por isso o retorno é ignorado.
+        // Instagram: without a refresh, the player comes back still marked as hidden.
+        // YouTube: the refresh fails and keeps the value already read, which is right. So its result is ignored.
         fun visible(id: String) = root.findAccessibilityNodeInfosByViewId(id).filter { it.refresh(); it.isVisibleToUser }
         return when (val target = video.target) {
             Target.WholeApp -> true
             is Target.Player -> visible(target.viewId).isNotEmpty()
-            // Com foco, o texto é o que está sendo digitado, não a página aberta
+            // While focused, the text is what is being typed, not the open page
             is Target.Address -> visible(target.viewId).any { !it.isFocused && ShortUrls.matches(it.text?.toString().orEmpty()) }
         }
     }
 
-    /** Sai do player de vídeos curtos sem fechar o app. */
+    /** Leaves the short-video player without closing the app. */
     private fun leaveShorts(pkg: String) {
         val video = ShortVideos.of(pkg) ?: return
         val now = SystemClock.elapsedRealtime()
-        // Os vídeos geram muitos eventos: no máximo uma busca a cada 300 ms
+        // Videos fire many events: at most one lookup every 300 ms
         if (now < shortsAt || !shorts.blocked(video)) return
         shortsAt = now + 300
         if (!showsShorts(video)) return
-        // Espera a tela anterior aparecer, para não voltar duas vezes
+        // Waits for the previous screen, so it does not go back twice
         shortsAt = now + 1_500
-        Toast.makeText(this, "${video.name}: bloqueado", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, getString(R.string.video_blocked, getString(video.nameRes)), Toast.LENGTH_SHORT).show()
         if (video.target == Target.WholeApp) {
             performGlobalAction(GLOBAL_ACTION_HOME)
             return
@@ -117,7 +117,7 @@ class BlockerService : AccessibilityService() {
         }, 1_200)
     }
 
-    /** A página anterior também era de vídeo curto: abre outra, para o navegador não ficar preso nela. */
+    /** The previous page was also a short video: opens another one so the browser is not stuck on it. */
     private fun leavePage(video: ShortVideo) {
         shortsAt = SystemClock.elapsedRealtime() + 3_000
         val page = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/"))
@@ -126,7 +126,7 @@ class BlockerService : AccessibilityService() {
         handler.postDelayed({ if (showsShorts(video)) performGlobalAction(GLOBAL_ACTION_HOME) }, 2_500)
     }
 
-    /** Fecha as telas que desligariam ou removeriam o ScreenLess. */
+    /** Closes the screens that would turn off or remove ScreenLess. */
     private fun guard(pkg: String) {
         if (!Barrier.watches(pkg) || SystemClock.elapsedRealtime() - guardedAt < 500 || exit.released()) return
         val root = rootInActiveWindow?.takeIf { it.packageName?.toString() == pkg } ?: return
@@ -135,7 +135,7 @@ class BlockerService : AccessibilityService() {
         }
         if (guarded) {
             guardedAt = SystemClock.elapsedRealtime()
-            block("Protegido. Para desinstalar, peça no ScreenLess.")
+            block(getString(R.string.protected_notice))
         }
     }
 
@@ -147,7 +147,7 @@ class BlockerService : AccessibilityService() {
     override fun onInterrupt() {}
 
     companion object {
-        /** Ligado neste processo; some junto com ele se travar. */
+        /** Bound in this process; goes away with it on a crash. */
         @Volatile var running = false
             private set
     }

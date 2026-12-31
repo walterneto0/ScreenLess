@@ -3,36 +3,34 @@ package com.screenless
 /** 1320 -> "22:00". */
 fun clock(minute: Int) = "%02d:%02d".format(minute / 60, minute % 60)
 
-/** Horário diário em minutos do dia. Pode atravessar a meia-noite. */
-data class Window(val start: Int, val end: Int) {
-    override fun toString() = "${clock(start)} às ${clock(end)}"
-}
+/** Daily window in minutes of the day. May cross midnight. */
+data class Window(val start: Int, val end: Int)
 
 data class Version(val from: Long, val window: Window?)
 
-/** Ocorrência em andamento: dia em que começou e minutos que faltam. */
+/** Running occurrence: the day it started and the minutes left. */
 data class Occurrence(val day: Long, val left: Int)
 
 object Schedule {
     fun at(versions: List<Version>, day: Long) = versions.lastOrNull { it.from <= day }?.window
 
     /**
-     * Criar vale na hora (inclusive a ocorrência iniciada ontem); mudar ou apagar, só amanhã.
-     * Se um bloqueio de ontem ainda corre, o novo começa hoje e não o substitui.
+     * Creating takes effect now (including the occurrence started yesterday); changing or deleting, tomorrow.
+     * If yesterday's block is still running, the new one starts today and does not replace it.
      */
     fun change(versions: List<Version>, window: Window?, today: Long, minute: Int): List<Version> {
         val from = if (window == null) today + 1 else startDay(versions, today, minute)
         return (versions.filter { it.from < from } + Version(from, window)).takeLast(3)
     }
 
-    /** Primeiro dia em que uma mudança pode valer sem encurtar o bloqueio em andamento. */
+    /** First day a change can apply without shortening the running block. */
     fun startDay(versions: List<Version>, today: Long, minute: Int) = when {
         at(versions, today) != null -> today + 1
         active(versions, today, minute).isNotEmpty() -> today
         else -> today - 1
     }
 
-    /** Podem ser duas: a de ontem, pelas regras antigas, e a de hoje. */
+    /** There can be two: yesterday's, under the old rules, and today's. */
     fun active(versions: List<Version>, today: Long, minute: Int): List<Occurrence> =
         listOf(today, today - 1).mapNotNull { day ->
             val w = at(versions, day) ?: return@mapNotNull null

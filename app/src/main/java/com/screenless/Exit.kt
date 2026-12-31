@@ -7,7 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import java.io.File
 
-/** Saída oficial: pedido com senha, 24 h de espera e 1 h para confirmar. */
+/** Official way out: request with password, 24 h wait and 1 h to confirm. */
 class Exit(private val context: Context) {
     private val prefs = context.getSharedPreferences("uninstall", Context.MODE_PRIVATE)
     private val store = BlockStore(context)
@@ -25,8 +25,8 @@ class Exit(private val context: Context) {
 
     fun cancel() { prefs.edit().clear().commit() }
 
-    /** Proteção suspensa: desinstalação confirmada na janela ou emergência por adb. */
-    fun released() = File(context.filesDir, "emergencia").exists() ||
+    /** Protection suspended: uninstall confirmed within the window, or adb emergency. */
+    fun released() = File(context.filesDir, "emergency").exists() ||
         (prefs.getBoolean("confirmed", false) && phase() is ExitPhase.Open)
 
     fun confirm(): Boolean {

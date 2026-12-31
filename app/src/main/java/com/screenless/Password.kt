@@ -8,7 +8,7 @@ import android.os.CancellationSignal
 
 fun Activity.hasPassword() = getSystemService(KeyguardManager::class.java).isDeviceSecure
 
-/** Senha, PIN ou padrão do celular, sem biometria. Erro ou cancelamento não faz nada. */
+/** Device password, PIN or pattern, no biometrics. An error or cancellation does nothing. */
 fun Activity.askPassword(title: String, success: () -> Unit) {
     BiometricPrompt.Builder(this)
         .setTitle(title)

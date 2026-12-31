@@ -1,25 +1,27 @@
-# Redesenho das telas
-Muda a apresentação. As regras de bloqueio continuam as mesmas.
-## Por que
-As ações de um mesmo app estavam em duas telas (24 h em uma, horário e limite em outra), a lista misturava avisos, ajustes e apps com o mesmo peso, e achar um app exigia rolar tudo.
-## Organização
-- **Início:** a primeira linha responde "o que está bloqueado agora?". Depois: busca fixa, permissões essenciais que faltam, bloqueios (celular todo e vídeos curtos), apps com regra e os outros apps.
-- **App:** horário, limite diário, participação no bloqueio geral e, embaixo, bloquear por 24 h. "Celular todo" usa a mesma tela, só com o horário.
-- **Ajustes:** todas as permissões que faltam e a desinstalação.
-- **App bloqueado:** nome, tempo restante, voltar ao início e, com menos destaque, desbloquear.
-## Busca
-- Filtra ao digitar, sem diferenciar acentos nem maiúsculas; procura também nos vídeos curtos.
-- Voltar limpa a busca. Sem resultado, a tela diz isso e oferece limpar.
-## Regras visuais
-- Lista em vez de cartões; hierarquia por peso e cor do texto; sem enfeites.
-- Verde só no que está ligado e na ação principal; carmim só no tempo de bloqueio e na remoção; laranja só no que falta ativar.
-- Mudança que só vale depois sempre diz quando vale.
-- Alvos de toque de 48 dp ou mais; textos acompanham o tamanho de fonte do celular.
-## Aceite (em emulador, Android 17)
-- [x] Bloquear por 24 h, horário, limite, bloqueio geral e vídeos curtos funcionam pelas telas novas
-- [x] Busca com acento, sem resultado e limpar
-- [x] Claro, escuro e fonte 200%
-- [x] Nada escondido pelo teclado ou pelas barras do sistema
-- [ ] Conferir as telas no Redmi
-## Limite
-Deitado, o teclado cobre "Salvar" no horário até ser fechado.
+# Screen redesign
+Changes the presentation. Blocking rules stay the same.
+## Why
+Actions for the same app were split across two screens (24 h on one, schedule and limit on the other), the list mixed notices, settings and apps with equal weight, and finding an app meant scrolling through everything.
+## Structure
+- **Home:** the first line answers "what is blocked right now?". Then: pinned search, missing essential permissions, blocks (whole phone and short videos), apps with rules and other apps.
+- **App:** schedule, daily limit, whether the whole-phone block applies and, at the bottom, block for 24 h. "Whole phone" uses the same screen with only the schedule.
+- **Settings:** every missing permission and uninstall.
+- **Blocked app:** name, time left, go to the home screen and, less prominent, unlock.
+## Search
+- Filters while typing, ignoring accents and case; also covers short videos.
+- Back clears the search. With no results, the screen says so and offers to clear it.
+## Visual rules
+- Lists instead of cards; hierarchy through text weight and color; no decoration.
+- Green only for what is on and for the main action; crimson only for block time and removal; orange only for what needs setup.
+- A change that applies later always says when.
+- Touch targets of 48 dp or more; text follows the system font size.
+## Languages
+English is the default (`values`); Portuguese lives in `values-pt`. Android picks one from the system language.
+## Acceptance (emulator, Android 17)
+- [x] 24 h block, schedule, limit, whole-phone block and short videos work from the new screens
+- [x] Search with accents, no results and clear
+- [x] Light, dark, 200% font, English and Portuguese
+- [x] Nothing hidden by the keyboard or system bars
+- [ ] Check the screens on a physical device
+## Limit
+In landscape, the keyboard covers "Save" in the schedule dialog until it is closed.
