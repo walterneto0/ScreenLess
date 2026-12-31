@@ -34,20 +34,17 @@ val Missing.essential get() = accessibility || admin || popup
 @Composable
 private fun essentialRows(missing: Missing, fix: Fix) = listOfNotNull(
     if (missing.accessibility) GroupRow(R.drawable.ic_accessibility, stringResource(R.string.accessibility),
-        stringResource(R.string.accessibility_note), warns = true, onClick = fix::accessibility) else null,
+        stringResource(if (missing.stopped) R.string.accessibility_stopped else R.string.accessibility_note), warns = true, onClick = fix::accessibility) else null,
     if (missing.admin) GroupRow(R.drawable.ic_admin, stringResource(R.string.admin),
         stringResource(R.string.admin_note), warns = true, onClick = fix::admin) else null,
     if (missing.popup) GroupRow(R.drawable.ic_popup, stringResource(R.string.popup),
         stringResource(R.string.popup_note), warns = true, onClick = fix::popup) else null
 )
 
-/** On the home screen, in the same flat style as its other rows. */
+/** On the home screen. */
 @Composable
-fun EssentialLines(missing: Missing, fix: Fix) = Column {
-    essentialRows(missing, fix).forEach {
-        Line(it.title, it.detail, titleColor = MaterialTheme.colorScheme.tertiary, onClick = it.onClick)
-    }
-}
+fun Essentials(missing: Missing, fix: Fix) = Group(essentialRows(missing, fix))
+
 
 @Composable
 private fun setupRows(missing: Missing, fix: Fix) = essentialRows(missing, fix) + listOfNotNull(

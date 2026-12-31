@@ -3,7 +3,7 @@ Changes the presentation. Blocking rules stay the same.
 ## Why
 Actions for the same app were split across two screens (24 h on one, schedule and limit on the other), the list mixed notices, settings and apps with equal weight, and finding an app meant scrolling through everything.
 ## Structure
-- **Home:** the first line answers "what is blocked right now?". Then: pinned search, missing essential permissions, screen time today, blocks (whole phone and short videos), apps with rules and other apps.
+- **Home:** the first line answers "what is blocked right now?". Then: pinned search, missing essential permissions, screen time today (number and hours, the one highlight of the screen), blocks (whole phone and short videos), apps with rules and other apps.
 - **App:** usage (see usage.md), schedule, daily limit, whether the whole-phone block applies and, at the bottom, block for 24 h. "Whole phone" uses the same screen with only the schedule.
 - **Settings:** grouped rows with an outline icon: what is missing (only while missing), language and, last, uninstall.
 - **Blocked app:** name, time left, go to the home screen and, less prominent, unlock.
@@ -12,7 +12,7 @@ Actions for the same app were split across two screens (24 h on one, schedule an
 - Back clears the search. With no results, the screen says so and offers to clear it.
 ## Visual rules
 - Lists instead of cards; hierarchy through text weight and color; no decoration.
-- Settings and the screen time comparison are the exceptions to flat lists: their rows are of different kinds, so each group sits on one tonal surface (Material segmented list). No cards inside, no shadows. Icons are neutral; orange only on the icon of what is missing.
+- Flat lists are for apps. What is missing, blocks, Settings and the screen time comparison are grouped: their rows are of different kinds, so each group sits on one tonal surface (Material segmented list). No cards inside, no shadows. Icons are neutral; orange only on the icon of what is missing.
 - Green only for what is on and for the main action; crimson only for block time and removal; orange only for what needs setup.
 - A change that applies later always says when.
 - Touch targets of 48 dp or more; text follows the system font size.

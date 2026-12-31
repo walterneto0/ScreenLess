@@ -1,6 +1,9 @@
 package com.screenless
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -18,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
@@ -27,12 +31,14 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -44,7 +50,10 @@ data class AppInfo(val pkg: String, val name: String, val auto: Boolean)
 /** left: minutes left in the app's own running block. rule: summary of its rules, if any. */
 data class AppStatus(val app: AppInfo, val left: Long?, val rule: String?)
 
-data class VideoStatus(val video: ShortVideo, val name: String, val blocked: Boolean, val ending: Boolean)
+/** pkg: the installed app it belongs to. ending: turned off, but still blocked until the end of the day. */
+data class VideoStatus(val video: ShortVideo, val pkg: String, val name: String, val blocked: Boolean, val ending: Boolean) {
+    val on get() = blocked && !ending
+}
 
 /** Everything the home screen shows, read in one go. */
 data class HomeState(
@@ -52,8 +61,8 @@ data class HomeState(
     val videos: List<VideoStatus>, val apps: List<AppStatus>
 )
 
-/** Opened with the whole phone's time today, null while unknown. */
-class UsageEntry(val today: Long?, val open: () -> Unit)
+/** data: null while loading; allowed: Android's usage access was granted. */
+class UsageEntry(val data: UsageData?, val allowed: Boolean, val open: () -> Unit)
 
 @Composable
 fun HomeScreen(
@@ -126,14 +135,17 @@ private fun LazyListScope.overview(
 ) {
     if (state.missing.essential) {
         item { Section(stringResource(R.string.needs_setup)) }
-        item { EssentialLines(state.missing, fix) }
+        item { Essentials(state.missing, fix) }
     }
-    item { Section(stringResource(R.string.today)) }
-    item { Line(stringResource(R.string.screen_time), value = usage.today?.let { spent(it) }, onClick = usage.open) }
+    item { UsageTile(usage) }
     item { Section(stringResource(R.string.blocks)) }
-    item(ALL) { Line(stringResource(R.string.whole_phone),
-        value = state.general?.let { LocalContext.current.windowText(it) } ?: stringResource(R.string.no_schedule)) { openApp(ALL) } }
-    items(state.videos, { "video ${it.video.key}" }) { VideoLine(it, setVideo) }
+    item {
+        val phone = GroupRow(R.drawable.ic_phone, stringResource(R.string.whole_phone),
+            state.general?.let { LocalContext.current.windowText(it) } ?: stringResource(R.string.no_schedule)) { openApp(ALL) }
+        Group(listOf(phone) + state.videos.map { s ->
+            GroupRow(null, s.name, s.detail(), pkg = s.pkg, checked = s.on) { setVideo(s.video, !s.on) }
+        })
+    }
     val (ruled, others) = state.apps.partition { it.left != null || it.rule != null }
     if (ruled.isNotEmpty()) {
         item { Section(stringResource(R.string.ruled_apps)) }
@@ -170,5 +182,33 @@ private fun AppLine(s: AppStatus, open: (String) -> Unit) = Line(
 
 @Composable
 private fun VideoLine(s: VideoStatus, set: (ShortVideo, Boolean) -> Unit) = SwitchLine(
-    s.name, if (s.ending) stringResource(R.string.until_day_end) else null, s.blocked && !s.ending
+    s.name, s.detail(), s.on
 ) { set(s.video, it) }
+
+@Composable
+private fun VideoStatus.detail() = if (ending) stringResource(R.string.until_day_end) else null
+
+/** The day so far: the number and when the phone was used. Opens the full screen. */
+@Composable
+private fun UsageTile(usage: UsageEntry) {
+    if (!usage.allowed) {
+        Box(Modifier.padding(top = 8.dp)) {
+            Group(listOf(GroupRow(R.drawable.ic_usage, stringResource(R.string.screen_time),
+                stringResource(R.string.usage_access_note), onClick = usage.open)))
+        }
+        return
+    }
+    val colors = MaterialTheme.colorScheme
+    val data = usage.data
+    Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp))
+        .background(colors.surfaceContainer).clickable(role = Role.Button, onClick = usage.open).padding(16.dp)) {
+        Text(stringResource(R.string.screen_time), color = colors.onSurfaceVariant, style = MaterialTheme.typography.titleSmall)
+        // Keeps its height while loading
+        Text(data?.let { spent(it.time(ALL, it.today) ?: 0) } ?: "", Modifier.padding(top = 4.dp),
+            fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.headlineSmall)
+        val average = data?.takeIf { it.recent.isNotEmpty() }?.average(ALL, Period.Week.days)
+        Text(listOfNotNull(stringResource(R.string.today), average?.let { "${stringResource(R.string.daily_average)}: ${spent(it)}" })
+            .joinToString(" · "), color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        DayBars(data?.hours(ALL) ?: List(24) { 0L })
+    }
+}

@@ -48,6 +48,7 @@
     <string name="limit_note">सीमा बढ़ाना या हटाना, इस्तेमाल रीसेट होने पर ही लागू होता है।</string>
     <string name="accessibility">सुलभता</string>
     <string name="accessibility_note">इसके बिना कुछ भी ब्लॉक नहीं होता</string>
+    <string name="accessibility_stopped">सेटिंग में चालू है, लेकिन सिस्टम ने इसे रोक दिया। इसे बंद करके फिर चालू करें।</string>
     <string name="admin">डिवाइस एडमिन</string>
     <string name="admin_note">सीधे अनइंस्टॉल करने से रोकता है</string>
     <string name="popup">ब्लॉक स्क्रीन</string>
@@ -125,6 +126,23 @@
     <string name="caution">जो अभी तय नहीं है</string>
     <string name="caution_text">%s से ज़्यादा वयस्कों के अध्ययन में चार हफ़्तों में फ़ोन के इस्तेमाल और मूड के बीच बहुत कम संबंध मिला। यह जानकारी है, निदान नहीं।</string>
     <string name="sources">स्रोत</string>
+    <string name="weekly_goal">हफ़्ते का लक्ष्य</string>
+    <string name="goal_none">कोई लक्ष्य नहीं</string>
+    <string name="goal_pick">चुनें कि कितना घटाना है</string>
+    <string name="goal_wait">%d पूरे दिनों के डेटा के बाद उपलब्ध</string>
+    <string name="goal_option">%1$s कम: रोज़ %2$s</string>
+    <string name="goal_note">आपके रोज़ %s के औसत की तुलना में। लक्ष्य सिर्फ़ जानकारी देता है, ब्लॉक नहीं करता।</string>
+    <string name="goal_progress">इस हफ़्ते %2$s में से %1$s</string>
+    <string name="goal_met">पिछला हफ़्ता: %s, लक्ष्य के अंदर</string>
+    <string name="goal_missed">पिछला हफ़्ता: %s, लक्ष्य से ज़्यादा</string>
+    <string name="first_use">पहला इस्तेमाल</string>
+    <string name="first_use_note">%s से</string>
+    <string name="last_use">आखिरी इस्तेमाल</string>
+    <string name="last_use_yesterday">कल का आखिरी इस्तेमाल</string>
+    <string name="longest_break">फ़ोन के बिना सबसे लंबा समय</string>
+    <string name="notifications">सूचनाएं</string>
+    <string name="notifications_note">सिर्फ़ वे जिन्होंने आपको अलर्ट किया</string>
+    <string name="categories">श्रेणियां</string>
     <plurals name="apps_blocked">
         <item quantity="one">%d ऐप्लिकेशन ब्लॉक है</item>
         <item quantity="other">%d ऐप्लिकेशन ब्लॉक हैं</item>
@@ -144,5 +162,9 @@
     <plurals name="days">
         <item quantity="one">%d दिन</item>
         <item quantity="other">%d दिन</item>
+    </plurals>
+    <plurals name="notifications_count">
+        <item quantity="one">%d सूचना</item>
+        <item quantity="other">%d सूचनाएं</item>
     </plurals>
 </resources>

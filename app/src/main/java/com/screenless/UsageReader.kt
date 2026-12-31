@@ -12,7 +12,7 @@ import java.time.ZoneId
 
 /** Reads Android's usage events and keeps one total per day, only on this phone. Slow: use off the main thread. */
 class UsageReader(private val context: Context) {
-    // Left out of backups. First line: last day already checked
+    // Left out of backups. First line: last day already checked; format
     private val file = File(context.noBackupFilesDir, "usage")
 
     fun load(): UsageData {
@@ -22,7 +22,7 @@ class UsageReader(private val context: Context) {
         val now = System.currentTimeMillis()
         // Starts earlier to catch an app that was already open at midnight
         val activity = Usage.read(events(start(today, zone) - 6 * HOUR, now), now)
-        return UsageData(today.toEpochDay(), saved + (today.toEpochDay() to Usage.day(today, activity, zone))) {
+        return UsageData(today.toEpochDay(), saved + (today.toEpochDay() to Usage.day(today, activity, zone, now))) {
             Usage.hours(today, activity, zone, it.takeIf { key -> key != ALL })
         }
     }
@@ -34,7 +34,8 @@ class UsageReader(private val context: Context) {
         val lines = if (file.exists()) file.readLines() else emptyList()
         val saved = lines.drop(1).mapNotNull(Usage::decode).toMap()
         val yesterday = today.toEpochDay() - 1
-        val checked = lines.firstOrNull()?.toLongOrNull() ?: 0
+        // In the previous format: reads again the days Android still has
+        val checked = lines.firstOrNull()?.split(";")?.takeIf { it.getOrNull(1) == FORMAT }?.first()?.toLongOrNull() ?: 0
         if (checked >= yesterday) return saved
         val now = System.currentTimeMillis()
         val events = events(start(today.minusDays(KEPT_BY_ANDROID), zone), now)
@@ -45,7 +46,7 @@ class UsageReader(private val context: Context) {
         val days = saved + (maxOf(first, checked + 1)..yesterday).associateWith { Usage.day(LocalDate.ofEpochDay(it), activity, zone) }
         val kept = days.filterKeys { it > yesterday - KEPT_HERE }
         val new = File(file.path + ".new")
-        new.writeText((listOf("$yesterday") + kept.map { (day, usage) -> Usage.encode(day, usage) }).joinToString("\n"))
+        new.writeText((listOf("$yesterday;$FORMAT") + kept.map { (day, usage) -> Usage.encode(day, usage) }).joinToString("\n"))
         new.renameTo(file)
         return kept
     }
@@ -70,6 +71,7 @@ class UsageReader(private val context: Context) {
                 UsageEvents.Event.DEVICE_SHUTDOWN -> Moment.Shutdown
                 UsageEvents.Event.DEVICE_STARTUP -> Moment.Startup
                 UsageEvents.Event.KEYGUARD_HIDDEN -> Moment.Unlocked
+                NOTIFICATION_INTERRUPTION -> Moment.Notified
                 else -> continue
             }
             // Going home ends the previous app's turn, but the time there does not count
@@ -83,6 +85,9 @@ class UsageReader(private val context: Context) {
         val LOCK = Any()
         const val HOUR = 3_600_000L
         const val KEPT_BY_ANDROID = 9L
+        const val FORMAT = "2"
+        // Notification that made a sound, vibrated or popped up. Android sends the event but hides its constant
+        const val NOTIFICATION_INTERRUPTION = 12
         const val KEPT_HERE = 62
     }
 }

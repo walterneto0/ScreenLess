@@ -27,7 +27,7 @@
 - **Daily limits** per app, counted only while the app is on screen.
 - **Short videos:** blocks YouTube Shorts and Instagram Reels without blocking the rest of the app, TikTok and Kwai entirely, and short-video pages in Chrome.
 - **Limited unlocks:** the device password lifts a block for 5 minutes, at most twice a day.
-- **Screen time** by day, week and month, for each app and for the whole phone, with a comparison with published research and its sources.
+- **Screen time** by day, week and month, for each app and for the whole phone: categories, notifications, first and last use, longest break and a weekly goal, with a comparison with published research and its sources.
 - **Uninstall barrier:** uninstalling takes a request, a 24-hour wait and a confirmation.
 - **Any phone with Android 11 or later:** protected screens are identified from the system itself, not from a list of manufacturers.
 - **15 languages**, chosen in the app: English, Portuguese, Spanish, French, German, Italian, Indonesian, Turkish, Russian, Arabic, Hindi, Bengali, Chinese, Japanese and Korean. Corrections from native speakers are welcome.

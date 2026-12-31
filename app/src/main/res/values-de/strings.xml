@@ -48,6 +48,7 @@
     <string name="limit_note">Ein höheres oder entferntes Limit gilt erst, wenn die Nutzung zurückgesetzt wird.</string>
     <string name="accessibility">Bedienungshilfen</string>
     <string name="accessibility_note">Ohne sie wird nichts gesperrt</string>
+    <string name="accessibility_stopped">In den Einstellungen an, aber vom System gestoppt. Schalte sie aus und wieder ein.</string>
     <string name="admin">Geräteadministrator</string>
     <string name="admin_note">Verhindert direktes Deinstallieren</string>
     <string name="popup">Sperrbildschirm für Apps</string>
@@ -125,6 +126,23 @@
     <string name="caution">Was noch offen ist</string>
     <string name="caution_text">Eine Studie mit mehr als %s Erwachsenen fand über vier Wochen kaum einen Zusammenhang zwischen Handynutzung und Stimmung. Das ist eine Information, keine Diagnose.</string>
     <string name="sources">Quellen</string>
+    <string name="weekly_goal">Wochenziel</string>
+    <string name="goal_none">Kein Ziel</string>
+    <string name="goal_pick">Wähle, wie viel du reduzieren willst</string>
+    <string name="goal_wait">Verfügbar nach %d vollen Tagen mit Daten</string>
+    <string name="goal_option">%1$s weniger: %2$s pro Tag</string>
+    <string name="goal_note">Verglichen mit deinem Durchschnitt von %s pro Tag. Das Ziel informiert nur, es blockiert nicht.</string>
+    <string name="goal_progress">%1$s von %2$s in dieser Woche</string>
+    <string name="goal_met">Letzte Woche: %s, im Ziel</string>
+    <string name="goal_missed">Letzte Woche: %s, über dem Ziel</string>
+    <string name="first_use">Erste Nutzung</string>
+    <string name="first_use_note">Ab %s</string>
+    <string name="last_use">Letzte Nutzung</string>
+    <string name="last_use_yesterday">Letzte Nutzung gestern</string>
+    <string name="longest_break">Längste Zeit ohne Handy</string>
+    <string name="notifications">Benachrichtigungen</string>
+    <string name="notifications_note">Nur solche, die dich gestört haben</string>
+    <string name="categories">Kategorien</string>
     <plurals name="apps_blocked">
         <item quantity="one">%d App gesperrt</item>
         <item quantity="other">%d Apps gesperrt</item>
@@ -144,5 +162,9 @@
     <plurals name="days">
         <item quantity="one">%d Tag</item>
         <item quantity="other">%d Tage</item>
+    </plurals>
+    <plurals name="notifications_count">
+        <item quantity="one">%d Benachrichtigung</item>
+        <item quantity="other">%d Benachrichtigungen</item>
     </plurals>
 </resources>

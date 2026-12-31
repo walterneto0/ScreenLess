@@ -1,7 +1,8 @@
 # Slice 4: uninstall barrier
 ## Restarting the service
 - If accessibility is turned off or crashes, the app turns it back on and shows a notification. Only after it has been enabled once.
-- Turned off in Settings: immediately. Crash: about 10 s. Safety net: every 15 min.
+- Turned off in Settings: immediately. Crash: about 10 s. Safety net: every 15 min and when the app is opened.
+- Xiaomi kills the app when it is swiped away from recents, and Android then leaves the service listed as on but stopped. Restarting needs `WRITE_SECURE_SETTINGS`; without it, the app says to turn accessibility off and on.
 - Requires, once: `adb shell pm grant com.screenless android.permission.WRITE_SECURE_SETTINGS`. Without it, the app only notifies.
 - On Xiaomi, first: Developer options → "USB debugging (Security settings)".
 - Other accessibility services are not changed.

@@ -27,6 +27,7 @@ import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -80,7 +81,9 @@ fun AppScreen(
             }
             if (app != null) {
                 if (!allowed) Group(listOf(usageAccessRow(fix)))
-                usage?.let { UsageSummary(it, app.pkg, period, onPeriod) }
+                var chosen by remember(period) { mutableStateOf<Int?>(null) }
+                val limit = state.limit?.toLong()?.let { Mark(it, "${stringResource(R.string.daily_limit)}: ${durationText(it)}") }
+                usage?.let { UsageSummary(it, app.pkg, period, onPeriod, limit, chosen) { bar -> chosen = bar } }
                 Section(stringResource(R.string.rules))
             }
             Line(stringResource(R.string.blocked_hours),

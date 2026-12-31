@@ -2,6 +2,7 @@ package com.screenless
 
 import android.icu.text.NumberFormat
 import android.text.format.DateFormat
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,12 +25,12 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -59,7 +61,7 @@ fun spent(millis: Long) = durationText(millis / 60_000)
 fun percent(value: Double): String = NumberFormat.getPercentInstance(locale()).format(value)
 
 @Composable
-private fun date(day: Long, skeleton: String): String = locale().let {
+fun date(day: Long, skeleton: String): String = locale().let {
     DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(it, skeleton), it).format(LocalDate.ofEpochDay(day))
 }
 
@@ -84,10 +86,18 @@ private fun bars(data: UsageData, key: String, period: Period): List<Bar> = if (
     })
 }
 
-/** Time used in a period: number, chart and how it compares with the period before. key: an app, or ALL. */
+/** Dashed line on the charts by day: minutes, and what it means. */
+class Mark(val minutes: Long, val text: String)
+
+/**
+ * Time used in a period: number, chart and how it compares with the period before.
+ * key: an app, or ALL. chosen: index of the touched bar.
+ */
 @Composable
-fun UsageSummary(data: UsageData, key: String, period: Period, onPeriod: (Period) -> Unit) {
-    var chosen by remember(key, period) { mutableStateOf<Int?>(null) }
+fun UsageSummary(
+    data: UsageData, key: String, period: Period, onPeriod: (Period) -> Unit, limit: Mark?, chosen: Int?, choose: (Int?) -> Unit
+) {
+    val mark = limit.takeIf { period != Period.Day }
     val bars = bars(data, key, period)
     val bar = chosen?.let(bars::get)
     Column(Modifier.padding(horizontal = 16.dp)) {
@@ -102,11 +112,13 @@ fun UsageSummary(data: UsageData, key: String, period: Period, onPeriod: (Period
             Modifier.padding(top = 8.dp), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.headlineMedium)
         Text(bar?.name ?: stringResource(if (period == Period.Day) R.string.today else R.string.daily_average),
             color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-        Chart(bars, chosen, if (period == Period.Month) 2 else 4) { chosen = if (chosen == it) null else it }
+        Chart(bars, period == Period.Day, chosen, if (period == Period.Month) 2 else 4, mark?.minutes) { choose(if (chosen == it) null else it) }
+        mark?.let { MarkLegend(it.text) }
         val days = data.range(period.days).mapNotNull { data.days[it] }
         val count = days.sumOf { if (key == ALL) it.unlocks else it.apps[key]?.opens ?: 0 }
         val lines = listOfNotNull(
             pluralStringResource(if (key == ALL) R.plurals.unlocks_total else R.plurals.opens, count, count),
+            if (key == ALL) null else data.notices(key, period.days)?.let { pluralStringResource(R.plurals.notifications_count, it, it) },
             data.change(key, period.days)?.takeIf { period != Period.Day && it.absoluteValue >= 0.01 }?.let {
                 stringResource(if (it < 0) R.string.usage_less else R.string.usage_more, percent(it.absoluteValue))
             },
@@ -122,10 +134,10 @@ fun UsageSummary(data: UsageData, key: String, period: Period, onPeriod: (Period
 private val STEPS = listOf(2, 10, 20, 30, 60, 120, 240, 360, 480, 720, 960, 1440)
 
 @Composable
-private fun Chart(bars: List<Bar>, chosen: Int?, gap: Int, choose: (Int) -> Unit) {
+private fun Chart(bars: List<Bar>, hours: Boolean, chosen: Int?, gap: Int, mark: Long?, choose: (Int) -> Unit) {
     val colors = MaterialTheme.colorScheme
     // Whole phone in split screen never passes the day, so the last step always fits
-    val top = STEPS.first { step -> step == STEPS.last() || bars.all { (it.millis ?: 0) <= step * 60_000L } }
+    val top = STEPS.first { step -> step == STEPS.last() || (mark ?: 0) <= step && bars.all { (it.millis ?: 0) <= step * 60_000L } }
     val small = MaterialTheme.typography.labelSmall
     Row(Modifier.padding(top = 16.dp)) {
         Column(Modifier.weight(1f)) {
@@ -148,11 +160,13 @@ private fun Chart(bars: List<Bar>, chosen: Int?, gap: Int, choose: (Int) -> Unit
                         }
                     }
                 }
+                if (mark != null) Dashes(Modifier.fillMaxWidth().align(BiasAlignment(0f, 1 - 2f * mark / top)))
             }
             Row(Modifier.padding(top = 4.dp)) {
                 bars.forEach {
-                    Box(Modifier.weight(1f), Alignment.TopCenter) {
-                        Text(it.label.orEmpty(), Modifier.wrapContentWidth(unbounded = true), softWrap = false,
+                    Box(Modifier.weight(1f)) {
+                        // An hour labels the start of its bar; a day, its middle
+                        Text(it.label.orEmpty(), Modifier.fillMaxWidth().wrapContentWidth(if (hours) Alignment.Start else Alignment.CenterHorizontally, unbounded = true), softWrap = false,
                             color = colors.onSurfaceVariant, style = small)
                     }
                 }
@@ -162,5 +176,33 @@ private fun Chart(bars: List<Bar>, chosen: Int?, gap: Int, choose: (Int) -> Unit
             listOf(top, top / 2).forEach { Text(durationText(it.toLong()), color = colors.onSurfaceVariant, style = small) }
             Text("")
         }
+    }
+}
+
+@Composable
+private fun Dashes(modifier: Modifier) {
+    val color = MaterialTheme.colorScheme.onSurface
+    Canvas(modifier.height(2.dp)) {
+        val dash = 6.dp.toPx()
+        drawLine(color, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), 1.5.dp.toPx(),
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash / 2)))
+    }
+}
+
+@Composable
+private fun MarkLegend(text: String) = Row(Modifier.padding(top = 8.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+    Dashes(Modifier.width(24.dp))
+    Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+}
+
+/** The 24 hours at a glance, without values: a thin track marks the hours without use. */
+@Composable
+fun DayBars(hours: List<Long>) = Row(Modifier.padding(top = 12.dp).fillMaxWidth().height(40.dp), Arrangement.spacedBy(2.dp), Alignment.Bottom) {
+    val colors = MaterialTheme.colorScheme
+    val top = maxOf(hours.max(), 10 * 60_000L)
+    hours.forEach {
+        val shape = RoundedCornerShape(topStart = 2.dp, topEnd = 2.dp)
+        if (it < 60_000) Box(Modifier.weight(1f).height(2.dp).background(colors.outlineVariant))
+        else Box(Modifier.weight(1f).fillMaxHeight((it.toFloat() / top).coerceAtLeast(0.1f)).background(colors.secondary, shape))
     }
 }

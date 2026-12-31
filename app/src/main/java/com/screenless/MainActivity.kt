@@ -4,6 +4,7 @@ import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
@@ -40,6 +41,7 @@ class MainActivity : ComponentActivity() {
     private val permissions by lazy { Permissions(this) }
     private val exit by lazy { Exit(this) }
     private val languages by lazy { Languages(this) }
+    private val goals by lazy { GoalStore(this) }
     private val videos by lazy { ShortVideos(this) }
 
     override fun attachBaseContext(base: Context) = super.attachBaseContext(base.localized())
@@ -80,7 +82,7 @@ class MainActivity : ComponentActivity() {
             when (shown) {
                 HOME -> HomeScreen(
                     remember(tick, installed) { homeState(installed) },
-                    UsageEntry(usage?.time(ALL, usage!!.today)) { screen = USAGE }, query, { query = it }, list,
+                    UsageEntry(usage, allowed) { screen = USAGE }, query, { query = it }, list,
                     openApp = { origin = HOME; screen = it }, openSettings = { screen = SETTINGS }, fix,
                     setVideo = { video, on -> if (on) videos.turnOn(video) else videos.turnOff(video); tick++ }
                 )
@@ -93,9 +95,12 @@ class MainActivity : ComponentActivity() {
                         uninstall = ::uninstall, back = { screen = HOME })
                 }
                 USAGE -> UsageScreen(usage, allowed, period, { period = it },
-                    nameOf = { pkg -> installed.firstOrNull { it.pkg == pkg }?.name ?: label(pkg) },
-                    openApp = { pkg -> if (installed.any { it.pkg == pkg }) { origin = USAGE; screen = pkg } },
-                    fix, back = { screen = HOME })
+                    AppLookup(
+                        name = { pkg -> installed.firstOrNull { it.pkg == pkg }?.name ?: label(pkg) },
+                        category = ::category, listed = { pkg -> installed.any { it.pkg == pkg } },
+                        open = { pkg -> if (installed.any { it.pkg == pkg }) { origin = USAGE; screen = pkg } }
+                    ),
+                    remember(tick) { goals.get() }, { percent -> usage?.let { goals.set(percent, it) }; tick++ }, fix, back = { screen = HOME })
                 LANGUAGE -> LanguageScreen(languages.current(), { languages.choose(this, it) }, back = { screen = SETTINGS })
                 else -> {
                     val app = installed.firstOrNull { it.pkg == shown }
@@ -111,13 +116,18 @@ class MainActivity : ComponentActivity() {
 
     private fun homeState(installed: List<AppInfo>) = HomeState(
         permissions.missing(), Schedule.at(policy.versions(ALL), policy.today()), policy.generalLeft(), policy.store.left(),
-        videos.installed().map { VideoStatus(it, getString(it.nameRes), videos.blocked(it), videos.blocked(it) && videos.offFrom(it) != ShortRules.ON) },
+        videos.installed().map { VideoStatus(it, videos.app(it), getString(it.nameRes), videos.blocked(it), videos.blocked(it) && videos.offFrom(it) != ShortRules.ON) },
         installed.map { AppStatus(it, policy.ownLeft(it.pkg), rule(it)) }
     )
 
     /** Apps outside the list, such as Settings. null: uninstalled. */
     private fun label(pkg: String) = runCatching {
         packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
+    }.getOrNull()
+
+    /** Declared by the app or by the store, with Android's own name for it. null if it has none. */
+    private fun category(pkg: String) = runCatching {
+        ApplicationInfo.getCategoryTitle(this, packageManager.getApplicationInfo(pkg, 0).category)?.toString()
     }.getOrNull()
 
     private fun rule(app: AppInfo): String? = listOfNotNull(

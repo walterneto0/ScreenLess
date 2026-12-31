@@ -48,6 +48,7 @@
     <string name="limit_note">رفع الحد أو إزالته لا يسري إلا عند إعادة ضبط الاستخدام.</string>
     <string name="accessibility">إمكانية الوصول</string>
     <string name="accessibility_note">لا يُحظر شيء بدونها</string>
+    <string name="accessibility_stopped">مفعّلة في الإعدادات لكن النظام أوقفها. أوقفها ثم فعّلها من جديد.</string>
     <string name="admin">مشرف الجهاز</string>
     <string name="admin_note">يمنع إلغاء التثبيت المباشر</string>
     <string name="popup">شاشة الحظر</string>
@@ -125,6 +126,23 @@
     <string name="caution">ما لم يُحسم بعد</string>
     <string name="caution_text">وجدت دراسة شملت أكثر من %s بالغ صلة ضعيفة بين استخدام الهاتف والمزاج خلال أربعة أسابيع. هذه معلومات وليست تشخيصًا.</string>
     <string name="sources">المصادر</string>
+    <string name="weekly_goal">هدف الأسبوع</string>
+    <string name="goal_none">بلا هدف</string>
+    <string name="goal_pick">اختر مقدار التقليل</string>
+    <string name="goal_wait">عدد الأيام الكاملة المطلوبة من البيانات: %d</string>
+    <string name="goal_option">أقل بنسبة %1$s: %2$s يوميًا</string>
+    <string name="goal_note">مقارنة بمتوسطك البالغ %s يوميًا. الهدف للمعلومة فقط ولا يحظر شيئًا.</string>
+    <string name="goal_progress">%1$s من %2$s هذا الأسبوع</string>
+    <string name="goal_met">الأسبوع الماضي: %s، ضمن الهدف</string>
+    <string name="goal_missed">الأسبوع الماضي: %s، فوق الهدف</string>
+    <string name="first_use">أول استخدام</string>
+    <string name="first_use_note">ابتداءً من %s</string>
+    <string name="last_use">آخر استخدام</string>
+    <string name="last_use_yesterday">آخر استخدام أمس</string>
+    <string name="longest_break">أطول مدة دون الهاتف</string>
+    <string name="notifications">الإشعارات</string>
+    <string name="notifications_note">التي نبّهتك فقط</string>
+    <string name="categories">الفئات</string>
     <plurals name="apps_blocked">
         <item quantity="zero">لا تطبيقات محظورة (%d)</item>
         <item quantity="one">تطبيق محظور واحد (%d)</item>
@@ -164,5 +182,13 @@
         <item quantity="few">%d أيام</item>
         <item quantity="many">%d يومًا</item>
         <item quantity="other">%d يوم</item>
+    </plurals>
+    <plurals name="notifications_count">
+        <item quantity="zero">لا إشعارات (%d)</item>
+        <item quantity="one">إشعار واحد (%d)</item>
+        <item quantity="two">إشعاران (%d)</item>
+        <item quantity="few">%d إشعارات</item>
+        <item quantity="many">%d إشعارًا</item>
+        <item quantity="other">%d إشعار</item>
     </plurals>
 </resources>

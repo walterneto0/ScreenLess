@@ -36,6 +36,9 @@ class ShortVideos(context: Context) {
 
     fun installed() = ALL_APPS.filter { v -> v.pkgs.any { pm.getLaunchIntentForPackage(it) != null } }
 
+    /** The installed app the option belongs to. */
+    fun app(video: ShortVideo) = video.pkgs.firstOrNull { pm.getLaunchIntentForPackage(it) != null } ?: video.key
+
     fun offFrom(video: ShortVideo) = prefs.getLong(video.key, 0)
 
     fun blocked(video: ShortVideo) = ShortRules.blocked(offFrom(video), today())

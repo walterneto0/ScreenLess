@@ -48,6 +48,7 @@
     <string name="limit_note">Menaikkan atau menghapus batas baru berlaku saat pemakaian direset.</string>
     <string name="accessibility">Aksesibilitas</string>
     <string name="accessibility_note">Tanpa ini, tidak ada yang diblokir</string>
+    <string name="accessibility_stopped">Aktif di Setelan, tetapi dihentikan oleh sistem. Matikan lalu aktifkan lagi.</string>
     <string name="admin">Admin perangkat</string>
     <string name="admin_note">Mencegah uninstal langsung</string>
     <string name="popup">Layar blokir</string>
@@ -125,6 +126,23 @@
     <string name="caution">Yang belum pasti</string>
     <string name="caution_text">Penelitian pada lebih dari %s orang dewasa menemukan sedikit kaitan antara pemakaian ponsel dan suasana hati selama empat minggu. Ini informasi, bukan diagnosis.</string>
     <string name="sources">Sumber</string>
+    <string name="weekly_goal">Target mingguan</string>
+    <string name="goal_none">Tanpa target</string>
+    <string name="goal_pick">Pilih seberapa banyak dikurangi</string>
+    <string name="goal_wait">Tersedia setelah %d hari penuh data</string>
+    <string name="goal_option">%1$s lebih sedikit: %2$s per hari</string>
+    <string name="goal_note">Dibandingkan rata-rata Anda, %s per hari. Target hanya memberi informasi, tidak memblokir.</string>
+    <string name="goal_progress">%1$s dari %2$s minggu ini</string>
+    <string name="goal_met">Minggu lalu: %s, sesuai target</string>
+    <string name="goal_missed">Minggu lalu: %s, melebihi target</string>
+    <string name="first_use">Pemakaian pertama</string>
+    <string name="first_use_note">Mulai pukul %s</string>
+    <string name="last_use">Pemakaian terakhir</string>
+    <string name="last_use_yesterday">Pemakaian terakhir kemarin</string>
+    <string name="longest_break">Waktu terlama tanpa ponsel</string>
+    <string name="notifications">Notifikasi</string>
+    <string name="notifications_note">Hanya yang memberi peringatan</string>
+    <string name="categories">Kategori</string>
     <plurals name="apps_blocked">
         <item quantity="other">%d aplikasi diblokir</item>
     </plurals>
@@ -139,5 +157,8 @@
     </plurals>
     <plurals name="days">
         <item quantity="other">%d hari</item>
+    </plurals>
+    <plurals name="notifications_count">
+        <item quantity="other">%d notifikasi</item>
     </plurals>
 </resources>

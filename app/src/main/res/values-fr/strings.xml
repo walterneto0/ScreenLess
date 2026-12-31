@@ -48,6 +48,7 @@
     <string name="limit_note">Augmenter ou supprimer la limite ne prend effet qu\'à la remise à zéro.</string>
     <string name="accessibility">Accessibilité</string>
     <string name="accessibility_note">Sans elle, rien n\'est bloqué</string>
+    <string name="accessibility_stopped">Activée dans les paramètres, mais arrêtée par le système. Désactivez-la puis réactivez-la.</string>
     <string name="admin">Administrateur de l\'appareil</string>
     <string name="admin_note">Empêche la désinstallation directe</string>
     <string name="popup">Écran de blocage</string>
@@ -125,6 +126,23 @@
     <string name="caution">Ce qui reste incertain</string>
     <string name="caution_text">Une étude sur plus de %s adultes a trouvé peu de lien entre le téléphone et l\'humeur sur quatre semaines. Ceci est une information, pas un diagnostic.</string>
     <string name="sources">Sources</string>
+    <string name="weekly_goal">Objectif de la semaine</string>
+    <string name="goal_none">Aucun objectif</string>
+    <string name="goal_pick">Choisissez de combien réduire</string>
+    <string name="goal_wait">Disponible après %d jours complets de données</string>
+    <string name="goal_option">%1$s de moins : %2$s par jour</string>
+    <string name="goal_note">Par rapport à votre moyenne de %s par jour. L\'objectif informe, il ne bloque pas.</string>
+    <string name="goal_progress">%1$s sur %2$s cette semaine</string>
+    <string name="goal_met">Semaine dernière : %s, objectif tenu</string>
+    <string name="goal_missed">Semaine dernière : %s, objectif dépassé</string>
+    <string name="first_use">Première utilisation</string>
+    <string name="first_use_note">À partir de %s</string>
+    <string name="last_use">Dernière utilisation</string>
+    <string name="last_use_yesterday">Dernière utilisation hier</string>
+    <string name="longest_break">Plus longue pause sans téléphone</string>
+    <string name="notifications">Notifications</string>
+    <string name="notifications_note">Seulement celles qui vous ont alerté</string>
+    <string name="categories">Catégories</string>
     <plurals name="apps_blocked">
         <item quantity="one">%d appli bloquée</item>
         <item quantity="many">%d applis bloquées</item>
@@ -149,5 +167,10 @@
         <item quantity="one">%d jour</item>
         <item quantity="many">%d jours</item>
         <item quantity="other">%d jours</item>
+    </plurals>
+    <plurals name="notifications_count">
+        <item quantity="one">%d notification</item>
+        <item quantity="many">%d notifications</item>
+        <item quantity="other">%d notifications</item>
     </plurals>
 </resources>

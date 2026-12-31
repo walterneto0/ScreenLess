@@ -48,6 +48,7 @@
     <string name="limit_note">上限の引き上げや削除は、使用時間のリセット後に有効になります。</string>
     <string name="accessibility">ユーザー補助</string>
     <string name="accessibility_note">オフの間は何もブロックされません</string>
+    <string name="accessibility_stopped">設定ではオンですが、システムが停止しました。一度オフにしてからオンにしてください。</string>
     <string name="admin">デバイス管理アプリ</string>
     <string name="admin_note">直接のアンインストールを防ぎます</string>
     <string name="popup">ブロック画面</string>
@@ -125,6 +126,23 @@
     <string name="caution">まだはっきりしていないこと</string>
     <string name="caution_text">%s 人を超える成人の研究では、4週間のスマホ利用と気分にほとんど関連がありませんでした。これは情報であり、診断ではありません。</string>
     <string name="sources">出典</string>
+    <string name="weekly_goal">週の目標</string>
+    <string name="goal_none">目標なし</string>
+    <string name="goal_pick">減らす量を選ぶ</string>
+    <string name="goal_wait">丸%d日分のデータがそろうと使えます</string>
+    <string name="goal_option">%1$s 減: 1日 %2$s</string>
+    <string name="goal_note">1日 %s の平均との比較です。目標は目安で、ブロックはしません。</string>
+    <string name="goal_progress">今週 %1$s / %2$s</string>
+    <string name="goal_met">先週: %s、目標達成</string>
+    <string name="goal_missed">先週: %s、目標超過</string>
+    <string name="first_use">最初の利用</string>
+    <string name="first_use_note">%s 以降</string>
+    <string name="last_use">最後の利用</string>
+    <string name="last_use_yesterday">昨日の最後の利用</string>
+    <string name="longest_break">スマホを使わなかった最長時間</string>
+    <string name="notifications">通知</string>
+    <string name="notifications_note">音や振動、ポップアップで知らせたもののみ</string>
+    <string name="categories">カテゴリ</string>
     <plurals name="apps_blocked">
         <item quantity="other">%d 個のアプリをブロック中</item>
     </plurals>
@@ -139,5 +157,8 @@
     </plurals>
     <plurals name="days">
         <item quantity="other">%d日</item>
+    </plurals>
+    <plurals name="notifications_count">
+        <item quantity="other">通知 %d 件</item>
     </plurals>
 </resources>

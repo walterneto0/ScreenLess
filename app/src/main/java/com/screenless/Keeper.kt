@@ -39,6 +39,9 @@ class Keeper(private val context: Context) {
 
     private fun list() = Settings.Secure.getString(resolver, KEY)
 
+    /** On in Settings, even if Android stopped it: some phones do when the app is swiped away from recents. */
+    fun listed() = ServiceList.contains(list(), context.packageName)
+
     fun canRestart() =
         context.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
 
@@ -50,10 +53,10 @@ class Keeper(private val context: Context) {
     /** checkBound: also restarts it when listed but not running (crashed). */
     fun ensure(checkBound: Boolean) {
         if (!state.getBoolean("wasOn", false) || Exit(context).released()) return
-        val listed = ServiceList.contains(list(), context.packageName)
+        val listed = listed()
         if (listed && (!checkBound || BlockerService.running)) return
         if (!canRestart()) {
-            notify(OFF, R.string.off_title, R.string.off_text)
+            notify(OFF, R.string.off_title, if (listed) R.string.accessibility_stopped else R.string.off_text)
             return
         }
         if (listed) {
@@ -156,5 +159,7 @@ class App : Application() {
             })
         keeper.schedule()
         keeper.ensure(checkBound = false)
+        // Opened after being killed: recovers now instead of at the next periodic job
+        Handler(Looper.getMainLooper()).postDelayed({ keeper.ensure(checkBound = true) }, 5_000)
     }
 }

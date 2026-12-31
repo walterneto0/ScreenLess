@@ -99,14 +99,17 @@ fun Line(
         trailingIconColor = valueColor)
 )
 
-/** One row of a Group. extra goes below the detail, for what is not plain text. */
+/**
+ * One row of a Group. extra goes below the detail, for what is not plain text.
+ * pkg: shows the app's icon instead of icon. checked: makes the row a switch.
+ */
 class GroupRow(
     @param:DrawableRes val icon: Int?, val title: String, val detail: String? = null, val warns: Boolean = false,
-    val value: String? = null,
+    val value: String? = null, val pkg: String? = null, val checked: Boolean? = null,
     val danger: Boolean = false, val extra: (@Composable () -> Unit)? = null, val onClick: (() -> Unit)? = null
 )
 
-/** Related settings on one tonal surface. Color marks only the icon of what is missing, and removal. */
+/** Related rows on one tonal surface. Color marks only the icon of what is missing, and removal. */
 @Composable
 fun Group(rows: List<GroupRow>) = Column(
     Modifier.padding(horizontal = 16.dp, vertical = 4.dp), Arrangement.spacedBy(2.dp)
@@ -118,12 +121,17 @@ fun Group(rows: List<GroupRow>) = Column(
         val shaped = Modifier.clip(RoundedCornerShape(top, top, bottom, bottom))
         ListItem(
             headlineContent = { Text(row.title) },
-            modifier = row.onClick?.let { shaped.clickable(role = Role.Button, onClick = it) } ?: shaped,
+            modifier = when {
+                row.onClick == null -> shaped
+                row.checked != null -> shaped.toggleable(row.checked, role = Role.Switch) { row.onClick() }
+                else -> shaped.clickable(role = Role.Button, onClick = row.onClick)
+            },
             supportingContent = if (row.detail == null && row.extra == null) null else {
                 { Column { row.detail?.let { Text(it) }; row.extra?.invoke() } }
             },
-            leadingContent = row.icon?.let { { Icon(painterResource(it), null) } },
-            trailingContent = row.value?.let { { Text(it, style = MaterialTheme.typography.bodyMedium) } },
+            leadingContent = if (row.pkg != null) { { AppIcon(row.pkg, 24.dp) } } else row.icon?.let { { Icon(painterResource(it), null) } },
+            trailingContent = if (row.checked != null) { { Switch(row.checked, onCheckedChange = null) } }
+                else row.value?.let { { Text(it, style = MaterialTheme.typography.bodyMedium) } },
             colors = ListItemDefaults.colors(
                 containerColor = colors.surfaceContainer,
                 headlineColor = if (row.danger) colors.error else colors.onSurface,
@@ -151,7 +159,7 @@ fun SwitchLine(title: String, detail: String?, checked: Boolean, enabled: Boolea
 @Composable
 fun Choice(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) = Row(
     Modifier.fillMaxWidth().selectable(selected, role = Role.RadioButton, onClick = onClick)
-        .then(modifier).heightIn(min = 48.dp),
+        .then(modifier).heightIn(min = 48.dp).padding(vertical = 4.dp),
     Arrangement.spacedBy(12.dp), Alignment.CenterVertically
 ) {
     RadioButton(selected, null, colors = RadioButtonDefaults.colors(selectedColor = MaterialTheme.colorScheme.secondary))

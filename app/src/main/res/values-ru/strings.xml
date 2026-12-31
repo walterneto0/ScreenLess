@@ -48,6 +48,7 @@
     <string name="limit_note">Увеличение или снятие лимита действует только после сброса.</string>
     <string name="accessibility">Специальные возможности</string>
     <string name="accessibility_note">Без них ничего не блокируется</string>
+    <string name="accessibility_stopped">Включено в настройках, но остановлено системой. Выключите и включите снова.</string>
     <string name="admin">Администратор устройства</string>
     <string name="admin_note">Не даёт удалить приложение напрямую</string>
     <string name="popup">Экран блокировки приложений</string>
@@ -125,6 +126,23 @@
     <string name="caution">Что пока неясно</string>
     <string name="caution_text">Исследование (взрослых участников: более %s) почти не нашло связи между телефоном и настроением за четыре недели. Это информация, а не диагноз.</string>
     <string name="sources">Источники</string>
+    <string name="weekly_goal">Цель на неделю</string>
+    <string name="goal_none">Нет цели</string>
+    <string name="goal_pick">Выберите, насколько сократить</string>
+    <string name="goal_wait">Нужно полных дней данных: %d</string>
+    <string name="goal_option">На %1$s меньше: %2$s в день</string>
+    <string name="goal_note">По сравнению с вашим средним: %s в день. Цель только информирует и не блокирует.</string>
+    <string name="goal_progress">%1$s из %2$s на этой неделе</string>
+    <string name="goal_met">Прошлая неделя: %s, в пределах цели</string>
+    <string name="goal_missed">Прошлая неделя: %s, выше цели</string>
+    <string name="first_use">Первое использование</string>
+    <string name="first_use_note">Начиная с %s</string>
+    <string name="last_use">Последнее использование</string>
+    <string name="last_use_yesterday">Последнее использование вчера</string>
+    <string name="longest_break">Самый долгий перерыв без телефона</string>
+    <string name="notifications">Уведомления</string>
+    <string name="notifications_note">Только со звуком, вибрацией или всплывающие</string>
+    <string name="categories">Категории</string>
     <plurals name="apps_blocked">
         <item quantity="one">Заблокировано %d приложение</item>
         <item quantity="few">Заблокировано %d приложения</item>
@@ -154,5 +172,11 @@
         <item quantity="few">%d дня</item>
         <item quantity="many">%d дней</item>
         <item quantity="other">%d дня</item>
+    </plurals>
+    <plurals name="notifications_count">
+        <item quantity="one">%d уведомление</item>
+        <item quantity="few">%d уведомления</item>
+        <item quantity="many">%d уведомлений</item>
+        <item quantity="other">%d уведомления</item>
     </plurals>
 </resources>

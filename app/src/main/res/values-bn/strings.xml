@@ -48,6 +48,7 @@
     <string name="limit_note">সীমা বাড়ানো বা সরানো শুধু ব্যবহার রিসেট হলে কার্যকর হয়।</string>
     <string name="accessibility">অ্যাক্সেসিবিলিটি</string>
     <string name="accessibility_note">এটি ছাড়া কিছুই ব্লক হয় না</string>
+    <string name="accessibility_stopped">সেটিংসে চালু আছে, কিন্তু সিস্টেম এটি থামিয়ে দিয়েছে। বন্ধ করে আবার চালু করুন।</string>
     <string name="admin">ডিভাইস অ্যাডমিন</string>
     <string name="admin_note">সরাসরি আনইনস্টল আটকায়</string>
     <string name="popup">ব্লক স্ক্রিন</string>
@@ -125,6 +126,23 @@
     <string name="caution">যা এখনও নিশ্চিত নয়</string>
     <string name="caution_text">%s-এর বেশি প্রাপ্তবয়স্কের গবেষণায় চার সপ্তাহে ফোন ব্যবহার ও মেজাজের মধ্যে সামান্য সম্পর্ক পাওয়া গেছে। এটি তথ্য, রোগ নির্ণয় নয়।</string>
     <string name="sources">সূত্র</string>
+    <string name="weekly_goal">সাপ্তাহিক লক্ষ্য</string>
+    <string name="goal_none">কোনো লক্ষ্য নেই</string>
+    <string name="goal_pick">কতটা কমাবেন বেছে নিন</string>
+    <string name="goal_wait">%d পূর্ণ দিনের ডেটার পরে পাওয়া যাবে</string>
+    <string name="goal_option">%1$s কম: দিনে %2$s</string>
+    <string name="goal_note">আপনার দৈনিক %s গড়ের তুলনায়। লক্ষ্য শুধু তথ্য দেয়, ব্লক করে না।</string>
+    <string name="goal_progress">এই সপ্তাহে %2$s-এর মধ্যে %1$s</string>
+    <string name="goal_met">গত সপ্তাহ: %s, লক্ষ্যের মধ্যে</string>
+    <string name="goal_missed">গত সপ্তাহ: %s, লক্ষ্যের বেশি</string>
+    <string name="first_use">প্রথম ব্যবহার</string>
+    <string name="first_use_note">%s থেকে</string>
+    <string name="last_use">শেষ ব্যবহার</string>
+    <string name="last_use_yesterday">গতকালের শেষ ব্যবহার</string>
+    <string name="longest_break">ফোন ছাড়া দীর্ঘতম সময়</string>
+    <string name="notifications">বিজ্ঞপ্তি</string>
+    <string name="notifications_note">শুধু যেগুলি আপনাকে সতর্ক করেছে</string>
+    <string name="categories">বিভাগ</string>
     <plurals name="apps_blocked">
         <item quantity="one">%dটি অ্যাপ ব্লক করা আছে</item>
         <item quantity="other">%dটি অ্যাপ ব্লক করা আছে</item>
@@ -144,5 +162,9 @@
     <plurals name="days">
         <item quantity="one">%d দিন</item>
         <item quantity="other">%d দিন</item>
+    </plurals>
+    <plurals name="notifications_count">
+        <item quantity="one">%dটি বিজ্ঞপ্তি</item>
+        <item quantity="other">%dটি বিজ্ঞপ্তি</item>
     </plurals>
 </resources>

@@ -48,6 +48,7 @@
     <string name="limit_note">Aumentare o rimuovere il limite vale solo quando l\'uso si azzera.</string>
     <string name="accessibility">Accessibilità</string>
     <string name="accessibility_note">Senza, niente viene bloccato</string>
+    <string name="accessibility_stopped">È attiva nelle Impostazioni, ma il sistema l\'ha interrotta. Disattivala e riattivala.</string>
     <string name="admin">Amministratore del dispositivo</string>
     <string name="admin_note">Impedisce la disinstallazione diretta</string>
     <string name="popup">Schermata di blocco</string>
@@ -125,6 +126,23 @@
     <string name="caution">Cosa non è ancora chiaro</string>
     <string name="caution_text">Uno studio su più di %s adulti ha trovato poco legame tra uso del telefono e umore in quattro settimane. Questa è un\'informazione, non una diagnosi.</string>
     <string name="sources">Fonti</string>
+    <string name="weekly_goal">Obiettivo settimanale</string>
+    <string name="goal_none">Nessun obiettivo</string>
+    <string name="goal_pick">Scegli quanto ridurre</string>
+    <string name="goal_wait">Disponibile dopo %d giorni completi di dati</string>
+    <string name="goal_option">%1$s in meno: %2$s al giorno</string>
+    <string name="goal_note">Rispetto alla tua media di %s al giorno. L\'obiettivo informa soltanto, non blocca.</string>
+    <string name="goal_progress">%1$s di %2$s questa settimana</string>
+    <string name="goal_met">Settimana scorsa: %s, entro l\'obiettivo</string>
+    <string name="goal_missed">Settimana scorsa: %s, oltre l\'obiettivo</string>
+    <string name="first_use">Primo utilizzo</string>
+    <string name="first_use_note">Dalle %s in poi</string>
+    <string name="last_use">Ultimo utilizzo</string>
+    <string name="last_use_yesterday">Ultimo utilizzo ieri</string>
+    <string name="longest_break">Periodo più lungo senza telefono</string>
+    <string name="notifications">Notifiche</string>
+    <string name="notifications_note">Solo quelle che ti hanno avvisato</string>
+    <string name="categories">Categorie</string>
     <plurals name="apps_blocked">
         <item quantity="one">%d app bloccata</item>
         <item quantity="many">%d app bloccate</item>
@@ -149,5 +167,10 @@
         <item quantity="one">%d giorno</item>
         <item quantity="many">%d giorni</item>
         <item quantity="other">%d giorni</item>
+    </plurals>
+    <plurals name="notifications_count">
+        <item quantity="one">%d notifica</item>
+        <item quantity="many">%d notifiche</item>
+        <item quantity="other">%d notifiche</item>
     </plurals>
 </resources>

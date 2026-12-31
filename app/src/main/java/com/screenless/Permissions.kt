@@ -16,12 +16,15 @@ import android.view.accessibility.AccessibilityManager
 
 /** What still has to be granted for blocking to work. */
 data class Missing(val accessibility: Boolean, val admin: Boolean, val popup: Boolean,
-    val notices: Boolean, val restart: Boolean, val battery: Boolean, val usage: Boolean)
+    val notices: Boolean, val restart: Boolean, val battery: Boolean, val usage: Boolean,
+    /** Accessibility is on in Settings, but Android is not running it. */
+    val stopped: Boolean)
 
 class Permissions(private val context: Context) {
     fun missing() = Missing(!accessibility(), !admin(), !popup(),
         !context.getSystemService(NotificationManager::class.java).areNotificationsEnabled(), !Keeper(context).canRestart(),
-        !context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName), !usage())
+        !context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName), !usage(),
+        !accessibility() && Keeper(context).listed())
 
     fun usage() = context.getSystemService(AppOpsManager::class.java).checkOpNoThrow(
         AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName) == AppOpsManager.MODE_ALLOWED

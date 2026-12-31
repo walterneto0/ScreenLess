@@ -15,8 +15,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
@@ -27,9 +29,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -61,12 +66,17 @@ private object Research {
     )
 }
 
+/** What the usage screen needs to know about an app. name: null if uninstalled. category: null if it has none. */
+class AppLookup(
+    val name: (String) -> String?, val category: (String) -> String?, val listed: (String) -> Boolean, val open: (String) -> Unit
+)
+
 /** The whole phone. data: null while loading; allowed: Android's usage access was granted. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UsageScreen(
     data: UsageData?, allowed: Boolean, period: Period, onPeriod: (Period) -> Unit,
-    nameOf: (String) -> String?, openApp: (String) -> Unit, fix: Fix, back: () -> Unit
+    apps: AppLookup, goal: Goal?, setGoal: (Int?) -> Unit, fix: Fix, back: () -> Unit
 ) {
     BackHandler(onBack = back)
     var tab by rememberSaveable { mutableIntStateOf(0) }
@@ -86,7 +96,7 @@ fun UsageScreen(
                 }
             }
             if (data == null) return@Column
-            if (tab == 0) PhoneUsage(data, period, onPeriod, nameOf, openApp, bottom.value.toInt())
+            if (tab == 0) PhoneUsage(data, period, onPeriod, apps, goal, setGoal, bottom.value.toInt())
             else Column(Modifier.verticalScroll(rememberScrollState()).padding(top = 8.dp, bottom = bottom)) { Comparison(data) }
         }
     }
@@ -94,19 +104,107 @@ fun UsageScreen(
 
 @Composable
 private fun PhoneUsage(
-    data: UsageData, period: Period, onPeriod: (Period) -> Unit, nameOf: (String) -> String?, openApp: (String) -> Unit, bottom: Int
+    data: UsageData, period: Period, onPeriod: (Period) -> Unit, apps: AppLookup, goal: Goal?, setGoal: (Int?) -> Unit, bottom: Int
 ) {
-    val apps = data.range(period.days).flatMap { data.days[it]?.apps?.keys.orEmpty() }.distinct()
+    var chosen by remember(period) { mutableStateOf<Int?>(null) }
+    var asking by rememberSaveable { mutableStateOf(false) }
+    val used = data.range(period.days).flatMap { data.days[it]?.apps?.keys.orEmpty() }.distinct()
         .map { it to if (period == Period.Day) data.time(it, data.today) ?: 0 else data.average(it, period.days) }
-        .filter { it.second >= 60_000 }.sortedByDescending { it.second }
-        .mapNotNull { (pkg, time) -> nameOf(pkg)?.let { Triple(pkg, it, time) } }
+        .sortedByDescending { it.second }
+    // Without use, only apps the user can open: the system also sends notifications
+    val shown = used.filter { (pkg, time) -> time >= 60_000 || apps.listed(pkg) && (data.notices(pkg, period.days) ?: 0) > 0 }
+        .mapNotNull { (pkg, time) -> apps.name(pkg)?.let { Triple(pkg, it, time) } }
+    val categories = used.groupBy({ apps.category(it.first) }, { it.second }).mapValues { it.value.sum() / 60_000 }
+        .filterValues { it > 0 }.toList().sortedByDescending { it.second }
+    val mark = goal?.let { Mark(it.daily / 60_000, "${stringResource(R.string.weekly_goal)}: ${stringResource(R.string.per_day, spent(it.daily))}") }
     LazyColumn(contentPadding = PaddingValues(top = 8.dp, bottom = bottom.dp)) {
-        item { UsageSummary(data, ALL, period, onPeriod) }
-        if (apps.isNotEmpty()) item { Section(stringResource(R.string.apps)) }
-        items(apps, { it.first }) { (pkg, name, time) ->
-            Line(name, value = spent(time), icon = { AppIcon(pkg) }) { openApp(pkg) }
+        item { UsageSummary(data, ALL, period, onPeriod, mark, chosen) { chosen = it } }
+        item { DayFacts(data, period, chosen) }
+        item {
+            Section(stringResource(R.string.weekly_goal))
+            GoalRow(data, goal) { asking = true }
+        }
+        if (categories.isNotEmpty()) item {
+            Section(stringResource(R.string.categories))
+            Column(Modifier.padding(horizontal = 16.dp)) {
+                categories.forEach { (name, time) ->
+                    Meter(name ?: stringResource(R.string.other_apps), time, categories.first().second, MaterialTheme.colorScheme.secondary)
+                }
+            }
+        }
+        if (shown.isNotEmpty()) item { Section(stringResource(R.string.apps)) }
+        items(shown, { it.first }) { (pkg, name, time) ->
+            val notices = data.notices(pkg, period.days)?.takeIf { it > 0 }
+            Line(name, notices?.let { pluralStringResource(R.plurals.notifications_count, it, it) }, spent(time),
+                icon = { AppIcon(pkg) }) { apps.open(pkg) }
         }
     }
+    if (asking) GoalDialog(data, goal, { asking = false }) { setGoal(it); asking = false }
+}
+
+/** First and last use, longest break and notifications: of the touched day, of today, or the average. */
+@Composable
+private fun DayFacts(data: UsageData, period: Period, chosen: Int?) {
+    val context = LocalContext.current
+    val picked = chosen?.takeIf { period != Period.Day }?.let { data.range(period.days).first + it }
+    val single = picked ?: data.today.takeIf { period == Period.Day }
+    val days = (single?.let(::listOf) ?: data.counted(period.days)).mapNotNull { data.days[it] }
+    fun average(value: (DayUsage) -> Number?) = days.mapNotNull { value(it)?.toDouble() }.ifEmpty { null }?.average()
+    fun clock(minute: Double?) = minute?.let { context.clock(it.toInt()) }
+    // Today's last use is always now: yesterday's says more
+    val last = if (single == data.today) data.days[data.today - 1]?.last?.toDouble() else average { it.last }
+    val rows = listOfNotNull(
+        clock(average { it.first })?.let { GroupRow(null, stringResource(R.string.first_use),
+            stringResource(R.string.first_use_note, context.clock(Usage.NIGHT_END * 60)), value = it) },
+        clock(last)?.let { GroupRow(null, stringResource(if (single == data.today) R.string.last_use_yesterday else R.string.last_use), value = it) },
+        average { it.away }?.let { GroupRow(null, stringResource(R.string.longest_break), value = spent(it.toLong())) },
+        average { it.notices }?.let { GroupRow(null, stringResource(R.string.notifications), stringResource(R.string.notifications_note),
+            value = NumberFormat.getIntegerInstance(locale()).format(it)) }
+    )
+    if (rows.isEmpty()) return
+    Section(when {
+        picked != null -> date(picked, "EEEdMMM")
+        single != null -> stringResource(R.string.today)
+        else -> stringResource(R.string.daily_average)
+    })
+    Group(rows)
+}
+
+@Composable
+private fun GoalRow(data: UsageData, goal: Goal?, ask: () -> Unit) = Group(listOf(when {
+    goal != null -> {
+        val used = goal.used(data)
+        val last = goal.lastWeek(data)?.let {
+            stringResource(if (it <= goal.weekly) R.string.goal_met else R.string.goal_missed, spent(it))
+        }
+        GroupRow(null, stringResource(R.string.goal_progress, spent(used), spent(goal.weekly)), last, extra = {
+            Box(Modifier.padding(vertical = 8.dp).fillMaxWidth().height(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.outlineVariant)) {
+                Box(Modifier.fillMaxWidth((used.toFloat() / goal.weekly.coerceAtLeast(1)).coerceIn(0f, 1f)).height(8.dp)
+                    .background(MaterialTheme.colorScheme.secondary))
+            }
+        }, onClick = ask)
+    }
+    data.recent.size < Goal.DAYS_NEEDED -> GroupRow(null, stringResource(R.string.goal_none), stringResource(R.string.goal_wait, Goal.DAYS_NEEDED))
+    else -> GroupRow(null, stringResource(R.string.goal_none), stringResource(R.string.goal_pick), onClick = ask)
+}))
+
+@Composable
+private fun GoalDialog(data: UsageData, goal: Goal?, close: () -> Unit, save: (Int?) -> Unit) {
+    val baseline = goal?.baseline ?: data.average(ALL, Period.Week.days)
+    AlertDialog(
+        onDismissRequest = close,
+        title = { Text(stringResource(R.string.weekly_goal)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Goal.OPTIONS.forEach {
+                    Choice(stringResource(R.string.goal_option, percent(it / 100.0), spent(Goal.target(baseline, it))), it == goal?.percent) { save(it) }
+                }
+                Choice(stringResource(R.string.goal_none), goal == null) { save(null) }
+                Text(stringResource(R.string.goal_note, spent(baseline)), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium)
+            }
+        },
+        confirmButton = { LinkButton(close) { Text(stringResource(R.string.back)) } }
+    )
 }
 
 @Composable

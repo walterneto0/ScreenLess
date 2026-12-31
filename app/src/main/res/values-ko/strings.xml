@@ -48,6 +48,7 @@
     <string name="limit_note">한도를 늘리거나 없애면 사용량이 초기화된 후에 적용됩니다.</string>
     <string name="accessibility">접근성</string>
     <string name="accessibility_note">꺼져 있으면 아무것도 차단되지 않음</string>
+    <string name="accessibility_stopped">설정에서는 켜져 있지만 시스템이 중지했습니다. 껐다가 다시 켜세요.</string>
     <string name="admin">기기 관리자</string>
     <string name="admin_note">바로 제거하지 못하게 방지</string>
     <string name="popup">차단 화면</string>
@@ -125,6 +126,23 @@
     <string name="caution">아직 확실하지 않은 점</string>
     <string name="caution_text">성인 %s명 이상을 조사한 연구에서 4주간 휴대전화 사용과 기분 사이의 관련성은 거의 없었습니다. 이는 정보일 뿐 진단이 아닙니다.</string>
     <string name="sources">출처</string>
+    <string name="weekly_goal">주간 목표</string>
+    <string name="goal_none">목표 없음</string>
+    <string name="goal_pick">얼마나 줄일지 선택하세요</string>
+    <string name="goal_wait">하루 전체 데이터가 %d일 쌓이면 사용할 수 있습니다</string>
+    <string name="goal_option">%1$s 감소: 하루 %2$s</string>
+    <string name="goal_note">하루 평균 %s 대비입니다. 목표는 참고용이며 차단하지 않습니다.</string>
+    <string name="goal_progress">이번 주 %2$s 중 %1$s</string>
+    <string name="goal_met">지난주: %s, 목표 달성</string>
+    <string name="goal_missed">지난주: %s, 목표 초과</string>
+    <string name="first_use">첫 사용</string>
+    <string name="first_use_note">%s 이후</string>
+    <string name="last_use">마지막 사용</string>
+    <string name="last_use_yesterday">어제 마지막 사용</string>
+    <string name="longest_break">휴대전화를 쓰지 않은 가장 긴 시간</string>
+    <string name="notifications">알림</string>
+    <string name="notifications_note">알림을 울린 것만 포함</string>
+    <string name="categories">카테고리</string>
     <plurals name="apps_blocked">
         <item quantity="other">앱 %d개 차단됨</item>
     </plurals>
@@ -139,5 +157,8 @@
     </plurals>
     <plurals name="days">
         <item quantity="other">%d일</item>
+    </plurals>
+    <plurals name="notifications_count">
+        <item quantity="other">알림 %d개</item>
     </plurals>
 </resources>

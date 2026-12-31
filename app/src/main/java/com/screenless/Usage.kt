@@ -1,22 +1,29 @@
 package com.screenless
 
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 
-enum class Moment { Resumed, Paused, Stopped, ScreenOff, Shutdown, Startup, Unlocked }
+enum class Moment { Resumed, Paused, Stopped, ScreenOff, Shutdown, Startup, Unlocked, Notified }
 
 data class UsageEvent(val moment: Moment, val time: Long, val pkg: String = "", val screen: String = "")
 
 data class Span(val pkg: String, val start: Long, val end: Long)
 
-/** What the events say: when each app was in front, when it was opened and when the phone was unlocked. */
-data class Activity(val spans: List<Span>, val opens: List<Pair<String, Long>>, val unlocks: List<Long>)
+/** What the events say: when each app was in front, opened or sent a notification, and when the phone was unlocked. */
+data class Activity(val spans: List<Span>, val opens: List<Pair<String, Long>>, val unlocks: List<Long>,
+    val notified: List<Pair<String, Long>>)
 
-data class AppDay(val millis: Long, val opens: Int)
+data class AppDay(val millis: Long, val opens: Int, val notices: Int = 0)
 
-/** total and night count split-screen time once, so they can be less than the sum of the apps. */
-data class DayUsage(val total: Long, val unlocks: Int, val night: Long, val apps: Map<String, AppDay>)
+/**
+ * total and night count split-screen time once, so they can be less than the sum of the apps.
+ * first and last: minute of the first use after the night and of the last use, null without use.
+ * away: longest time without use. notices: null in days saved before notifications were counted.
+ */
+data class DayUsage(val total: Long, val unlocks: Int, val night: Long, val apps: Map<String, AppDay>,
+    val first: Int? = null, val last: Int? = null, val away: Long? = null, val notices: Int? = null)
 
 /** Package given to every launcher: it is read, but its time does not count. */
 const val HOME_SCREEN = "home"
@@ -30,6 +37,7 @@ object Usage {
         val spans = mutableListOf<Span>()
         val opens = mutableListOf<Pair<String, Long>>()
         val unlocks = mutableListOf<Long>()
+        val notified = mutableListOf<Pair<String, Long>>()
         val front = HashMap<String, MutableSet<String>>()
         val since = HashMap<String, Long>()
         // A recreated screen resumes before the old one stops: that stop must not end it
@@ -60,9 +68,10 @@ object Usage {
             // Without a shutdown before, the end is unknown
             Moment.Startup -> { front.clear(); since.clear(); stopping.clear(); last = null }
             Moment.Unlocked -> unlocks += e.time
+            Moment.Notified -> notified += e.pkg to e.time
         }
         closeAll(until)
-        return Activity(spans, opens, unlocks)
+        return Activity(spans, opens, unlocks, notified)
     }
 
     private fun clip(spans: List<Span>, from: Long, to: Long) = spans.mapNotNull {
@@ -86,16 +95,35 @@ object Usage {
         (if (hour == 24) day.plusDays(1).atStartOfDay(zone) else day.atTime(LocalTime.of(hour, 0)).atZone(zone))
             .toInstant().toEpochMilli()
 
-    fun day(day: LocalDate, activity: Activity, zone: ZoneId): DayUsage {
+    private fun longestGap(spans: List<Span>, from: Long, to: Long): Long {
+        var reached = from
+        var gap = 0L
+        spans.sortedBy { it.start }.forEach {
+            gap = maxOf(gap, it.start - reached)
+            reached = maxOf(reached, it.end)
+        }
+        return maxOf(gap, to - reached)
+    }
+
+    /** until: now, when the day is not over. */
+    fun day(day: LocalDate, activity: Activity, zone: ZoneId, until: Long = Long.MAX_VALUE): DayUsage {
         val from = millis(day, 0, zone)
         val to = millis(day, 24, zone)
         val spans = clip(activity.spans, from, to)
         val times = spans.groupBy { it.pkg }.mapValues { (_, own) -> own.sumOf { it.end - it.start } }
-        val opens = activity.opens.filter { it.second in from until to }.groupingBy { it.first }.eachCount()
+        fun count(list: List<Pair<String, Long>>) = list.filter { it.second in from until to }.groupingBy { it.first }.eachCount()
+        val opens = count(activity.opens)
+        val notices = count(activity.notified)
+        fun minute(time: Long) = Instant.ofEpochMilli(time).atZone(zone).let { it.hour * 60 + it.minute }
+        val morning = millis(day, NIGHT_END, zone)
         return DayUsage(
             covered(spans), activity.unlocks.count { it in from until to },
             covered(clip(spans, from, millis(day, NIGHT_END, zone))) + covered(clip(spans, millis(day, NIGHT_START, zone), to)),
-            times.mapValues { (pkg, time) -> AppDay(time, opens[pkg] ?: 0) }
+            (times.keys + notices.keys).associateWith { AppDay(times[it] ?: 0, opens[it] ?: 0, notices[it] ?: 0) },
+            spans.filter { it.end > morning }.minOfOrNull { maxOf(it.start, morning) }?.let(::minute),
+            // A use that goes past midnight ends in the last minute of the day
+            spans.maxOfOrNull { it.end }?.let { minute(it - 1) },
+            longestGap(spans, from, minOf(to, until)), notices.values.sum()
         )
     }
 
@@ -105,17 +133,19 @@ object Usage {
         return List(24) { covered(clip(own, millis(day, it, zone), millis(day, it + 1, zone))) }
     }
 
-    fun encode(day: Long, u: DayUsage) = "$day|${u.total};${u.unlocks};${u.night}" +
-        u.apps.entries.joinToString("") { (pkg, a) -> "|$pkg=${a.millis};${a.opens}" }
+    fun encode(day: Long, u: DayUsage) =
+        "$day|" + listOf(u.total, u.unlocks, u.night, u.first, u.last, u.away, u.notices).joinToString(";") { it?.toString().orEmpty() } +
+            u.apps.entries.joinToString("") { (pkg, a) -> "|$pkg=${a.millis};${a.opens};${a.notices}" }
 
     /** null when the line is damaged. */
     fun decode(line: String): Pair<Long, DayUsage>? = runCatching {
         val parts = line.split("|")
-        val (total, unlocks, night) = parts[1].split(";")
+        val all = parts[1].split(";")
+        val (total, unlocks, night) = all
         parts[0].toLong() to DayUsage(total.toLong(), unlocks.toInt(), night.toLong(), parts.drop(2).associate {
-            val (time, opens) = it.substringAfter("=").split(";")
-            it.substringBefore("=") to AppDay(time.toLong(), opens.toInt())
-        })
+            val own = it.substringAfter("=").split(";")
+            it.substringBefore("=") to AppDay(own[0].toLong(), own[1].toInt(), own.getOrNull(2)?.toInt() ?: 0)
+        }, all.getOrNull(3)?.toIntOrNull(), all.getOrNull(4)?.toIntOrNull(), all.getOrNull(5)?.toLongOrNull(), all.getOrNull(6)?.toIntOrNull())
     }.getOrNull()
 }
 
@@ -128,8 +158,12 @@ class UsageData(val today: Long, val days: Map<Long, DayUsage>, private val hour
 
     fun range(length: Int) = today - length + 1..today
 
+    /** Notifications in a period. null if none of its days counted them. */
+    fun notices(key: String, length: Int): Int? = range(length).mapNotNull { days[it] }.filter { it.notices != null }
+        .ifEmpty { null }?.sumOf { if (key == ALL) it.notices ?: 0 else it.apps[key]?.notices ?: 0 }
+
     /** Full days with data; today only when there is nothing else. */
-    private fun counted(length: Int) = range(length).filter { it != today && it in days }.ifEmpty { listOf(today) }
+    fun counted(length: Int) = range(length).filter { it != today && it in days }.ifEmpty { listOf(today) }
 
     fun average(key: String, length: Int): Long = counted(length).map { time(key, it) ?: 0 }.average().toLong()
 

@@ -72,6 +72,41 @@ class UsageTest {
         assertNull(Usage.decode(""))
     }
 
+    @Test fun firstLastAndLongestBreak() {
+        val u = of(on(20, "x"), off(30, "x"), on(420, "x"), off(430, "x"), on(1300, "x"), off(1310, "x"))
+        assertEquals(420, u.first)
+        assertEquals(1309, u.last)
+        assertEquals(870 * min, u.away)
+        val today = Usage.day(day, Usage.read(listOf(on(420, "x"), off(430, "x")), at(600)), zone, at(600))
+        assertEquals(420 * min, today.away)
+        assertNull(of().first)
+    }
+
+    @Test fun notificationsCountEvenWithoutUse() {
+        val u = of(UsageEvent(Moment.Notified, at(5), "x"), UsageEvent(Moment.Notified, at(6), "x"), on(7, "y"), off(8, "y"))
+        assertEquals(AppDay(0, 0, 2), u.apps["x"])
+        assertEquals(2, u.notices)
+        assertEquals(1 * min, u.total)
+    }
+
+    @Test fun dayInTheOldFormatStillReads() {
+        assertEquals(DayUsage(9, 2, 1, mapOf("x" to AppDay(5, 1))), Usage.decode("7|9;2;1|x=5;1")!!.second)
+        val full = DayUsage(9, 2, 1, mapOf("x" to AppDay(5, 1, 3)), 420, null, 60, 3)
+        assertEquals(full, Usage.decode(Usage.encode(7, full))!!.second)
+    }
+
+    @Test fun weeklyGoal() {
+        val goal = Goal(20, 100 * min, 86)
+        assertEquals(560 * min, goal.weekly)
+        val full = data(*(86L..100L).map { it to 70L }.toTypedArray())
+        assertEquals(100L, goal.week(100))
+        assertEquals(99L - 6, goal.week(99))
+        assertEquals(70 * min, goal.used(full))
+        assertEquals(490 * min, goal.lastWeek(full))
+        assertNull(goal.lastWeek(data(100L to 5, 98L to 5)))
+        assertNull(goal.copy(start = 95).lastWeek(full))
+    }
+
     private fun data(vararg days: Pair<Long, Long>) = UsageData(100, days.associate { (d, m) ->
         d to DayUsage(m * min, 0, 0, mapOf("x" to AppDay(m * min, 1)))
     }) { emptyList() }

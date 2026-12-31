@@ -48,6 +48,7 @@
     <string name="limit_note">Aumentar ou tirar o limite só vale quando o uso zerar.</string>
     <string name="accessibility">Acessibilidade</string>
     <string name="accessibility_note">Sem ela, nada é bloqueado</string>
+    <string name="accessibility_stopped">Está ativada nas Configurações, mas o sistema a interrompeu. Desative e ative de novo.</string>
     <string name="admin">Administrador</string>
     <string name="admin_note">Impede a desinstalação direta</string>
     <string name="popup">Tela de bloqueio</string>
@@ -125,6 +126,23 @@
     <string name="caution">O que ainda é incerto</string>
     <string name="caution_text">Um estudo com mais de %s adultos encontrou pouca relação entre uso do celular e humor em quatro semanas. Isto é informação, não um diagnóstico.</string>
     <string name="sources">Fontes</string>
+    <string name="weekly_goal">Meta semanal</string>
+    <string name="goal_none">Sem meta</string>
+    <string name="goal_pick">Escolha quanto reduzir</string>
+    <string name="goal_wait">Disponível após %d dias completos de dados</string>
+    <string name="goal_option">%1$s a menos: %2$s por dia</string>
+    <string name="goal_note">Em relação à sua média de %s por dia. A meta só informa, não bloqueia.</string>
+    <string name="goal_progress">%1$s de %2$s nesta semana</string>
+    <string name="goal_met">Semana passada: %s, dentro da meta</string>
+    <string name="goal_missed">Semana passada: %s, acima da meta</string>
+    <string name="first_use">Primeiro uso</string>
+    <string name="first_use_note">A partir das %s</string>
+    <string name="last_use">Último uso</string>
+    <string name="last_use_yesterday">Último uso ontem</string>
+    <string name="longest_break">Maior período sem celular</string>
+    <string name="notifications">Notificações</string>
+    <string name="notifications_note">Só as que alertaram você</string>
+    <string name="categories">Categorias</string>
     <plurals name="apps_blocked">
         <item quantity="one">%d app bloqueado</item>
         <item quantity="many">%d apps bloqueados</item>
@@ -149,5 +167,10 @@
         <item quantity="one">%d dia</item>
         <item quantity="many">%d dias</item>
         <item quantity="other">%d dias</item>
+    </plurals>
+    <plurals name="notifications_count">
+        <item quantity="one">%d notificação</item>
+        <item quantity="many">%d notificações</item>
+        <item quantity="other">%d notificações</item>
     </plurals>
 </resources>

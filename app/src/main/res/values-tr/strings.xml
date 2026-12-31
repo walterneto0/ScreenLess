@@ -48,6 +48,7 @@
     <string name="limit_note">Sınırı artırmak veya kaldırmak ancak kullanım sıfırlanınca geçerli olur.</string>
     <string name="accessibility">Erişilebilirlik</string>
     <string name="accessibility_note">Bu olmadan hiçbir şey engellenmez</string>
+    <string name="accessibility_stopped">Ayarlarda açık ama sistem durdurdu. Kapatıp yeniden açın.</string>
     <string name="admin">Cihaz yöneticisi</string>
     <string name="admin_note">Doğrudan kaldırmayı önler</string>
     <string name="popup">Engelleme ekranı</string>
@@ -125,6 +126,23 @@
     <string name="caution">Henüz kesin olmayanlar</string>
     <string name="caution_text">%s üzerinde yetişkinle yapılan bir araştırma, dört haftada telefon kullanımı ile ruh hâli arasında çok az bağ buldu. Bu bir bilgidir, tanı değildir.</string>
     <string name="sources">Kaynaklar</string>
+    <string name="weekly_goal">Haftalık hedef</string>
+    <string name="goal_none">Hedef yok</string>
+    <string name="goal_pick">Ne kadar azaltacağınızı seçin</string>
+    <string name="goal_wait">%d tam günlük veriden sonra kullanılabilir</string>
+    <string name="goal_option">%1$s daha az: günde %2$s</string>
+    <string name="goal_note">Günde %s olan ortalamanıza göre. Hedef yalnızca bilgi verir, engellemez.</string>
+    <string name="goal_progress">Bu hafta: %1$s / %2$s</string>
+    <string name="goal_met">Geçen hafta: %s, hedefin içinde</string>
+    <string name="goal_missed">Geçen hafta: %s, hedefin üzerinde</string>
+    <string name="first_use">İlk kullanım</string>
+    <string name="first_use_note">Başlangıç saati: %s</string>
+    <string name="last_use">Son kullanım</string>
+    <string name="last_use_yesterday">Dünkü son kullanım</string>
+    <string name="longest_break">Telefonsuz geçen en uzun süre</string>
+    <string name="notifications">Bildirimler</string>
+    <string name="notifications_note">Yalnızca sizi uyaranlar</string>
+    <string name="categories">Kategoriler</string>
     <plurals name="apps_blocked">
         <item quantity="one">%d uygulama engellendi</item>
         <item quantity="other">%d uygulama engellendi</item>
@@ -144,5 +162,9 @@
     <plurals name="days">
         <item quantity="one">%d gün</item>
         <item quantity="other">%d gün</item>
+    </plurals>
+    <plurals name="notifications_count">
+        <item quantity="one">%d bildirim</item>
+        <item quantity="other">%d bildirim</item>
     </plurals>
 </resources>
