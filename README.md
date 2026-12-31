@@ -28,6 +28,7 @@
 - **Short videos:** blocks YouTube Shorts and Instagram Reels without blocking the rest of the app, TikTok and Kwai entirely, and short-video pages in Chrome.
 - **Limited unlocks:** the device password lifts a block for 5 minutes, at most twice a day.
 - **Uninstall barrier:** uninstalling takes a request, a 24-hour wait and a confirmation.
+- **Any phone with Android 11 or later:** protected screens are identified from the system itself, not from a list of manufacturers.
 - **English and Portuguese**, light and dark themes.
 
 Loosening a rule never shortens a block that is already running.
@@ -55,6 +56,8 @@ Then open ScreenLess and enable what appears under **Needs setup**. To let the a
 adb shell pm grant com.screenless android.permission.WRITE_SECURE_SETTINGS
 ```
 
+If the APK was not installed with `adb`, Android 13 and later may refuse to enable accessibility: open App info, tap the menu and choose **Allow restricted settings**.
+
 On Xiaomi phones, this command first requires **USB debugging (Security settings)** in Developer options.
 
 > [!IMPORTANT]
@@ -64,7 +67,7 @@ On Xiaomi phones, this command first requires **USB debugging (Security settings
 
 - ScreenLess holds back impulse; it is not inviolable. Safe mode, `adb` and a factory reset bypass it.
 - Short-video detection relies on internal ids of other apps and may stop working when they update.
-- Screen recognition depends on the manufacturer. So far it has been tested on one Xiaomi phone (Android 15) and on the Android 17 emulator.
+- Screen recognition depends on the manufacturer. Tested on one Xiaomi phone (Android 15) and on Android 11, 13, 15 and 17 emulators; other manufacturers have not been tested yet.
 - Split screen and picture-in-picture are not handled yet.
 
 ## Project structure

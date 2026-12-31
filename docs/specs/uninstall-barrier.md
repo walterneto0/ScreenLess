@@ -20,7 +20,7 @@ Deleting the file restores them. Requires a debug build.
 Safe mode, adb and factory reset bypass it. Recognizing screens depends on the manufacturer and is best effort.
 Moving the clock forward and rebooting shortens the 24 h wait.
 ## Acceptance (physical device)
-- [ ] Restarts after being turned off and after a crash
+- [ ] Restarts after being turned off (emulator: yes) and after a crash
 - [ ] The four screens are closed; the rest of Settings opens
-- [ ] Request, cancellation and uninstall within the window
+- [ ] Request, cancellation and uninstall within the window (emulator: yes)
 - [x] Emergency over adb

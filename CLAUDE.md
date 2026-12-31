@@ -9,4 +9,5 @@ Colors: primary #0EC926; alternatives #72C90E, #C9360E, #C90E40, #2F7438. In Com
 Screens: `MainActivity` (navigation and data), `HomeScreen`, `AppScreen`, `SettingsScreen`; shared parts in `Parts.kt`. See docs/specs/design.md.
 The blocking decision lives in `Rules.reason` (pure); `Policy` only gathers the data.
 Current slice: 5 (docs/specs/short-videos.md): Shorts, Reels, TikTok, Kwai and Chrome; one file per app. Slice 4 (docs/specs/uninstall-barrier.md) still has items to check on a device.
+Do not assume a manufacturer or language: `SystemScreens` asks the system (docs/specs/compatibility.md).
 Emergency if the barrier misbehaves: `files/emergency`, see the spec.
