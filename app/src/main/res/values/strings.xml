@@ -54,6 +54,8 @@
     <string name="popup_note">Turn on \"Open new windows while running in the background\"</string>
     <string name="notices">Notifications</string>
     <string name="notices_note">To know if blocking gets turned off</string>
+    <string name="battery">Battery</string>
+    <string name="battery_note">Allow use without optimization, so blocking keeps running</string>
     <string name="restart">Automatic restart</string>
     <string name="restart_note">With the phone connected to a computer, run once:</string>
     <string name="uninstall">Uninstall</string>

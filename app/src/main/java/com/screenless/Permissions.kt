@@ -9,17 +9,19 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.PowerManager
 import android.os.Process
 import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
 
 /** What still has to be granted for blocking to work. */
 data class Missing(val accessibility: Boolean, val admin: Boolean, val popup: Boolean,
-    val notices: Boolean, val restart: Boolean)
+    val notices: Boolean, val restart: Boolean, val battery: Boolean)
 
 class Permissions(private val context: Context) {
     fun missing() = Missing(!accessibility(), !admin(), !popup(),
-        !context.getSystemService(NotificationManager::class.java).areNotificationsEnabled(), !Keeper(context).canRestart())
+        !context.getSystemService(NotificationManager::class.java).areNotificationsEnabled(), !Keeper(context).canRestart(),
+        !context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName))
 
     private fun accessibility() = context.getSystemService(AccessibilityManager::class.java)
         .getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
@@ -28,9 +30,10 @@ class Permissions(private val context: Context) {
     private fun admin() = context.getSystemService(DevicePolicyManager::class.java)
         .isAdminActive(ComponentName(context, AdminReceiver::class.java))
 
-    /** Xiaomi only. No public API: if the check fails, treats it as missing and keeps the shortcut. */
+    /** Xiaomi only, and not on its stock Android phones. No public API: if the check fails, treats it as missing. */
     private fun popup(): Boolean {
-        if (!Build.MANUFACTURER.equals("Xiaomi", ignoreCase = true)) return true
+        if (!Build.MANUFACTURER.equals("Xiaomi", ignoreCase = true) ||
+            popupEditor().resolveActivity(context.packageManager) == null) return true
         return try {
             val int = Int::class.javaPrimitiveType
             AppOpsManager::class.java.getMethod("checkOpNoThrow", int, int, String::class.java).invoke(
@@ -45,12 +48,21 @@ class Permissions(private val context: Context) {
     /** Opens Xiaomi's "Other permissions"; if unavailable, Settings (the app info page is protected). */
     fun openPopupSettings() {
         try {
-            context.startActivity(Intent("miui.intent.action.APP_PERM_EDITOR").putExtra("extra_pkgname", context.packageName))
+            context.startActivity(popupEditor())
         } catch (e: ActivityNotFoundException) {
             openSettings()
         } catch (e: SecurityException) {
             openSettings()
         }
+    }
+
+    private fun popupEditor() =
+        Intent("miui.intent.action.APP_PERM_EDITOR").putExtra("extra_pkgname", context.packageName)
+
+    fun openBatterySettings() = try {
+        context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+    } catch (e: ActivityNotFoundException) {
+        openSettings()
     }
 
     private fun openSettings() = context.startActivity(Intent(Settings.ACTION_SETTINGS))

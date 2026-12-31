@@ -54,6 +54,8 @@
     <string name="popup_note">Ative \"Abrir novas janelas enquanto executa em segundo plano\"</string>
     <string name="notices">Avisos</string>
     <string name="notices_note">Para saber se o bloqueio for desligado</string>
+    <string name="battery">Bateria</string>
+    <string name="battery_note">Permita o uso sem otimização, para o bloqueio não parar</string>
     <string name="restart">Religar sozinho</string>
     <string name="restart_note">Com o celular no computador, rode uma vez:</string>
     <string name="uninstall">Desinstalar</string>
@@ -82,10 +84,12 @@
     <string name="restarted_text">A acessibilidade estava desligada.</string>
     <plurals name="apps_blocked">
         <item quantity="one">%d app bloqueado</item>
+        <item quantity="many">%d apps bloqueados</item>
         <item quantity="other">%d apps bloqueados</item>
     </plurals>
     <plurals name="unlocks_left">
         <item quantity="one">%d desbloqueio restante hoje</item>
+        <item quantity="many">%d desbloqueios restantes hoje</item>
         <item quantity="other">%d desbloqueios restantes hoje</item>
     </plurals>
 </resources>

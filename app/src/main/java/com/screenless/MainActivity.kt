@@ -123,6 +123,7 @@ class MainActivity : ComponentActivity() {
         )
         override fun popup() = permissions.openPopupSettings()
         override fun notices() = permissions.openNoticeSettings()
+        override fun battery() = permissions.openBatterySettings()
     }
 
     private fun askExit(done: () -> Unit) =

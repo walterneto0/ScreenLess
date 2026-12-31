@@ -21,6 +21,7 @@ interface Fix {
     fun admin()
     fun popup()
     fun notices()
+    fun battery()
 }
 
 /** Without these, blocking fails or can be removed: they also show on the home screen. */
@@ -46,11 +47,13 @@ fun SettingsScreen(
     val color = MaterialTheme.colorScheme.tertiary
     Scaffold(topBar = { BackBar(stringResource(R.string.settings), back) }) { inner ->
         Column(Modifier.padding(inner).verticalScroll(rememberScrollState())) {
-            if (missing.essential || missing.notices || missing.restart) {
+            if (missing.essential || missing.notices || missing.battery || missing.restart) {
                 Section(stringResource(R.string.needs_setup))
                 EssentialLines(missing, fix)
                 if (missing.notices) Line(stringResource(R.string.notices), stringResource(R.string.notices_note),
                     titleColor = color, onClick = fix::notices)
+                if (missing.battery) Line(stringResource(R.string.battery), stringResource(R.string.battery_note),
+                    titleColor = color, onClick = fix::battery)
                 if (missing.restart) {
                     Line(stringResource(R.string.restart), stringResource(R.string.restart_note),
                         titleColor = color)
