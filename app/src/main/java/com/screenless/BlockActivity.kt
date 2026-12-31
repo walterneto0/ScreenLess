@@ -1,5 +1,6 @@
 package com.screenless
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -25,6 +26,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 class BlockActivity : ComponentActivity() {
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(base.localized())
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -68,13 +71,13 @@ class BlockActivity : ComponentActivity() {
                         AppIcon(pkg, 56.dp)
                         Text(stringResource(R.string.app_blocked, name), Modifier.padding(top = 16.dp), textAlign = TextAlign.Center,
                             color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleMedium)
-                        Text(duration(reason.minutes), Modifier.padding(top = 8.dp), textAlign = TextAlign.Center,
+                        Text(durationText(reason.minutes), Modifier.padding(top = 8.dp), textAlign = TextAlign.Center,
                             fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.displaySmall)
                         Text(stringResource(R.string.remaining), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Button({ goHome() }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.go_home)) }
                     Column(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        if (left > 0 && secure) LinkButton({ unlock(pkg, reason.keys) }) { Text(stringResource(R.string.unlock)) }
+                        if (left > 0 && secure) LinkButton({ unlock(pkg, reason.keys) }) { Text(unlockText()) }
                         Text(unlocksText(left), color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.bodySmall)
                     }
@@ -83,7 +86,9 @@ class BlockActivity : ComponentActivity() {
         }
     }
 
-    private fun unlock(pkg: String, keys: List<String>) = askPassword(getString(R.string.unlock)) {
+    private fun unlockText() = getString(R.string.unlock, duration(minutesLeft(Rules.UNLOCK_TIME)))
+
+    private fun unlock(pkg: String, keys: List<String>) = askPassword(unlockText()) {
         if (BlockStore(this).unlock(keys)) {
             packageManager.getLaunchIntentForPackage(pkg)?.let { startActivity(it) }
             finish()

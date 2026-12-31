@@ -13,7 +13,7 @@ For anything larger than a fix, open an issue first. Behavior is described in [`
 - Never block the phone app or emergency calls.
 - Never store or send what is read from the screen.
 - Keep view ids of third-party apps in one file per app, with the version they were verified on.
-- Add UI text to both `values/strings.xml` and `values-pt/strings.xml`.
+- Add UI text to `values/strings.xml` and to every `values-<code>/strings.xml`; a test checks that none is missing.
 
 ## Checks
 

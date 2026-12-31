@@ -1,7 +1,6 @@
 package com.screenless
 
 /** 1320 -> "22:00". */
-fun clock(minute: Int) = "%02d:%02d".format(minute / 60, minute % 60)
 
 /** Daily window in minutes of the day. May cross midnight. */
 data class Window(val start: Int, val end: Int)

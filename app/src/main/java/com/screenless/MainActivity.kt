@@ -2,6 +2,7 @@ package com.screenless
 
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
@@ -28,13 +29,17 @@ import kotlinx.coroutines.withContext
 
 private const val HOME = "home"
 private const val SETTINGS = "settings"
+private const val LANGUAGE = "language"
 
-/** One activity, three screens: home, settings and the rules of one app (or the whole phone). */
+/** One activity: home, settings, language and the rules of one app (or the whole phone). */
 class MainActivity : ComponentActivity() {
     private val policy by lazy { Policy(this) }
     private val permissions by lazy { Permissions(this) }
     private val exit by lazy { Exit(this) }
+    private val languages by lazy { Languages(this) }
     private val videos by lazy { ShortVideos(this) }
+
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(base.localized())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -64,11 +69,13 @@ class MainActivity : ComponentActivity() {
                 )
                 SETTINGS -> {
                     val (missing, phase) = remember(tick) { permissions.missing() to exit.phase() }
-                    SettingsScreen(missing, phase, fix,
+                    SettingsScreen(missing, phase, fix, languages.current(),
+                        openLanguage = { screen = LANGUAGE },
                         ask = { askExit { exit.ask(); tick++ } },
                         cancel = { exit.cancel(); tick++ },
                         uninstall = ::uninstall, back = { screen = HOME })
                 }
+                LANGUAGE -> LanguageScreen(languages.current(), { languages.choose(this, it) }, back = { screen = SETTINGS })
                 else -> {
                     val app = installed.firstOrNull { it.pkg == shown }
                     // After being recreated, the screen waits for the app list

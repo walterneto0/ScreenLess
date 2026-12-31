@@ -40,7 +40,7 @@ fun EssentialLines(missing: Missing, fix: Fix) = Column {
 
 @Composable
 fun SettingsScreen(
-    missing: Missing, phase: ExitPhase, fix: Fix,
+    missing: Missing, phase: ExitPhase, fix: Fix, language: String?, openLanguage: () -> Unit,
     ask: () -> Unit, cancel: () -> Unit, uninstall: () -> Unit, back: () -> Unit
 ) {
     BackHandler(onBack = back)
@@ -63,14 +63,16 @@ fun SettingsScreen(
                     }
                 }
             }
+            Section(stringResource(R.string.language))
+            Line(LANGUAGES.toMap()[language] ?: stringResource(R.string.language_system), onClick = openLanguage)
             Section(stringResource(R.string.uninstall))
             when (phase) {
-                ExitPhase.None -> Line(stringResource(R.string.uninstall_ask), stringResource(R.string.uninstall_ask_note),
+                ExitPhase.None -> Line(stringResource(R.string.uninstall_ask), stringResource(R.string.uninstall_ask_note, durationText(minutesLeft(Rules.DAY))),
                     onClick = ask)
-                is ExitPhase.Waiting -> Line(stringResource(R.string.uninstall_waiting, duration(minutesLeft(phase.left))),
-                    stringResource(R.string.uninstall_waiting_note))
+                is ExitPhase.Waiting -> Line(stringResource(R.string.uninstall_waiting, durationText(minutesLeft(phase.left))),
+                    stringResource(R.string.uninstall_waiting_note, durationText(minutesLeft(Rules.EXIT_WINDOW))))
                 is ExitPhase.Open -> Line(stringResource(R.string.uninstall_now),
-                    stringResource(R.string.uninstall_now_note, duration(minutesLeft(phase.left))),
+                    stringResource(R.string.uninstall_now_note, durationText(minutesLeft(phase.left))),
                     titleColor = MaterialTheme.colorScheme.error, onClick = uninstall)
             }
             if (phase != ExitPhase.None) Line(stringResource(R.string.uninstall_cancel), onClick = cancel)

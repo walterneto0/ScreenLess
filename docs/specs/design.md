@@ -5,7 +5,7 @@ Actions for the same app were split across two screens (24 h on one, schedule an
 ## Structure
 - **Home:** the first line answers "what is blocked right now?". Then: pinned search, missing essential permissions, blocks (whole phone and short videos), apps with rules and other apps.
 - **App:** schedule, daily limit, whether the whole-phone block applies and, at the bottom, block for 24 h. "Whole phone" uses the same screen with only the schedule.
-- **Settings:** every missing permission and uninstall.
+- **Settings:** every missing permission, language and uninstall.
 - **Blocked app:** name, time left, go to the home screen and, less prominent, unlock.
 ## Search
 - Filters while typing, ignoring accents and case; also covers short videos.
@@ -16,7 +16,7 @@ Actions for the same app were split across two screens (24 h on one, schedule an
 - A change that applies later always says when.
 - Touch targets of 48 dp or more; text follows the system font size.
 ## Languages
-English is the default (`values`); Portuguese lives in `values-pt`. Android picks one from the system language.
+English is the default (`values`). See languages.md.
 ## Acceptance (emulator, Android 17)
 - [x] 24 h block, schedule, limit, whole-phone block and short videos work from the new screens
 - [x] Search with accents, no results and clear

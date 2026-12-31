@@ -13,10 +13,7 @@ class TextsTest {
         assertFalse(matches("insta", "YouTube"))
     }
 
-    @Test fun formatsDuration() {
-        assertEquals("45 min", duration(45))
-        assertEquals("2 h", duration(120))
-        assertEquals("3 h 20 min", duration(200))
+    @Test fun roundsMinutesUp() {
         assertEquals(1, minutesLeft(1))
         assertEquals(1440, minutesLeft(Rules.DAY))
     }

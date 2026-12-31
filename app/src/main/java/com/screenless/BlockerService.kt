@@ -113,7 +113,7 @@ class BlockerService : AccessibilityService() {
         if (!showsShorts(video)) return
         // Waits for the previous screen, so it does not go back twice
         shortsAt = now + 1_500
-        Toast.makeText(this, getString(R.string.video_blocked, getString(video.nameRes)), Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, localized().run { getString(R.string.video_blocked, getString(video.nameRes)) }, Toast.LENGTH_SHORT).show()
         if (video.target == Target.WholeApp) {
             performGlobalAction(GLOBAL_ACTION_HOME)
             return
@@ -143,13 +143,13 @@ class BlockerService : AccessibilityService() {
         guardAt = SystemClock.elapsedRealtime() + 250
         // The direct search does not see inside Compose screens, which newer Settings use
         val texts by lazy { visibleTexts(root) }
-        val guarded = Barrier.guarded(pkg, screenClass, exit.adminActive(), getString(R.string.service_description),
-            screens.texts()) {
+        val system = screens.texts()
+        val guarded = Barrier.guarded(pkg, screenClass, exit.adminActive(), screens.description, system) {
             root.findAccessibilityNodeInfosByText(it).isNotEmpty() || texts.any { t -> t.contains(it, ignoreCase = true) }
         }
         if (guarded) {
             guardAt = SystemClock.elapsedRealtime() + 500
-            block(getString(R.string.protected_notice))
+            block(localized().getString(R.string.protected_notice))
         }
     }
 

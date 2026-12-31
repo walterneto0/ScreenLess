@@ -4,28 +4,32 @@ import android.app.admin.DevicePolicyManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.LocaleList
 import android.provider.Settings
-import java.util.Locale
 
 /** Packages and labels of the screens that could stop or remove the app, as this phone has them. */
 data class SystemTexts(val packages: Set<String>, val installers: Set<String>, val stop: Set<String>, val uninstall: Set<String>)
 
 /** Asks the system instead of assuming one manufacturer or language. */
 class SystemScreens(private val context: Context) {
-    private var locale: Locale? = null
+    private var locales: LocaleList? = null
+    /** The service description, as Settings shows it. */
+    var description = ""
+        private set
     private var cached = SystemTexts(emptySet(), emptySet(), emptySet(), emptySet())
 
-    /** Labels follow the phone's language, so they are read again when it changes. */
+    /** Labels follow the phone's language, not the app's, so they are read again when it changes. */
     fun texts(): SystemTexts {
-        val now = context.resources.configuration.locales[0]
-        if (now != locale) {
-            cached = read()
-            locale = now
+        val now = Languages(context).phone()
+        if (now != locales) {
+            cached = read(now)
+            description = context.inLocales(now).getString(R.string.service_description)
+            locales = now
         }
         return cached
     }
 
-    private fun read(): SystemTexts {
+    private fun read(phone: LocaleList): SystemTexts {
         val self = Uri.fromParts("package", context.packageName, null)
         val settings = listOf(
             Intent(Settings.ACTION_SETTINGS), Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS),
@@ -33,15 +37,15 @@ class SystemScreens(private val context: Context) {
         ).mapNotNull(::handler).toSet()
         val installers = setOfNotNull(handler(Intent(Intent.ACTION_DELETE, self)))
         return SystemTexts(settings + installers, installers,
-            labels(settings, "force_stop"), labels(settings + installers, "uninstall_text", "uninstall"))
+            labels(phone, settings, "force_stop"), labels(phone, settings + installers, "uninstall_text", "uninstall"))
     }
 
     /** "android" is the chooser, not a screen. */
     private fun handler(intent: Intent) =
         context.packageManager.resolveActivity(intent, 0)?.activityInfo?.packageName?.takeIf { it != "android" }
 
-    private fun labels(packages: Set<String>, vararg names: String) = packages.flatMap { pkg ->
-        val resources = runCatching { context.packageManager.getResourcesForApplication(pkg) }.getOrNull()
+    private fun labels(phone: LocaleList, packages: Set<String>, vararg names: String) = packages.flatMap { pkg ->
+        val resources = runCatching { context.createPackageContext(pkg, 0).inLocales(phone).resources }.getOrNull()
             ?: return@flatMap emptyList()
         names.mapNotNull { name ->
             @Suppress("DiscouragedApi") // The resource belongs to another package

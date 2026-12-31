@@ -13,6 +13,7 @@ android {
         versionName = "0.1"
     }
     buildFeatures { compose = true }
+    androidResources { generateLocaleConfig = true }
 }
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2025.12.00"))

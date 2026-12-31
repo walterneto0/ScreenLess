@@ -72,12 +72,13 @@ class Keeper(private val context: Context) {
     private fun put(value: String) { Settings.Secure.putString(resolver, KEY, value) }
 
     private fun notify(id: Int, title: Int, text: Int) {
+        val texts = context.localized()
         notices.createNotificationChannel(
-            NotificationChannel(CHANNEL, context.getString(R.string.channel_protection), NotificationManager.IMPORTANCE_DEFAULT))
+            NotificationChannel(CHANNEL, texts.getString(R.string.channel_protection), NotificationManager.IMPORTANCE_DEFAULT))
         val open = PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         notices.notify(id, Notification.Builder(context, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
-            .setContentTitle(context.getString(title)).setContentText(context.getString(text))
+            .setContentTitle(texts.getString(title)).setContentText(texts.getString(text))
             .setContentIntent(open).setAutoCancel(true).setOnlyAlertOnce(true).build())
     }
 
@@ -140,6 +141,7 @@ class KeeperJob : JobService() {
 class App : Application() {
     override fun onCreate() {
         super.onCreate()
+        Languages(this).migrate()
         val keeper = Keeper(this)
         val default = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->

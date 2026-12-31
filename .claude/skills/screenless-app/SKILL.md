@@ -10,7 +10,7 @@ description: Guides development of ScreenLess, a screen-limiting phone app (sche
 - **Platform:** Android only.
 - **Use:** personal, installed over `adb`. No Google Play, account, server or analytics.
 - **Stack:** Kotlin with Jetpack Compose, native.
-- **Language:** everything in the repository is in English: code, comments, docs, commits. UI text goes in `values/strings.xml` (English) and `values-pt/strings.xml` (Portuguese). Talk to the user in Brazilian Portuguese.
+- **Language:** everything in the repository is in English: code, comments, docs, commits. UI text goes in `values/strings.xml` (English) and every `values-<code>/strings.xml`. Talk to the user in Brazilian Portuguese.
 - **Code:** Claude writes all of it. Take to the user only ambiguous or important decisions (those that change behavior, put the phone or data at risk, or are hard to undo). Explain in a few lines how to install and test each slice.
 - **Device control:** AccessibilityService + regular Device Admin. **Do not use Device Owner** or anything that requires removing accounts, resetting the device or similar work from the user.
 

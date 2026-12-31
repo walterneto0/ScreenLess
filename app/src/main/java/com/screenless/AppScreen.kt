@@ -9,15 +9,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -37,7 +34,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
 /** Rules of one app or, when app is null, of the whole phone. next: what applies later. */
@@ -57,7 +53,7 @@ interface RuleActions {
 private enum class Ask { Window, Limit, Day }
 
 @Composable
-private fun limitText(minutes: Int?) = minutes?.let { duration(it.toLong()) } ?: stringResource(R.string.no_limit)
+private fun limitText(minutes: Int?) = minutes?.let { durationText(it.toLong()) } ?: stringResource(R.string.no_limit)
 
 @Composable
 fun AppScreen(state: RuleState, actions: RuleActions, back: () -> Unit) {
@@ -70,13 +66,13 @@ fun AppScreen(state: RuleState, actions: RuleActions, back: () -> Unit) {
         bottomBar = {
             if (app != null && !state.dayBlock) {
                 Button({ ask = Ask.Day }, Modifier.fillMaxWidth().navigationBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 12.dp).heightIn(min = 48.dp)) { Text(stringResource(R.string.block_day)) }
+                    .padding(horizontal = 16.dp, vertical = 12.dp).heightIn(min = 48.dp)) { Text(stringResource(R.string.block_day, durationText(minutesLeft(Rules.DAY)))) }
             }
         }
     ) { inner ->
         Column(Modifier.padding(inner).verticalScroll(rememberScrollState())) {
             state.left?.let {
-                Text(stringResource(R.string.blocked_for, duration(it)), Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                Text(stringResource(R.string.blocked_for, durationText(it)), Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                     color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleMedium)
             }
             Line(stringResource(R.string.blocked_hours),
@@ -88,7 +84,7 @@ fun AppScreen(state: RuleState, actions: RuleActions, back: () -> Unit) {
             } else {
                 Line(stringResource(R.string.daily_limit),
                     if (state.nextLimit == state.limit) null
-                    else state.nextLimit?.let { stringResource(R.string.limit_next, duration(it.toLong())) }
+                    else state.nextLimit?.let { stringResource(R.string.limit_next, durationText(it.toLong())) }
                         ?: stringResource(R.string.limit_next_none),
                     limitText(state.limit)) { ask = Ask.Limit }
                 SwitchLine(stringResource(R.string.include_whole_phone), when {
@@ -106,7 +102,7 @@ fun AppScreen(state: RuleState, actions: RuleActions, back: () -> Unit) {
         Ask.Day -> AlertDialog(
             onDismissRequest = close,
             title = { Text(stringResource(R.string.block_confirm_title, app?.name.orEmpty())) },
-            text = { Text(stringResource(R.string.block_confirm_text)) },
+            text = { Text(stringResource(R.string.block_confirm_text, durationText(minutesLeft(Rules.DAY)))) },
             confirmButton = { DangerButton(stringResource(R.string.block)) { actions.blockDay(); close() } },
             dismissButton = { LinkButton(close) { Text(stringResource(R.string.back)) } }
         )
@@ -123,6 +119,7 @@ fun DangerButton(text: String, onClick: () -> Unit) = TextButton(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun WindowDialog(state: RuleState, close: () -> Unit, save: (Window?) -> Unit) {
+    val context = LocalContext.current
     val initial = state.nextWindow ?: Window(22 * 60, 6 * 60)
     val start = rememberTimePickerState(initial.start / 60, initial.start % 60, true)
     val end = rememberTimePickerState(initial.end / 60, initial.end % 60, true)
@@ -135,8 +132,8 @@ private fun WindowDialog(state: RuleState, close: () -> Unit, save: (Window?) ->
             Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(16.dp),
                 Alignment.CenterHorizontally) {
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    listOf(stringResource(R.string.start_at, clock(chosen.start)),
-                        stringResource(R.string.end_at, clock(chosen.end))).forEachIndexed { i, label ->
+                    listOf(stringResource(R.string.start_at, context.clock(chosen.start)),
+                        stringResource(R.string.end_at, context.clock(chosen.end))).forEachIndexed { i, label ->
                         SegmentedButton(second == (i == 1), { second = i == 1 }, SegmentedButtonDefaults.itemShape(i, 2),
                             icon = {}) { Text(label) }
                     }
@@ -170,14 +167,7 @@ private fun LimitDialog(current: Int?, close: () -> Unit, save: (Int?) -> Unit) 
     text = {
         Column(Modifier.verticalScroll(rememberScrollState())) {
             listOf(1, 15, 30, 60, 120, null).forEach { option ->
-                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                    .selectable(option == current, role = Role.RadioButton) { save(option) },
-                    Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-                    RadioButton(option == current, null,
-                        colors = RadioButtonDefaults.colors(selectedColor = MaterialTheme.colorScheme.secondary))
-                    Text(limitText(option), color = MaterialTheme.colorScheme.onSurface,
-                        style = MaterialTheme.typography.bodyLarge)
-                }
+                Choice(limitText(option), option == current) { save(option) }
             }
             Text(stringResource(R.string.limit_note), Modifier.padding(top = 8.dp),
                 style = MaterialTheme.typography.bodyMedium)

@@ -29,7 +29,8 @@
 - **Limited unlocks:** the device password lifts a block for 5 minutes, at most twice a day.
 - **Uninstall barrier:** uninstalling takes a request, a 24-hour wait and a confirmation.
 - **Any phone with Android 11 or later:** protected screens are identified from the system itself, not from a list of manufacturers.
-- **English and Portuguese**, light and dark themes.
+- **15 languages**, chosen in the app: English, Portuguese, Spanish, French, German, Italian, Indonesian, Turkish, Russian, Arabic, Hindi, Bengali, Chinese, Japanese and Korean. Corrections from native speakers are welcome.
+- **Light and dark themes.**
 
 Loosening a rule never shortens a block that is already running.
 

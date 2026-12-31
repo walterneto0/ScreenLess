@@ -87,7 +87,7 @@ private fun Status(state: HomeState, openSettings: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Text(title, Modifier.semantics { heading() }, fontWeight = FontWeight.SemiBold,
                 style = MaterialTheme.typography.headlineMedium)
-            Text(listOfNotNull(state.generalLeft?.takeIf { !state.missing.accessibility }?.let { stringResource(R.string.time_left, duration(it)) },
+            Text(listOfNotNull(state.generalLeft?.takeIf { !state.missing.accessibility }?.let { stringResource(R.string.time_left, durationText(it)) },
                 LocalContext.current.unlocksText(state.unlocks))
                 .joinToString(" · "),
                 color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
@@ -159,7 +159,7 @@ private fun LazyListScope.results(
 
 @Composable
 private fun AppLine(s: AppStatus, open: (String) -> Unit) = Line(
-    s.app.name, s.rule, s.left?.let(::duration), valueColor = MaterialTheme.colorScheme.error,
+    s.app.name, s.rule, s.left?.let { durationText(it) }, valueColor = MaterialTheme.colorScheme.error,
     icon = { AppIcon(s.app.pkg) }
 ) { open(s.app.pkg) }
 
