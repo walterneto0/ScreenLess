@@ -1,0 +1,87 @@
+<p align="center">
+  <img src="docs/images/logo.png" width="112" alt="ScreenLess logo">
+</p>
+
+<h1 align="center">ScreenLess</h1>
+
+<p align="center">
+  A minimalist Android app that limits screen time and is deliberately hard to bypass on impulse.
+</p>
+
+<p align="center">
+  <img alt="Android 11+" src="https://img.shields.io/badge/Android-11%2B-2F7438">
+  <img alt="Kotlin and Jetpack Compose" src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-2F7438">
+  <a href="LICENSE.md"><img alt="License: PolyForm Noncommercial 1.0.0" src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-2F7438"></a>
+</p>
+
+<p align="center">
+  <img src="docs/images/home.png" width="260" alt="Home screen with search, blocks and apps with rules">
+  &nbsp;&nbsp;
+  <img src="docs/images/blocked.png" width="260" alt="Block screen showing the time left">
+</p>
+
+## Features
+
+- **Block an app for 24 hours**, with no cancel button.
+- **Schedules** for the whole phone or for each app, including overnight. Phone, clock, banking and system tools stay available.
+- **Daily limits** per app, counted only while the app is on screen.
+- **Short videos:** blocks YouTube Shorts and Instagram Reels without blocking the rest of the app, TikTok and Kwai entirely, and short-video pages in Chrome.
+- **Limited unlocks:** the device password lifts a block for 5 minutes, at most twice a day.
+- **Uninstall barrier:** uninstalling takes a request, a 24-hour wait and a confirmation.
+- **English and Portuguese**, light and dark themes.
+
+Loosening a rule never shortens a block that is already running.
+
+## Privacy
+
+ScreenLess has no account, server, ads or analytics, and does not request internet access. It uses Android's accessibility service to tell which app or page is open. What it reads is used to decide on blocking and then discarded.
+
+## Getting started
+
+You need JDK 17 or later, the Android SDK (API 36) and a phone with Android 11 or later and USB debugging enabled.
+
+```bash
+git clone https://github.com/walterneto0/ScreenLess.git
+cd ScreenLess
+./gradlew assembleDebug
+adb install app/build/outputs/apk/debug/app-debug.apk
+```
+
+If the SDK is not found, set `ANDROID_HOME` or open the project once in Android Studio.
+
+Then open ScreenLess and enable what appears under **Needs setup**. To let the app turn its service back on by itself, run once:
+
+```bash
+adb shell pm grant com.screenless android.permission.WRITE_SECURE_SETTINGS
+```
+
+On Xiaomi phones, this command first requires **USB debugging (Security settings)** in Developer options.
+
+> [!IMPORTANT]
+> Once enabled, the barrier closes the screens used to uninstall or stop the app. Read [how to get out](docs/specs/uninstall-barrier.md), including the emergency command, before turning it on.
+
+## Limitations
+
+- ScreenLess holds back impulse; it is not inviolable. Safe mode, `adb` and a factory reset bypass it.
+- Short-video detection relies on internal ids of other apps and may stop working when they update.
+- Screen recognition depends on the manufacturer. So far it has been tested on one Xiaomi phone (Android 15) and on the Android 17 emulator.
+- Split screen and picture-in-picture are not handled yet.
+
+## Project structure
+
+| Path | Contents |
+|---|---|
+| `app/src/main/java/com/screenless` | App code. `Rules.kt` holds the blocking decision as pure functions |
+| `app/src/test` | Unit tests |
+| `docs/specs` | Behavior, limits and acceptance criteria of each feature |
+| `.claude/skills` | Instructions for AI-assisted development; [third-party ones](.claude/skills/THIRD_PARTY.md) keep their own licenses |
+
+Run the tests with `./gradlew testDebugUnitTest`.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[PolyForm Noncommercial 1.0.0](LICENSE.md). You may use, modify and share ScreenLess for free for any noncommercial purpose. Commercial use is not allowed.
