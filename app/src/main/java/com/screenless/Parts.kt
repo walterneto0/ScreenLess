@@ -8,6 +8,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -31,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
@@ -95,6 +98,42 @@ fun Line(
     colors = ListItemDefaults.colors(containerColor = Color.Transparent, headlineColor = titleColor,
         trailingIconColor = valueColor)
 )
+
+/** One row of a Group. extra goes below the detail, for what is not plain text. */
+class GroupRow(
+    @param:DrawableRes val icon: Int, val title: String, val detail: String? = null, val warns: Boolean = false,
+    val danger: Boolean = false, val extra: (@Composable () -> Unit)? = null, val onClick: (() -> Unit)? = null
+)
+
+/** Related settings on one tonal surface. Color marks only the icon of what is missing, and removal. */
+@Composable
+fun Group(rows: List<GroupRow>) = Column(
+    Modifier.padding(horizontal = 16.dp, vertical = 4.dp), Arrangement.spacedBy(2.dp)
+) {
+    val colors = MaterialTheme.colorScheme
+    rows.forEachIndexed { i, row ->
+        val top = if (i == 0) 16.dp else 4.dp
+        val bottom = if (i == rows.lastIndex) 16.dp else 4.dp
+        val shaped = Modifier.clip(RoundedCornerShape(top, top, bottom, bottom))
+        ListItem(
+            headlineContent = { Text(row.title) },
+            modifier = row.onClick?.let { shaped.clickable(role = Role.Button, onClick = it) } ?: shaped,
+            supportingContent = if (row.detail == null && row.extra == null) null else {
+                { Column { row.detail?.let { Text(it) }; row.extra?.invoke() } }
+            },
+            leadingContent = { Icon(painterResource(row.icon), null) },
+            colors = ListItemDefaults.colors(
+                containerColor = colors.surfaceContainer,
+                headlineColor = if (row.danger) colors.error else colors.onSurface,
+                leadingIconColor = when {
+                    row.danger -> colors.error
+                    row.warns -> colors.tertiary
+                    else -> colors.onSurfaceVariant
+                }
+            )
+        )
+    }
+}
 
 @Composable
 fun SwitchLine(title: String, detail: String?, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) =
