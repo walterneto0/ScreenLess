@@ -1,4 +1,4 @@
 # ScreenLess
-Android, Kotlin, Compose. Uso pessoal, instalado por adb (PC). Várias marcas. Sem Device Owner.
-Testes: Android Studio > RulesTest. Instalar: botão Run.
-Fatia atual: 2 (docs/specs/desbloqueio.md). minSdk 30.
+Android, Kotlin, Compose. Instalado por adb. minSdk 30. Sem Device Owner.
+Testes: RulesTest e ScheduleTest.
+Fatia atual: 3 (docs/specs/horarios.md). Depois: 3b, limite diário de uso.

@@ -50,6 +50,9 @@ class MainActivity : ComponentActivity() {
                             Text("Ativar acessibilidade")
                         }
                         Button(onClick = { askAdmin() }) { Text("Ativar administrador") }
+                        Button(onClick = {
+                            startActivity(Intent(this@MainActivity, ScheduleActivity::class.java))
+                        }) { Text("Horários") }
                         Text("Bloqueados", style = MaterialTheme.typography.titleLarge)
                         if (blocks.isEmpty()) Text("Nenhum app bloqueado.")
                         Text("Desbloqueios restantes hoje: $left")

@@ -32,17 +32,23 @@ class BlockStore(private val context: Context) {
 
     fun left() = Rules.unlocksLeft(quota.getInt("used", 0), read("quota"), now())
 
-    fun unlock(pkg: String): Boolean {
+    fun unlock(keys: List<String>): Boolean {
         val left = left()
         if (left == 0) return false
         val now = now()
         val edit = quota.edit()
         if (left == Rules.MAX_UNLOCKS) {
-            edit.putString("quota", Rules.newQuotaWindow(now, TimeZone.getDefault()).encode())
+            edit.putString("quota", Rules.newQuotaWindow(now, TimeZone.getDefault(), resetAt()).encode())
         }
         edit.putInt("used", Rules.MAX_UNLOCKS - left + 1)
-        edit.putString(pkg, Rules.newUnlock(pkg, now).encode())
+        keys.forEach { edit.putString(it, Rules.newUnlock(it, now).encode()) }
         return edit.commit()
+    }
+
+    /** Fim do bloqueio noturno de hoje; sem ele, 6h. */
+    private fun resetAt(): Int {
+        val s = context.getSharedPreferences("schedules", Context.MODE_PRIVATE).getString("*", null)
+        return Schedule.at(Schedule.decode(s), java.time.LocalDate.now().toEpochDay())?.end ?: 360
     }
 
     fun active(): List<Block> {

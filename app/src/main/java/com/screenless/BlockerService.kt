@@ -7,7 +7,6 @@ import android.content.Intent
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import android.telecom.TelecomManager
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.widget.Toast
@@ -38,9 +37,7 @@ class BlockerService : AccessibilityService() {
     }
 
     private fun check(pkg: String): Boolean {
-        val store = BlockStore(this)
-        val dialer = getSystemService(TelecomManager::class.java)?.defaultDialerPackage
-        if (!Rules.isBlocked(pkg, store.get(pkg), store.unlockOf(pkg), store.now(), dialer)) return false
+        if (Policy(this).reason(pkg) == null) return false
         if (SystemClock.elapsedRealtime() - shownAt < 1_500) return true
         shownAt = SystemClock.elapsedRealtime()
         startActivity(Intent(this, BlockActivity::class.java).putExtra("pkg", pkg)

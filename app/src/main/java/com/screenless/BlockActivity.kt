@@ -39,9 +39,10 @@ class BlockActivity : ComponentActivity() {
 
     private fun show() {
         val pkg = intent.getStringExtra("pkg") ?: return finish()
-        val store = BlockStore(this)
-        val block = store.get(pkg) ?: return finish()
-        val minutes = (Rules.remaining(block, store.now()) + 59_999) / 60_000
+        val policy = Policy(this)
+        val store = policy.store
+        val reason = policy.reason(pkg) ?: return finish()
+        val minutes = reason.minutes
         val left = store.left()
         val secure = getSystemService(KeyguardManager::class.java).isDeviceSecure
         setContent {
@@ -56,7 +57,7 @@ class BlockActivity : ComponentActivity() {
                         Text("Faltam ${minutes / 60} h ${minutes % 60} min")
                         Text("Desbloqueios restantes hoje: $left")
                         if (left > 0 && secure) {
-                            Button(onClick = { askPassword(pkg) }) { Text("Desbloquear por 5 min") }
+                            Button(onClick = { askPassword(pkg, reason.keys) }) { Text("Desbloquear por 5 min") }
                         }
                         TextButton(onClick = { goHome() }) { Text("Voltar") }
                     }
@@ -65,7 +66,7 @@ class BlockActivity : ComponentActivity() {
         }
     }
 
-    private fun askPassword(pkg: String) {
+    private fun askPassword(pkg: String, keys: List<String>) {
         BiometricPrompt.Builder(this)
             .setTitle("Desbloquear por 5 minutos")
             .setAllowedAuthenticators(BiometricManager.Authenticators.DEVICE_CREDENTIAL)
@@ -73,7 +74,7 @@ class BlockActivity : ComponentActivity() {
             .authenticate(CancellationSignal(), mainExecutor,
                 object : BiometricPrompt.AuthenticationCallback() {
                     override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                        if (BlockStore(this@BlockActivity).unlock(pkg)) {
+                        if (BlockStore(this@BlockActivity).unlock(keys)) {
                             packageManager.getLaunchIntentForPackage(pkg)?.let { startActivity(it) }
                             finish()
                         }
