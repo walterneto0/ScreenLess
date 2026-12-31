@@ -10,8 +10,13 @@ class BarrierTest {
     private val miui = "com.miui.securitycenter"
     private val installer = "com.google.android.packageinstaller"
 
-    private fun guarded(pkg: String, cls: String, vararg texts: String, admin: Boolean = true) =
-        Barrier.guarded(pkg, cls, admin, "Bloqueia o app escolhido.") { t -> texts.any { it.contains(t, ignoreCase = true) } }
+    private val none = SystemTexts(emptySet(), emptySet(), emptySet(), emptySet())
+    private val german = SystemTexts(setOf("com.maker.settings", "com.maker.remover"), setOf("com.maker.remover"),
+        setOf("Beenden erzwingen"), setOf("Deinstallieren"))
+
+    private fun guarded(
+        pkg: String, cls: String, vararg texts: String, admin: Boolean = true, system: SystemTexts = none
+    ) = Barrier.guarded(pkg, cls, admin, "Bloqueia o app escolhido.", system) { t -> texts.any { it.contains(t, ignoreCase = true) } }
 
     @Test fun closesScreensThatDisable() {
         assertTrue(guarded(settings, "x.DeviceAdminAdd", "ScreenLess"))
@@ -20,6 +25,15 @@ class BarrierTest {
         assertTrue(guarded(miui, "com.miui.appmanager.ApplicationsDetailsActivity", "ScreenLess"))
         assertTrue(guarded(installer, "com.android.packageinstaller.UninstallerActivity", "ScreenLess"))
         assertTrue(guarded(installer, "android.app.AlertDialog", "ScreenLess", "Você quer desinstalar este app?"))
+    }
+
+    @Test fun usesPackagesAndLabelsFromThePhone() {
+        assertTrue(guarded("com.maker.settings", "x", "ScreenLess", "Beenden erzwingen", system = german))
+        assertTrue(guarded("com.maker.settings", "x", "Bloqueia o app escolhido.", system = german))
+        assertTrue(guarded("com.maker.remover", "x", "ScreenLess", "App deinstallieren?", system = german))
+        assertFalse(guarded("com.maker.settings", "x", "ScreenLess", system = german))
+        assertFalse(guarded("com.maker.settings", "x", "YouTube", "Beenden erzwingen", system = german))
+        assertFalse(guarded("com.maker.settings", "x", "ScreenLess", "Beenden erzwingen"))
     }
 
     @Test fun leavesTheRest() {

@@ -9,6 +9,7 @@ import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Toast
 
 class BlockerService : AccessibilityService() {
@@ -16,10 +17,11 @@ class BlockerService : AccessibilityService() {
     private var screenClass = ""
 
     private var shownAt = 0L
-    private var guardedAt = 0L
+    private var guardAt = 0L
     private var shortsAt = 0L
     private val shorts by lazy { ShortVideos(this) }
     private val exit by lazy { Exit(this) }
+    private val screens by lazy { SystemScreens(this) }
     private var tickAt = 0L
     private val policy by lazy { Policy(this) }
     private val handler = Handler(Looper.getMainLooper())
@@ -59,15 +61,22 @@ class BlockerService : AccessibilityService() {
 
     private fun check(pkg: String): Boolean {
         if (policy.reason(pkg) == null) return false
-        if (SystemClock.elapsedRealtime() - shownAt < 1_500) return true
+        // A slow phone may still be drawing the block screen: starting it again would only delay it
+        if (SystemClock.elapsedRealtime() - shownAt < if (BlockActivity.started > 0) PATIENCE + 500 else 1_500) return true
         shownAt = SystemClock.elapsedRealtime()
         startActivity(Intent(this, BlockActivity::class.java).putExtra("pkg", pkg)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
         // If the manufacturer prevents the block screen, go to the home screen
-        handler.postDelayed({
-            if (rootInActiveWindow?.packageName?.toString() == pkg) performGlobalAction(GLOBAL_ACTION_HOME)
-        }, 1_200)
+        handler.postDelayed({ if (BlockActivity.started == 0) leave(pkg) }, 1_200)
+        // Started but still behind the app: split screen
+        handler.postDelayed({ leave(pkg) }, PATIENCE)
         return true
+    }
+
+    private fun leave(pkg: String) {
+        if (rootInActiveWindow?.packageName?.toString() == pkg && policy.reason(pkg) != null) {
+            performGlobalAction(GLOBAL_ACTION_HOME)
+        }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
@@ -128,15 +137,34 @@ class BlockerService : AccessibilityService() {
 
     /** Closes the screens that would turn off or remove ScreenLess. */
     private fun guard(pkg: String) {
-        if (!Barrier.watches(pkg) || SystemClock.elapsedRealtime() - guardedAt < 500 || exit.released()) return
+        if (SystemClock.elapsedRealtime() < guardAt || !Barrier.watches(pkg, screens.texts()) || exit.released()) return
         val root = rootInActiveWindow?.takeIf { it.packageName?.toString() == pkg } ?: return
-        val guarded = Barrier.guarded(pkg, screenClass, exit.adminActive(), getString(R.string.service_description)) {
-            root.findAccessibilityNodeInfosByText(it).isNotEmpty()
+        // At most one scan every 250 ms; the tick catches whatever changed in between
+        guardAt = SystemClock.elapsedRealtime() + 250
+        // The direct search does not see inside Compose screens, which newer Settings use
+        val texts by lazy { visibleTexts(root) }
+        val guarded = Barrier.guarded(pkg, screenClass, exit.adminActive(), getString(R.string.service_description),
+            screens.texts()) {
+            root.findAccessibilityNodeInfosByText(it).isNotEmpty() || texts.any { t -> t.contains(it, ignoreCase = true) }
         }
         if (guarded) {
-            guardedAt = SystemClock.elapsedRealtime()
+            guardAt = SystemClock.elapsedRealtime() + 500
             block(getString(R.string.protected_notice))
         }
+    }
+
+    /** Used only to decide on the protected screens, then discarded. */
+    private fun visibleTexts(root: AccessibilityNodeInfo): List<String> {
+        val texts = mutableListOf<String>()
+        val queue = ArrayDeque(listOf(root))
+        var visited = 0
+        while (queue.isNotEmpty() && visited++ < MAX_NODES) {
+            val node = queue.removeFirst()
+            node.text?.let { texts += it.toString() }
+            node.contentDescription?.let { texts += it.toString() }
+            for (i in 0 until node.childCount) node.getChild(i)?.let(queue::add)
+        }
+        return texts
     }
 
     private fun block(message: String) {
@@ -147,6 +175,9 @@ class BlockerService : AccessibilityService() {
     override fun onInterrupt() {}
 
     companion object {
+        private const val PATIENCE = 3_000L
+        private const val MAX_NODES = 600
+
         /** Bound in this process; goes away with it on a crash. */
         @Volatile var running = false
             private set

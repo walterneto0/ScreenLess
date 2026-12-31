@@ -34,6 +34,16 @@ class BlockActivity : ComponentActivity() {
         show()
     }
 
+    override fun onStart() {
+        super.onStart()
+        started++
+    }
+
+    override fun onStop() {
+        started--
+        super.onStop()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -84,5 +94,11 @@ class BlockActivity : ComponentActivity() {
         startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         finish()
+    }
+
+    companion object {
+        /** A count, because a new instance starts before the previous one stops. Main thread only. */
+        var started = 0
+            private set
     }
 }
