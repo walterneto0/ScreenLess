@@ -1,0 +1,73 @@
+# Xcode project, made by ./generate.sh
+name: ScreenLess
+options:
+  bundleIdPrefix: com.screenless
+  deploymentTarget: { iOS: "17.0" }
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  ScreenLess:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - Core
+      - { path: Generated, excludes: ["*.plist"] }
+      - { path: Safari/Resources/content.js, buildPhase: resources }
+    dependencies:
+      - { target: ScreenLessSafari }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.screenless.ios
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Generated/Info.plist
+      properties:
+        CFBundleDisplayName: ScreenLess
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSFaceIDUsageDescription: To confirm unlocks.
+  ScreenLessSafari:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Safari/Handler.swift
+      - { path: Safari/Resources/manifest.json, buildPhase: resources }
+      - { path: Safari/Resources/content.js, buildPhase: resources }
+      - { path: Safari/Resources/icon.png, buildPhase: resources }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.screenless.ios.safari
+    info:
+      path: Generated/Safari-Info.plist
+      properties:
+        CFBundleDisplayName: ScreenLess
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.Safari.web-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).Handler
+  ScreenLessUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - { target: ScreenLess }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.screenless.ios.uitests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  ScreenLess:
+    build:
+      targets: { ScreenLess: all }
+    test:
+      targets: [ScreenLessUITests]

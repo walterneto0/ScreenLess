@@ -1,0 +1,6 @@
+# Made by generate.sh
+Generated/
+*.xcodeproj/
+.build/
+build/
+*.log

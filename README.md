@@ -36,6 +36,10 @@
 
 Loosening a rule never shortens a block that is already running.
 
+## iPhone (experimental)
+
+`ios/` has a version for iOS 17 or later that needs no paid Apple account. It has not been tested on an iPhone yet. Apple does not let such an app block others by itself, so blocks run through automations that you create in Shortcuts, and they are easier to get around. Short videos are blocked by closing the app and offering its website without them. See [how to install it with SideStore](docs/ios-install.md) and [how it works and its limits](docs/specs/ios.md).
+
 ## Privacy
 
 ScreenLess has no account, server, ads or analytics, and uses the internet only to look for a newer version on GitHub and download it, without sending any data about you or the phone. It uses Android's accessibility service to tell which app or page is open. What it reads is used to decide on blocking and then discarded. Screen time is optional: it needs Android's usage access, and the daily totals are kept only on the phone for 62 days, outside backups.

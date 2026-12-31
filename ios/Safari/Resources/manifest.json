@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "ScreenLess",
+  "description": "Removes short videos from social networks.",
+  "version": "1.0",
+  "icons": { "128": "icon.png" },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.youtube.com/*", "*://*.instagram.com/*", "*://*.facebook.com/*", "*://*.snapchat.com/*",
+        "*://*.tiktok.com/*", "*://*.kwai.com/*", "*://*.kwai-video.com/*", "*://*.kw.ai/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

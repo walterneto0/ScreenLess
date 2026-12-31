@@ -13,3 +13,4 @@ Do not assume a manufacturer or language: `SystemScreens` asks the system (docs/
 Screen time: `Usage` and `Goal` (pure) and `UsageReader` (docs/specs/usage.md). Research numbers in the app always need a source checked at the origin.
 Updates: `Updates` compares with the latest GitHub release and `Updater` installs it; how to release in docs/specs/updates.md. It is the only use of the internet.
 Emergency if the barrier misbehaves: `files/emergency`, see the spec.
+iPhone: `ios/` (SwiftUI), free account only, so no Family Controls; see docs/specs/ios.md. Rules are pure in `ios/Core` (`swift test --package-path ios`); texts come from Android's `strings.xml` plus `ios/Tools/strings.json`, always all languages. No Mac here: only `.github/workflows/ios.yml` builds it and takes pictures of the screens. The short-video addresses are in `ShortUrls.swift`, `content.js` and Android's `Browser.kt`: change all three.

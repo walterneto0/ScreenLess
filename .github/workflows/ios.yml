@@ -1,0 +1,58 @@
+name: iOS
+
+on:
+  push:
+    paths: ["ios/**", "app/src/main/res/values*/strings.xml", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Test the rules
+        run: swift test --package-path ios > ios/test.log 2>&1 || ios/ci-errors.sh ios/test.log
+      - name: Make the project
+        run: brew install xcodegen && ios/generate.sh
+      - name: Build for iPhone, unsigned
+        working-directory: ios
+        run: |
+          xcodebuild build -project ScreenLess.xcodeproj -scheme ScreenLess -configuration Release \
+            -destination generic/platform=iOS -derivedDataPath build CODE_SIGNING_ALLOWED=NO > build.log 2>&1 || ./ci-errors.sh build.log
+          mkdir -p build/Payload
+          cp -R build/Build/Products/Release-iphoneos/ScreenLess.app build/Payload/
+          cd build && zip -qry ScreenLess-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ScreenLess-unsigned
+          path: ios/build/ScreenLess-unsigned.ipa
+
+  screens:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - name: Make the project
+        run: brew install xcodegen && ios/generate.sh
+      - name: Open the screens on the simulator
+        working-directory: ios
+        run: |
+          phone=$(xcrun simctl list devices available | grep -oE 'iPhone [0-9]+ \([0-9A-F-]{36}\)' | head -1 | grep -oE '[0-9A-F-]{36}')
+          xcodebuild test -project ScreenLess.xcodeproj -scheme ScreenLess -destination "id=$phone" \
+            -derivedDataPath build -resultBundlePath build/Result.xcresult > build.log 2>&1 || ./ci-errors.sh build.log
+      - name: Keep the pictures
+        if: always()
+        run: xcrun xcresulttool export attachments --path ios/build/Result.xcresult --output-path ios/build/pictures
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screens
+          path: ios/build/pictures
