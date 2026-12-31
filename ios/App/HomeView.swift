@@ -4,6 +4,7 @@ struct HomeView: View {
     @EnvironmentObject private var store: Store
     @State private var query = ""
     @State private var adding = false
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
         NavigationStack {
@@ -47,9 +48,9 @@ struct HomeView: View {
         let saved = store.saved
         let waiting = saved.apps.filter { !$0.ready }
         Section {
+            // The system cuts the large title at these sizes
+            if size.isAccessibilitySize { Text(title(time)).font(.headline) }
             Line(title: T("ios_limits"), detail: T("ios_limits_note"), icon: "info.circle")
-        } footer: {
-            Text(unlocksText(saved.unlocksLeft(time.day)))
         }
         let ending = Signature.ending(store.expiry, now: time.now.wall)
         if ending || !waiting.isEmpty || !store.notices {
@@ -70,12 +71,12 @@ struct HomeView: View {
         Section {
             NavigationLink { UsageView() } label: { UsageTile(time: time) }
         }
-        Section(T("blocks")) {
+        Section {
             NavigationLink { RulesView(id: Rules.all) } label: {
                 Line(title: T("all_apps"), detail: current(saved.general.schedule, time.day).map(text) ?? T("no_schedule"), icon: "iphone")
             }
             ForEach(saved.apps.filter { KnownApp.of($0.id)?.video != nil }) { VideoToggle(id: $0.id, time: time) }
-        }
+        } header: { Text(T("blocks")) } footer: { Text(unlocksText(saved.unlocksLeft(time.day))) }
     }
 
     private func line(_ app: ListedApp, _ time: Moment) -> some View {

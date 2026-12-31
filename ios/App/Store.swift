@@ -13,6 +13,8 @@ final class Store: ObservableObject {
     /// App whose block screen is open.
     @Published var shown: Shown?
     @Published private(set) var notices = true
+    /// Only for the screenshots.
+    private(set) var dark = false
     private let file: URL
     /// When the free signature ends. nil: does not end, as on the simulator.
     private(set) var expiry = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision")
@@ -27,6 +29,7 @@ final class Store: ObservableObject {
         if ProcessInfo.processInfo.arguments.contains("-demo") {
             saved = Demo.saved(time)
             expiry = .now.addingTimeInterval(20 * 3600)
+            dark = ProcessInfo.processInfo.arguments.contains("-dark")
             shown = UserDefaults.standard.string(forKey: "block").map { Shown(id: $0) }
             return
         }

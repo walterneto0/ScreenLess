@@ -5,14 +5,15 @@ import XCTest
 final class ScreensTest: XCTestCase {
     private func open(_ arguments: [String] = [], dark: Bool = false) -> XCUIApplication {
         continueAfterFailure = false
-        XCUIDevice.shared.appearance = dark ? .dark : .light
         let app = XCUIApplication()
-        app.launchArguments = ["-demo"] + arguments
+        app.launchArguments = ["-demo"] + (dark ? ["-dark"] : []) + arguments
         app.launch()
         return app
     }
 
     private func keep(_ name: String, _ app: XCUIApplication) {
+        // Ends the transition between screens
+        Thread.sleep(forTimeInterval: 1.5)
         let picture = XCTAttachment(screenshot: app.screenshot())
         picture.name = name
         picture.lifetime = .keepAlways
@@ -30,6 +31,15 @@ final class ScreensTest: XCTestCase {
         XCTAssertTrue(app.staticTexts["Limited on iPhone"].firstMatch.waitForExistence(timeout: 20)
             || app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Limited on iPhone'")).firstMatch.exists)
         keep("home", app)
+        app.swipeUp()
+        keep("home-middle", app)
+        app.swipeUp()
+        app.swipeUp()
+        keep("home-end", app)
+        app.buttons["Add app"].firstMatch.tap()
+        keep("add", app)
+        app.buttons["Back"].firstMatch.tap()
+        for _ in 0..<4 { app.swipeDown() }
         tap("Screen time", app)
         keep("usage-day", app)
         app.buttons["Week"].tap()
@@ -62,12 +72,19 @@ final class ScreensTest: XCTestCase {
         let app = open(["-block", "instagram"], dark: true)
         XCTAssertTrue(app.buttons["Open the site without short videos"].waitForExistence(timeout: 20))
         keep("block-video-dark", app)
+        app.buttons["Open the site without short videos"].tap()
+        // The real website: only a picture, because it may refuse the test computer
+        Thread.sleep(forTimeInterval: 12)
+        keep("site", app)
     }
 
     func testLooks() {
         keep("home-dark", open(dark: true))
         keep("home-arabic", open(["-AppleLanguages", "(ar)", "-AppleLocale", "ar_EG"]))
         keep("home-portuguese", open(["-AppleLanguages", "(pt-BR)", "-AppleLocale", "pt_BR"]))
-        keep("home-large", open(["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]))
+        let large = open(["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"], dark: true)
+        keep("home-large", large)
+        tap("Screen time", large)
+        keep("usage-large", large)
     }
 }

@@ -131,8 +131,10 @@ struct UsageSummary: View {
         VStack(alignment: .leading, spacing: 4) {
             Picker("", selection: $period) { ForEach(Period.allCases) { Text(T($0.rawValue)).tag($0) } }
                 .pickerStyle(.segmented).labelsHidden().padding(.bottom, 12)
-            Text(spent(picked?.seconds ?? total(usage, app, period, now))).font(.title.weight(.semibold))
-            Text(picked.map(name) ?? T(period == .day ? "today" : "daily_average")).font(.subheadline).foregroundStyle(.secondary)
+            // Without a full day there is no average yet, so it shows today
+            let average = period == .day ? nil : usage.days(app, period.days, now: now, .current).average
+            Text(spent(picked?.seconds ?? average ?? total(usage, app, .day, now))).font(.title.weight(.semibold))
+            Text(picked.map(name) ?? T(average == nil ? "today" : "daily_average")).font(.subheadline).foregroundStyle(.secondary)
             chart(bars, picked?.id)
             if let limit, period != .day {
                 Text("\(T("daily_limit")): \(duration(minutes: limit))").font(.subheadline).foregroundStyle(.secondary)

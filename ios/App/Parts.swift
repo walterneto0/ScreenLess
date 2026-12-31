@@ -42,21 +42,26 @@ func percent(_ value: Double) -> String { value.formatted(.percent.precision(.fr
 
 /// Title, detail below and value at the end; at large text sizes the value goes below.
 struct Line: View {
+    @Environment(\.dynamicTypeSize) private var size
     var title: String
     var detail: String?
     var value: String?
     var icon: String?
-    var iconColor: Color = .secondary
-    var valueColor: Color = .secondary
+    var iconColor = Color.secondary
+    var valueColor = Color.secondary
 
     var body: some View {
-        HStack(spacing: 12) {
-            if let icon { Image(systemName: icon).foregroundStyle(iconColor).frame(minWidth: 28).accessibilityHidden(true) }
-            ViewThatFits(in: .horizontal) {
-                HStack { names; Spacer(minLength: 12); number.fixedSize() }
-                VStack(alignment: .leading, spacing: 4) { names; number }
+        Group {
+            // The icon gives its room to the text
+            if size.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 4) { names; number }.frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                HStack(spacing: 12) {
+                    if let icon { Image(systemName: icon).foregroundStyle(iconColor).frame(minWidth: 28).accessibilityHidden(true) }
+                    names.frame(maxWidth: .infinity, alignment: .leading)
+                    number.fixedSize()
+                }
             }
-            Spacer(minLength: 0)
         }
         .frame(minHeight: 32)
         .accessibilityElement(children: .combine)
@@ -65,7 +70,7 @@ struct Line: View {
     private var names: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).foregroundStyle(Color.primary)
-            if let detail { Text(detail).font(.subheadline).foregroundStyle(.secondary) }
+            if let detail { Text(detail).font(.subheadline).foregroundStyle(Color.secondary) }
         }
         .multilineTextAlignment(.leading)
     }

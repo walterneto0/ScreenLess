@@ -10,6 +10,7 @@ struct ScreenLessApp: App {
             HomeView()
                 .environmentObject(store)
                 .tint(.link)
+                .preferredColorScheme(store.dark ? .dark : nil)
                 .fullScreenCover(item: $store.shown) { BlockView(id: $0.id).environmentObject(store).tint(.link) }
                 .onChange(of: phase) { if phase == .active { store.refresh() } }
         }

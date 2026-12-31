@@ -133,6 +133,8 @@ final class CoreTests: XCTestCase {
         let days = u.days("x", 7, now: first + 2 * day + 60, calendar)
         XCTAssertEqual(days.suffix(3).map(\.seconds), [60, 600, 30])
         XCTAssertEqual(days.average, 600)
+        u.opened("y", at: first - 5 * day)
+        XCTAssertEqual(u.since, first - 5 * day, "whatever the order")
         XCTAssertNil(Usage().days(nil, 7, now: first, calendar).average)
         XCTAssertEqual(u.hours("x", dayStart: at(0).now.wall, now: first + 60)[10], 60)
     }

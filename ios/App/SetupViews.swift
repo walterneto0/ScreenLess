@@ -102,6 +102,7 @@ private struct CodeText: View {
     var code: String
     var body: some View {
         Text(code).font(.title.monospacedDigit().weight(.semibold)).frame(maxWidth: .infinity)
+            .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
             .accessibilityLabel(code.map(String.init).joined(separator: " "))
     }
 }

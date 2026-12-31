@@ -42,7 +42,7 @@ struct Usage: Codable, Equatable {
     }
 
     /// First moment with data. nil: none yet.
-    var since: Double? { opens.values.compactMap(\.first).min() }
+    var since: Double? { opens.values.compactMap { $0.min() }.min() }
 
     /// Seconds in each hour of the day that starts at dayStart.
     func hours(_ app: String?, dayStart: Double, now: Double) -> [Double] {
