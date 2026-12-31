@@ -1,5 +1,5 @@
 <resources>
-    <color name="icon_background">#06EF1B</color>
+    <color name="icon_background">#04F41C</color>
     <!-- Native windows; Compose uses Theme.kt -->
     <color name="background">#FFFFFF</color>
     <color name="accent">#2F7438</color>
