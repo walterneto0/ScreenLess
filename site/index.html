@@ -38,16 +38,12 @@
 <main id="top">
   <section class="scene">
     <div class="dawn">
-      <div class="sky" aria-hidden="true">
-        <div class="sun"></div>
-        <svg class="hills far" viewBox="0 0 1440 520" preserveAspectRatio="none"><path d="M0 210C120 150 210 60 330 74c130 15 170 120 300 112 120-8 190-150 330-150 150 0 190 130 300 132 70 1 120-30 180-62v3400H0z"/></svg>
-        <svg class="hills middle" viewBox="0 0 1440 420" preserveAspectRatio="none"><path d="M0 120c140-70 260-60 380 8 110 62 200 70 330 10 150-70 260-110 420-50 120 45 200 60 310 14v3300H0z"/></svg>
-        <svg class="hills near" viewBox="0 0 1440 260" preserveAspectRatio="none"><path d="M0 90c200 70 380 60 600-4 260-76 520-90 840 14v3200H0z"/></svg>
-      </div>
+      <div class="picture" id="picture"><noscript><img src="art/sierra-nevada.webp" alt=""></noscript></div>
       <div class="dawn-copy">
         <h2 data-t="dawn_title">Life is happening off the screen.</h2>
         <p data-t="dawn_text">The talk at the table. The half-read book. The unhurried prayer. None of them sends a notification.</p>
       </div>
+      <div class="picture-bar"><a id="credit" href="https://github.com/walterneto0/ScreenLess/blob/main/site/art/README.md">Albert Bierstadt, 1868</a><button id="swap"><span class="hidden" data-t="swap">Change the picture</span><svg aria-hidden="true"><use href="#i-swap"/></svg></button></div>
       <div class="night" aria-hidden="true"></div>
     </div>
     <div class="hero">
@@ -181,9 +177,9 @@
 
     <div class="guide" id="iphone" data-next="Next step" role="tabpanel" aria-labelledby="tab-iphone">
       <div class="start">
-        <p class="need" data-t="i_need">iOS 17 or later. The first time needs a computer and a cable; set aside about an hour.</p>
+        <p class="need" data-t="i_need">iOS 17 or later. It is more work than on Android: the first time, you need a computer and a cable. <strong>Set aside about 1 hour.</strong></p>
         <a class="button main big" data-file="iphone" href="https://github.com/walterneto0/ScreenLess/releases/download/ios-v0.1/ScreenLess-unsigned.ipa"><svg><use href="#i-down"/></svg><span data-t="i_download">Download for iPhone</span></a>
-        <p class="notice" data-t="i_notice">Experimental version: it has not been tested on a real iPhone yet. Apple limits what a free app can do, so blocks are easier to get around than on Android.</p>
+        <p class="notice" data-t="i_notice"><strong>Experimental version:</strong> it has not been tested on a real iPhone yet. Apple limits what a free app can do, so blocks are easier to get around than on Android.</p>
         <figure class="video" data-video="iphone"><div class="soon"><svg><use href="#i-play"/></svg><p data-t="video_soon">The video tutorial is coming. Until then, the steps here cover everything.</p></div><figcaption data-t="i_video">Video: installing on iPhone</figcaption></figure>
       </div>
       <ol class="steps">
@@ -210,6 +206,7 @@
   <symbol id="i-android" viewBox="0 0 24 24"><path d="M4 17a8 8 0 0 1 16 0zM7.5 9.8 5.7 6.7M16.5 9.8l1.8-3.1M9 14h.01M15 14h.01"/></symbol>
   <symbol id="i-iphone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 5h3"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m-5-4.5 5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M19.5 9A8 8 0 0 0 5.2 7.6L4 9m0-4.5V9h4.5M4.5 15a8 8 0 0 0 14.3 1.4L20 15m0 4.5V15h-4.5"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
 </svg>
 <script src="vendor/gsap.min.js" defer></script>

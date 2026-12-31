@@ -3,6 +3,17 @@ const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 
 // YouTube ids of the tutorials. Fill them in when the videos exist: the player replaces the notice.
 const VIDEOS = { android: "", iphone: "" };
+// The credits are in art/README.md. "dark" asks for dark text, on a light sky.
+const PICTURES = [
+  { file: "sierra-nevada", by: "Albert Bierstadt, 1868", at: "60%", page: "https://commons.wikimedia.org/wiki/File:Albert_Bierstadt_-_Among_the_Sierra_Nevada,_California_-_Google_Art_Project.jpg" },
+  { file: "yosemite", by: "Albert Bierstadt, c. 1870", at: "60%", page: "https://commons.wikimedia.org/wiki/File:Albert_Bierstadt_-_Sunrise,_Yosemite_Valley_(c._1870).jpg" },
+  { file: "river-of-light", by: "Frederic Edwin Church, 1877", at: "65%", page: "https://commons.wikimedia.org/wiki/File:El_Rio_de_Luz_(The_River_of_Light)_Frederic_Edwin_Church.jpg" },
+  { file: "progress", by: "Asher Brown Durand, 1853", at: "40%", page: "https://commons.wikimedia.org/wiki/File:Progress_by_Asher_Brown_Durand.jpg" },
+  { file: "oxbow", by: "Thomas Cole, 1836", at: "70%", page: "https://commons.wikimedia.org/wiki/File:View_from_Mount_Holyoke,_Northampton,_Massachusetts,_after_a_Thunderstorm%E2%80%94The_Oxbow_MET_DP-12550-007.jpg" },
+  { file: "dnieper", by: "Arkhip Kuindzhi, 1881", at: "45%", dark: true, page: "https://commons.wikimedia.org/wiki/File:0817Ha._%D0%9A%D1%83%D0%B8%D0%BD%D0%B4%D0%B6%D0%B8_%D0%90._%D0%94%D0%BD%D0%B5%D0%BF%D1%80_%D1%83%D1%82%D1%80%D0%BE%D0%BC.jpg" },
+  { file: "layers-of-light", by: "Fabrizio Lunardi, 2016", at: "60%", page: "https://commons.wikimedia.org/wiki/File:Layers_Of_Light_(182268107).jpeg" },
+  { file: "pico-dos-marins", by: "Marcos Felipe Faria Terra Siqueira, 2015 (CC BY-SA 4.0)", at: "62%", page: "https://commons.wikimedia.org/wiki/File:Nascer_do_sol_no_Pico_dos_Marins.jpg" },
+];
 const SAID = {
   block_done: "Blocked. Look for the cancel button: there is none.",
   unlock_left: "One left today",
@@ -13,7 +24,7 @@ async function start() {
   const said = { ...SAID };
   const found = await texts;
   if (found) {
-    $$("[data-t]").forEach((e) => { if (found[e.dataset.t]) e.textContent = found[e.dataset.t]; });
+    $$("[data-t]").forEach((e) => { if (found[e.dataset.t]) write(e, found[e.dataset.t]); });
     Object.keys(said).forEach((k) => { said[k] = found[k] || said[k]; });
     document.title = found.title || document.title;
     $$(".guide").forEach((g) => { g.dataset.next = found.next || g.dataset.next; });
@@ -21,9 +32,51 @@ async function start() {
     document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
   }
   document.documentElement.classList.remove("waiting");
-  picker(); year(); demos(said); install(); videos(); downloads();
+  pictures(); picker(); year(); demos(said); install(); videos(); downloads();
   await document.fonts.ready;
   if (window.gsap) motion();
+}
+
+// In the texts, **these marks** make strong words
+function write(element, text) {
+  element.replaceChildren(...text.split("**").map((part, i) => {
+    if (i % 2 === 0) return part;
+    const strong = document.createElement("strong"); strong.textContent = part; return strong;
+  }));
+}
+
+// A drawn picture on opening and at each return; the button brings another one
+let away = () => {};
+function pictures() {
+  const box = $("#picture"), dawn = $(".dawn"), credit = $("#credit"), night = $(".night");
+  let now = Number(store.get("picture") ?? -1), left = [], turn = 0, inside = false;
+  const next = async () => {
+    // Every picture comes once before any repeats
+    if (!left.length) left = PICTURES.map((_, i) => i);
+    const others = left.filter((i) => i !== now), pick = others[Math.floor(Math.random() * others.length)];
+    left = left.filter((i) => i !== pick); now = pick;
+    const { file, by, at, dark, page } = PICTURES[pick], mine = ++turn, image = new Image();
+    image.alt = ""; image.src = `art/${file}.webp`; image.style.objectPosition = `${at} 50%`; image.className = "coming";
+    try { await image.decode(); } catch { return; } // offline: the picture on the page stays
+    if (mine !== turn) return;
+    const old = $$("img", box);
+    box.append(image); image.offsetWidth; image.className = "";
+    setTimeout(() => old.forEach((e) => e.remove()), 1000);
+    dawn.classList.toggle("dark", Boolean(dark));
+    credit.textContent = by; credit.href = page; store.set("picture", pick);
+  };
+  // The change happens while nobody sees it: covered by the night, or off the screen
+  away = () => {
+    const { top, bottom } = dawn.getBoundingClientRect();
+    const covered = document.documentElement.classList.contains("motion") && getComputedStyle(night).opacity > 0.98;
+    const seen = !covered && bottom > 0 && top < innerHeight;
+    if (inside && !seen) next();
+    inside = seen;
+  };
+  addEventListener("scroll", () => requestAnimationFrame(away), { passive: true });
+  let spin = 0;
+  $("#swap").onclick = () => { next(); $("#swap svg").style.transform = `rotate(${spin += 180}deg)`; };
+  next();
 }
 
 function picker() {
@@ -39,33 +92,60 @@ function year() {
   const box = $("#dots"), input = $("#hours"), number = new Intl.NumberFormat(document.documentElement.lang);
   const dots = Array.from({ length: 365 }, (_, i) => { const d = document.createElement("i"); d.style.setProperty("--i", i % 73); return d; });
   box.append(...dots);
+  let shown = false;
   const draw = () => {
     const days = Math.round(input.value * 365 / 16);
     $("#days").textContent = number.format(days);
     $("#hours-out").textContent = `${number.format(input.value)} h`;
     input.style.setProperty("--part", `${(input.value - input.min) / (input.max - input.min) * 100}%`);
-    if (box.classList.contains("seen")) dots.forEach((d, i) => d.classList.toggle("lost", i < days));
+    dots.forEach((d, i) => d.classList.toggle("lost", shown && i < days));
   };
   input.oninput = draw;
   draw();
-  seen(box, () => { box.classList.add("seen"); draw(); });
+  inView(box, (on) => { shown = on; draw(); });
 }
 
-function seen(element, then, part = 0.35) {
-  const watch = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { watch.disconnect(); then(); } }, { threshold: part });
+function once(element, then) {
+  const watch = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { watch.disconnect(); then(); } });
   watch.observe(element);
+}
+
+// Tells each time the element comes in and goes out, in both directions
+function inView(element, change) {
+  let on = false;
+  new IntersectionObserver(([entry]) => {
+    const now = entry.intersectionRatio >= 0.3 || (on && entry.isIntersecting);
+    if (now !== on) change(on = now);
+  }, { threshold: [0, 0.3] }).observe(element);
+}
+
+// The panels stick, so one that was covered is still "in view": what counts is how much of it the next one hides
+function panels(change) {
+  const all = $$(".panel"), state = new Map();
+  let waiting = false;
+  const check = () => {
+    waiting = false;
+    all.forEach((panel, i) => {
+      const top = panel.getBoundingClientRect().top, next = (all[i + 1] || $(".why")).getBoundingClientRect().top;
+      const now = top < innerHeight * 0.5 && next > innerHeight * 0.5;
+      if (now !== (state.get(panel) || false)) { state.set(panel, now); change(panel, now); }
+    });
+  };
+  const ask = () => { if (!waiting) { waiting = true; requestAnimationFrame(check); } };
+  addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask);
+  check();
 }
 
 function demos(said) {
   const clock = $("#clock"), block = $("#block");
   // One box per digit, so the numbers do not shake as they change
-  const write = (time) => clock.replaceChildren(...[...time].map((c) => { const s = document.createElement("span"); s.textContent = c; if (c !== ":") s.className = "digit"; return s; }));
-  write("24:00:00");
+  const show = (time) => clock.replaceChildren(...[...time].map((c) => { const s = document.createElement("span"); s.textContent = c; if (c !== ":") s.className = "digit"; return s; }));
+  show("24:00:00");
   block.onclick = () => {
     const end = Date.now() + 864e5;
     const tick = () => {
       const s = Math.max(0, Math.ceil((end - Date.now()) / 1000));
-      write([s / 3600, s / 60 % 60, s % 60].map((n) => String(Math.floor(n)).padStart(2, "0")).join(":"));
+      show([s / 3600, s / 60 % 60, s % 60].map((n) => String(Math.floor(n)).padStart(2, "0")).join(":"));
     };
     // The button goes away, so the focus moves to what replaced it
     block.hidden = true;
@@ -75,12 +155,11 @@ function demos(said) {
   };
 
   const shorts = $("#shorts"), set = (on) => shorts.setAttribute("aria-checked", on);
-  shorts.onclick = () => { shorts.touched = true; set(shorts.getAttribute("aria-checked") !== "true"); };
-  seen(shorts, () => setTimeout(() => { if (!shorts.touched) set(true); }, 900), 1);
+  let touched = false, timer;
+  shorts.onclick = () => { touched = true; set(shorts.getAttribute("aria-checked") !== "true"); };
 
   const day = $("#day");
   day.append(...Array.from({ length: 24 }, (_, h) => { const b = document.createElement("b"); b.className = h >= 22 || h < 6 ? "off" : ""; b.style.setProperty("--i", (h + 2) % 24); return b; }));
-  seen(day, () => day.classList.add("seen"), 0.6);
 
   // A panel taller than the screen is read to its end before the next one covers it
   const fit = () => $$(".panel").forEach((p) => p.style.setProperty("top", `${Math.min(0, innerHeight - p.offsetHeight)}px`));
@@ -89,6 +168,19 @@ function demos(said) {
   $$(".token").forEach((token) => token.onclick = () => {
     token.disabled = true;
     $("#unlock-said").textContent = $$(".token:enabled").length ? said.unlock_left : said.unlock_none;
+  });
+
+  const hint = $("#unlock-said").textContent;
+  panels((panel, on) => {
+    panel.classList.toggle("on", on);
+    // Each demonstration goes back to its start when it leaves, except the block: that one has no way back
+    if (panel.contains(shorts)) {
+      clearTimeout(timer);
+      if (on) timer = setTimeout(() => { if (!touched) set(true); }, 900); else { touched = false; set(false); }
+    }
+    if (!on && panel.querySelector(".token")) {
+      $$(".token").forEach((token) => { token.disabled = false; }); $("#unlock-said").textContent = hint;
+    }
   });
 }
 
@@ -157,7 +249,7 @@ function videos() {
 
 // The links in the page already work; this only points them to newer versions.
 function downloads() {
-  seen($("#install"), async () => {
+  once($("#install"), async () => {
     try {
       const list = await (await fetch("https://api.github.com/repos/walterneto0/ScreenLess/releases")).json();
       const file = (release, end) => release?.assets.find((a) => a.name.endsWith(end))?.browser_download_url;
@@ -167,7 +259,7 @@ function downloads() {
       };
       Object.entries(links).forEach(([name, url]) => { if (url) $(`[data-file=${name}]`).href = url; });
     } catch { /* offline or too many requests: keep the links */ }
-  }, 0);
+  });
 }
 
 function motion() {
@@ -176,14 +268,22 @@ function motion() {
   media.add("(prefers-reduced-motion: no-preference)", () => {
     const root = document.documentElement;
     root.classList.add("motion");
-    const eyes = $$(".eye"), closed = { scaleY: 0.05, transformOrigin: "50% 62%" };
-
-    // The phone wakes up when the page opens
-    gsap.timeline()
-      .from(".phone .body", { fill: "#141b14", duration: 0.7, ease: "power2.out" }, 0.1)
-      .from(".glow", { opacity: 0, duration: 1.2 }, 0.1)
-      .from(eyes, { ...closed, duration: 0.45, ease: "power4.out" }, 0.55)
-      .from("h1, .hero-side > *", { y: 28, opacity: 0, duration: 0.8, stagger: 0.08, ease: "expo.out", clearProps: "all" }, 0.25);
+    // Two animations share the phone: waking up (time) and falling asleep (scroll). Each changes only its own numbers,
+    // and this draws the result. If both changed the elements, the phone could stay asleep on the way back.
+    const eyes = $$(".eye"), words = [$(".hero h1"), $(".hero-side")], color = gsap.utils.interpolate("#141b14", "#0ec926");
+    const wake = { light: 0, eyes: 0, words: 0 }, sleep = { light: 0, eyes: 0, words: 0 };
+    const draw = () => {
+      const light = wake.light * (1 - sleep.light), shown = wake.words * (1 - sleep.words);
+      gsap.set(".phone .body", { fill: color(light) });
+      gsap.set(".glow", { opacity: light });
+      gsap.set(eyes, { scaleY: 0.05 + 0.95 * wake.eyes * (1 - sleep.eyes), transformOrigin: "50% 62%" });
+      gsap.set(words, { autoAlpha: shown, y: 28 * (1 - wake.words) - 60 * sleep.words });
+    };
+    draw();
+    gsap.timeline({ onUpdate: draw })
+      .to(wake, { light: 1, duration: 0.7, ease: "power2.out" }, 0.1)
+      .to(wake, { words: 1, duration: 0.8, ease: "expo.out" }, 0.25)
+      .to(wake, { eyes: 1, duration: 0.45, ease: "power4.out" }, 0.55);
 
     // The eyes follow the pointer
     const pupils = $$(".pupil").map((p) => [gsap.quickTo(p, "x", { duration: 0.5, ease: "power3" }), gsap.quickTo(p, "y", { duration: 0.5, ease: "power3" })]);
@@ -195,18 +295,15 @@ function motion() {
     };
     addEventListener("pointermove", look, { passive: true });
 
-    // Lifting the eyes: the phone falls asleep and goes down, and the hills come from above
-    gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: ".scene", start: "top top", end: "+=220%", pin: true, scrub: 0.6 } })
-      .to("h1, .hero-side", { autoAlpha: 0, y: -60, duration: 0.8, immediateRender: false }, 0.2)
-      .to(eyes, { ...closed, duration: 0.6, ease: "power2.in", immediateRender: false }, 0.5)
-      .to(".phone .body", { fill: "#141b14", duration: 0.5, immediateRender: false }, 1.1)
-      .to(".glow", { opacity: 0, duration: 0.5, immediateRender: false }, 1.1)
-      .to(".phone", { y: "125vh", rotation: 8, duration: 2.2, ease: "power1.in" }, 1.4)
-      .to(".night", { opacity: 0, duration: 2 }, 1.7)
-      .from(".hills.near", { yPercent: -260, duration: 2.6, ease: "power1.out" }, 1.4)
-      .from(".hills.middle", { yPercent: -120, duration: 2.6, ease: "power1.out" }, 1.4)
-      .from(".hills.far", { yPercent: -70, duration: 2.6, ease: "power1.out" }, 1.4)
-      .from(".sun", { y: "35vh", duration: 2.6, ease: "power1.out" }, 1.6)
+    // Lifting the eyes: the phone falls asleep and goes down, and the picture appears behind it.
+    gsap.timeline({ defaults: { ease: "none" }, onUpdate: () => { draw(); away(); }, scrollTrigger: { trigger: ".scene", start: "top top", end: "+=220%", pin: true, scrub: 0.6 } })
+      .to(sleep, { words: 1, duration: 0.8 }, 0.2)
+      .to(sleep, { eyes: 1, duration: 0.6, ease: "power2.in" }, 0.5)
+      .to(sleep, { light: 1, duration: 0.5 }, 1.1)
+      .fromTo(".phone", { y: 0, rotation: 0 }, { y: () => innerHeight * 1.25, rotation: 8, duration: 2.2, ease: "power1.in" }, 1.4)
+      .fromTo(".night", { opacity: 1 }, { opacity: 0, duration: 2 }, 1.7)
+      .fromTo(".picture", { yPercent: -6 }, { yPercent: 6, duration: 3.7 }, 1.4)
+      .from(".picture-bar", { autoAlpha: 0, duration: 0.6 }, 3.3)
       .from(".dawn-copy h2", { opacity: 0, fontVariationSettings: '"wdth" 75', duration: 1.2 }, 2.9)
       .from(".dawn-copy p", { opacity: 0, y: 24, duration: 0.8 }, 3.5)
       .to({}, { duration: 0.8 });
@@ -215,8 +312,8 @@ function motion() {
     const psalm = $("#psalm"), text = psalm.textContent;
     const parts = window.Intl?.Segmenter ? [...new Intl.Segmenter(root.lang, { granularity: "word" }).segment(text)].map((s) => s.segment) : text.split(/(\s+)/);
     // Punctuation stays with its word, so a line never starts with a comma
-    const words = parts.reduce((all, part) => { if (all.length && /^[\s\p{P}]+$/u.test(part)) all[all.length - 1] += part; else all.push(part); return all; }, []);
-    psalm.replaceChildren(...words.map((w) => { const s = document.createElement("span"); s.textContent = w; return s; }));
+    const pieces = parts.reduce((all, part) => { if (all.length && /^[\s\p{P}]+$/u.test(part)) all[all.length - 1] += part; else all.push(part); return all; }, []);
+    psalm.replaceChildren(...pieces.map((w) => { const s = document.createElement("span"); s.textContent = w; return s; }));
     gsap.fromTo("#psalm span", { opacity: 0.18 }, { opacity: 1, stagger: 0.1, ease: "none", scrollTrigger: { trigger: psalm, start: "top 78%", end: "bottom 45%", scrub: 0.4 } });
 
     return () => { root.classList.remove("motion"); removeEventListener("pointermove", look); psalm.textContent = text; };
