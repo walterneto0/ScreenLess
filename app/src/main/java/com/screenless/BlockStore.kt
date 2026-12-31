@@ -46,7 +46,7 @@ class BlockStore(private val context: Context) {
     }
 
     /** Fim do bloqueio noturno de hoje; sem ele, 6h. */
-    private fun resetAt(): Int {
+    fun resetAt(): Int {
         val s = context.getSharedPreferences("schedules", Context.MODE_PRIVATE).getString("*", null)
         return Schedule.at(Schedule.decode(s), java.time.LocalDate.now().toEpochDay())?.end ?: 360
     }

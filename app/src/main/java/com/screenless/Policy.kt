@@ -19,6 +19,9 @@ class Policy(private val context: Context) {
     private val schedules = context.getSharedPreferences("schedules", Context.MODE_PRIVATE)
     private val free = context.getSharedPreferences("free", Context.MODE_PRIVATE)
     private val pm = context.packageManager
+    val autoFree = AutoFree(context)
+    val limits = Limits(context, store)
+    private val cachedFree by lazy { alwaysFree() }
 
     fun today() = LocalDate.now().toEpochDay()
 
@@ -73,12 +76,13 @@ class Policy(private val context: Context) {
             store.get(pkg)?.let { Rules.remaining(it, now) }?.takeIf { it > 0 }
                 ?.let { minutes += (it + 59_999) / 60_000 }
             Schedule.active(versions(pkg), today(), minute)?.let { minutes += it.left.toLong() }
+            limits.exceeded(pkg, today())?.let { minutes += it }
             if (minutes.isNotEmpty()) keys += pkg
         }
         val general = Schedule.active(versions(ALL), today(), minute)
         // Só apps com ícone (e Configurações): evita travar telas do sistema
-        if (general != null && !unlocked(ALL) && pkg !in alwaysFree() && freeFrom(pkg) > general.day &&
-            (pkg == "com.android.settings" || pm.getLaunchIntentForPackage(pkg) != null)
+        if (general != null && !unlocked(ALL) && pkg !in cachedFree && !autoFree.contains(pkg) && freeFrom(pkg) > general.day &&
+            pm.getLaunchIntentForPackage(pkg) != null
         ) {
             minutes += general.left.toLong()
             keys += ALL

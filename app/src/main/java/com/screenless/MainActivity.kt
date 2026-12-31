@@ -5,7 +5,6 @@ import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
-import android.telecom.TelecomManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.clickable
@@ -28,16 +27,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import androidx.compose.runtime.produceState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val store = BlockStore(this)
-        val apps = launchableApps()
+        val policy = Policy(this)
         setContent {
             MaterialTheme {
                 var blocks by remember { mutableStateOf(store.active()) }
                 var left by remember { mutableStateOf(store.left()) }
+                val apps by produceState(emptyList<Pair<String, String>>()) {
+                    value = withContext(Dispatchers.Default) { policy.apps() }
+                }
                 var chosen by remember { mutableStateOf<Pair<String, String>?>(null) }
                 LaunchedEffect(Unit) {
                     while (true) { blocks = store.active(); left = store.left(); delay(2_000) }
@@ -65,7 +70,7 @@ class MainActivity : ComponentActivity() {
                     item {
                         Text("Toque para bloquear por 24 h", style = MaterialTheme.typography.titleLarge)
                     }
-                    items(apps.filter { it.first !in blocked }) { app ->
+                    items(apps.filter { it.first !in blocked }, key = { it.first }) { app ->
                         Text(app.second, Modifier.fillMaxWidth().clickable { chosen = app }.padding(vertical = 14.dp))
                     }
                 }
@@ -86,20 +91,6 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
-    }
-
-    /** Pares (pacote, nome), sem telefone, Configurações, telas iniciais e o próprio app. */
-    private fun launchableApps(): List<Pair<String, String>> {
-        fun query(category: String) =
-            packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(category), 0)
-        val excluded = query(Intent.CATEGORY_HOME).map { it.activityInfo.packageName }.toSet() +
-            setOfNotNull(packageName, "com.android.settings",
-                getSystemService(TelecomManager::class.java)?.defaultDialerPackage)
-        return query(Intent.CATEGORY_LAUNCHER)
-            .map { it.activityInfo.packageName to it.loadLabel(packageManager).toString() }
-            .filter { it.first !in excluded }
-            .distinctBy { it.first }
-            .sortedBy { it.second.lowercase() }
     }
 
     private fun askAdmin() {

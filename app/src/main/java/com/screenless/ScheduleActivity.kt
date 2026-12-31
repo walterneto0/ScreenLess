@@ -1,5 +1,6 @@
 package com.screenless
 
+import android.app.AlertDialog
 import android.app.TimePickerDialog
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -14,6 +15,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -24,21 +28,34 @@ class ScheduleActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val policy = Policy(this)
-        val apps = policy.apps()
-        setContent {
+                setContent {
             MaterialTheme {
                 var changes by remember { mutableIntStateOf(0) }
+                // Lista e categorias carregadas fora da tela principal
+                val apps by produceState(emptyList<Triple<String, String, Boolean>>()) {
+                    value = withContext(Dispatchers.Default) {
+                        policy.apps().map { Triple(it.first, it.second, policy.autoFree.contains(it.first)) }
+                    }
+                }
                 LazyColumn(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 16.dp)) {
                     item {
                         Text("Celular todo", style = MaterialTheme.typography.titleLarge)
                         Editor(policy, ALL, changes) { changes++ }
                         Text("Apps", style = MaterialTheme.typography.titleLarge)
                     }
-                    items(apps) { (pkg, name) ->
+                    items(apps, key = { it.first }) { (pkg, name, auto) ->
                         val free = changes.let { policy.freeFrom(pkg) }
                         Text(name, style = MaterialTheme.typography.titleMedium)
                         Editor(policy, pkg, changes) { changes++ }
-                        TextButton(onClick = { policy.setFree(pkg, free == Long.MAX_VALUE); changes++ }) {
+                        val limit = changes.let { policy.limits.versions(pkg) }
+                        val today = Schedule.at(limit, policy.today())?.start
+                        val next = Schedule.at(limit, policy.today() + 1)?.start
+                        TextButton(onClick = { pickLimit(pkg, policy) { changes++ } }) {
+                            Text("Limite diário: ${today?.let { "$it min" } ?: "nenhum"}" +
+                                if (next != today) " (amanhã: ${next?.let { "$it min" } ?: "nenhum"})" else "")
+                        }
+                        if (auto) Text("Liberado automaticamente no bloqueio geral")
+                        else TextButton(onClick = { policy.setFree(pkg, free == Long.MAX_VALUE); changes++ }) {
                             Text(when {
                                 free == Long.MAX_VALUE -> "Retirar do bloqueio geral"
                                 free > policy.today() -> "Liberado a partir de amanhã (cancelar)"
@@ -62,6 +79,17 @@ class ScheduleActivity : ComponentActivity() {
             TextButton(onClick = { pick(key, policy, done) }) { Text("Definir horário") }
             if (next != null) TextButton(onClick = { policy.setWindow(key, null); done() }) { Text("Apagar") }
         }
+    }
+
+    private fun pickLimit(pkg: String, policy: Policy, done: () -> Unit) {
+        val options = listOf(1, 15, 30, 60, 120, null)
+        AlertDialog.Builder(this)
+            .setTitle("Tempo por dia")
+            .setItems(options.map { it?.let { m -> "$m min" } ?: "Sem limite (amanhã)" }.toTypedArray()) { _, i ->
+                policy.limits.set(pkg, options[i], policy.today())
+                done()
+            }
+            .show()
     }
 
     private fun pick(key: String, policy: Policy, done: () -> Unit) {
