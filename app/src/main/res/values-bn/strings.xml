@@ -58,7 +58,7 @@
     <string name="battery">ব্যাটারি</string>
     <string name="battery_note">ব্লক চালু রাখতে অপ্টিমাইজেশন ছাড়া ব্যবহারের অনুমতি দিন</string>
     <string name="restart">নিজে থেকে আবার চালু</string>
-    <string name="restart_note">ফোন কম্পিউটারে যুক্ত করে একবার চালান:</string>
+    <string name="restart_note">এতে ব্যাংক অ্যাপও কাজ করে। একবার সেট করুন, এই ফোনেই।</string>
     <string name="uninstall">আনইনস্টল</string>
     <string name="uninstall_ask">আনইনস্টলের অনুরোধ করুন</string>
     <string name="uninstall_ask_note">%s লাগে; ব্লক চালু থাকে</string>
@@ -184,4 +184,23 @@
         <item quantity="one">%dটি বিজ্ঞপ্তি</item>
         <item quantity="other">%dটি বিজ্ঞপ্তি</item>
     </plurals>
+    <string name="channel_banks">ব্যাংক অ্যাপ</string>
+    <string name="bank_title">%s-এর জন্য বিরতি</string>
+    <string name="bank_text">বেরিয়ে এলেই ব্লক ফিরে আসবে।</string>
+    <string name="setup_intro">প্রায় এক মিনিট, একবারই, Wi-Fi-তে। ScreenLess নিজেকে অ্যাক্সেসিবিলিটি আবার চালু করার ও ব্যাংক কখন বন্ধ হয় তা জানার অনুমতি দেয়। তারপর “%s” বন্ধ করে।</string>
+    <string name="setup_notices">কোডটি একটি বিজ্ঞপ্তিতে লিখতে হয়।</string>
+    <string name="setup_developer">এখানে ট্যাপ করুন, “%s” খুঁজে ৭ বার ট্যাপ করুন। তারপর ফিরে আসুন।</string>
+    <string name="setup_security">এখানে ট্যাপ করে চালু করুন। এই ফোনে এটি লাগে। পরে বন্ধ করতে পারেন।</string>
+    <string name="setup_pair">এখানে ট্যাপ করুন, “%1$s” চালু করে খুলুন। “%2$s” বেছে কোডটি ScreenLess বিজ্ঞপ্তিতে লিখুন।</string>
+    <string name="setup_waiting">সেটিংসে কোড দেখানোর অপেক্ষা</string>
+    <string name="setup_code">৬ অঙ্কের কোড এখানে লিখুন</string>
+    <string name="setup_type">কোড লিখুন</string>
+    <string name="setup_digits">৬ অঙ্ক</string>
+    <string name="setup_working">সংযোগ হচ্ছে…</string>
+    <string name="setup_wrong">সংযোগ হয়নি। সেটিংসে নতুন কোড দেখিয়ে আবার চেষ্টা করুন।</string>
+    <string name="setup_refused">ফোন অনুমতি দেয়নি। উপরের অপশন চালু করে এখানে ট্যাপ করুন।</string>
+    <string name="setup_done">সব প্রস্তুত। আবার চালু হওয়া ও ব্যাংক অ্যাপ এখন কাজ করে।</string>
+    <string name="setup_after">এখন “%s” বন্ধ করতে পারেন: কিছু ব্যাংক এতেও আপত্তি করে।</string>
+    <string name="setup_computer">অথবা কম্পিউটার দিয়ে</string>
+    <string name="setup_command">ফোন যুক্ত করে একবার চালান:</string>
 </resources>

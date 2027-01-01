@@ -58,7 +58,7 @@
     <string name="battery">Akku</string>
     <string name="battery_note">Nutzung ohne Optimierung erlauben, damit die Sperre weiterläuft</string>
     <string name="restart">Automatisch wieder einschalten</string>
-    <string name="restart_note">Handy mit einem Computer verbinden und einmal ausführen:</string>
+    <string name="restart_note">Damit funktionieren auch Bank-Apps. Einmal einrichten, hier am Handy.</string>
     <string name="uninstall">Deinstallieren</string>
     <string name="uninstall_ask">Deinstallation anfordern</string>
     <string name="uninstall_ask_note">Dauert %s; Sperren bleiben aktiv</string>
@@ -184,4 +184,23 @@
         <item quantity="one">%d Benachrichtigung</item>
         <item quantity="other">%d Benachrichtigungen</item>
     </plurals>
+    <string name="channel_banks">Bank-Apps</string>
+    <string name="bank_title">Pausiert für %s</string>
+    <string name="bank_text">Die Sperre kehrt zurück, wenn du sie verlässt.</string>
+    <string name="setup_intro">Etwa eine Minute, einmalig, im WLAN. ScreenLess erlaubt sich, die Bedienungshilfe wieder einzuschalten und zu erkennen, wann eine Bank-App geschlossen wird. Danach schaltet es „%s“ aus.</string>
+    <string name="setup_notices">Der Code wird in einer Benachrichtigung eingegeben.</string>
+    <string name="setup_developer">Hier tippen, „%s“ suchen und 7-mal antippen. Dann zurückkommen.</string>
+    <string name="setup_security">Hier tippen und einschalten. Dieses Handy verlangt es. Danach kannst du es ausschalten.</string>
+    <string name="setup_pair">Hier tippen, „%1$s“ einschalten und öffnen. „%2$s“ wählen und den Code in der ScreenLess-Benachrichtigung eingeben.</string>
+    <string name="setup_waiting">Warte auf den Code in den Einstellungen</string>
+    <string name="setup_code">Gib hier den 6-stelligen Code ein</string>
+    <string name="setup_type">Code eingeben</string>
+    <string name="setup_digits">6 Ziffern</string>
+    <string name="setup_working">Verbinden…</string>
+    <string name="setup_wrong">Keine Verbindung. Zeige in den Einstellungen einen neuen Code an und versuche es erneut.</string>
+    <string name="setup_refused">Das Handy hat abgelehnt. Schalte die Option oben ein und tippe hier.</string>
+    <string name="setup_done">Fertig. Wiedereinschalten und Bank-Apps funktionieren jetzt.</string>
+    <string name="setup_after">Du kannst „%s“ jetzt ausschalten: Manche Banken stören sich auch daran.</string>
+    <string name="setup_computer">Oder mit einem Computer</string>
+    <string name="setup_command">Bei verbundenem Handy einmal ausführen:</string>
 </resources>

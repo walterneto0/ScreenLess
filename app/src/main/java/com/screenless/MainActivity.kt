@@ -35,8 +35,9 @@ private const val HOME = "home"
 private const val SETTINGS = "settings"
 private const val LANGUAGE = "language"
 private const val USAGE = "usage"
+private const val SETUP = "setup"
 
-/** One activity: home, settings, language, screen time and the rules of one app (or the whole phone). */
+/** One activity: home, settings, language, setup, screen time and the rules of one app (or the whole phone). */
 class MainActivity : ComponentActivity() {
     private val policy by lazy { Policy(this) }
     private val permissions by lazy { Permissions(this) }
@@ -113,7 +114,7 @@ class MainActivity : ComponentActivity() {
                 SETTINGS -> {
                     val (missing, phase) = remember(tick) { permissions.missing() to exit.phase() }
                     SettingsScreen(missing, phase, fix, languages.current(),
-                        openLanguage = { screen = LANGUAGE }, update, checking,
+                        openLanguage = { screen = LANGUAGE }, openSetup = { screen = SETUP }, update, checking,
                         onVersion = { if (update.available != null) startUpdate() else if (!checking) scope.launch { check(force = true) } },
                         ask = { askExit { exit.ask(); tick++ } },
                         cancel = { exit.cancel(); tick++ },
@@ -126,6 +127,7 @@ class MainActivity : ComponentActivity() {
                         open = { pkg -> if (installed.any { it.pkg == pkg }) { origin = USAGE; screen = pkg } }
                     ),
                     remember(tick) { goals.get() }, { percent -> usage?.let { goals.set(percent, it) }; tick++ }, fix, back = { screen = HOME })
+                SETUP -> SetupScreen(remember(tick) { SetupState.read(this) }, back = { screen = SETTINGS })
                 LANGUAGE -> LanguageScreen(languages.current(), { languages.choose(this, it) }, back = { screen = SETTINGS })
                 else -> {
                     val app = installed.firstOrNull { it.pkg == shown }

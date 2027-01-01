@@ -58,7 +58,7 @@
     <string name="battery">Battery</string>
     <string name="battery_note">Allow use without optimization, so blocking keeps running</string>
     <string name="restart">Automatic restart</string>
-    <string name="restart_note">With the phone connected to a computer, run once:</string>
+    <string name="restart_note">It also makes bank apps work. Set it up once, here on the phone.</string>
     <string name="uninstall">Uninstall</string>
     <string name="uninstall_ask">Request uninstall</string>
     <string name="uninstall_ask_note">Takes %s; blocks stay active</string>
@@ -184,4 +184,23 @@
         <item quantity="one">%d notification</item>
         <item quantity="other">%d notifications</item>
     </plurals>
+    <string name="channel_banks">Bank apps</string>
+    <string name="bank_title">Paused for %s</string>
+    <string name="bank_text">Blocking returns when you leave it.</string>
+    <string name="setup_intro">About a minute, once, on Wi-Fi. ScreenLess allows itself to turn accessibility back on and to know when a bank closes. Then it turns “%s” off.</string>
+    <string name="setup_notices">The code is typed in a notification.</string>
+    <string name="setup_developer">Tap here, find “%s” and tap it 7 times. Then come back.</string>
+    <string name="setup_security">Tap here and turn it on. This phone asks for it. You can turn it off afterwards.</string>
+    <string name="setup_pair">Tap here, turn on “%1$s” and open it. Choose “%2$s” and type the code in the ScreenLess notification.</string>
+    <string name="setup_waiting">Waiting for the code to show in Settings</string>
+    <string name="setup_code">Type the 6-digit code here</string>
+    <string name="setup_type">Type the code</string>
+    <string name="setup_digits">6 digits</string>
+    <string name="setup_working">Connecting…</string>
+    <string name="setup_wrong">It did not connect. Show a new code in Settings and try again.</string>
+    <string name="setup_refused">The phone refused. Turn on the option above, then tap here.</string>
+    <string name="setup_done">All set. Restart and bank apps work now.</string>
+    <string name="setup_after">You can turn “%s” off now: some banks also object to it.</string>
+    <string name="setup_computer">Or with a computer</string>
+    <string name="setup_command">With the phone connected, run once:</string>
 </resources>

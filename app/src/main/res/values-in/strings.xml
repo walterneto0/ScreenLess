@@ -58,7 +58,7 @@
     <string name="battery">Baterai</string>
     <string name="battery_note">Izinkan penggunaan tanpa pengoptimalan agar pemblokiran tetap berjalan</string>
     <string name="restart">Aktif kembali otomatis</string>
-    <string name="restart_note">Dengan ponsel terhubung ke komputer, jalankan sekali:</string>
+    <string name="restart_note">Ini juga membuat aplikasi bank berfungsi. Atur sekali, langsung di ponsel.</string>
     <string name="uninstall">Uninstal</string>
     <string name="uninstall_ask">Minta uninstal</string>
     <string name="uninstall_ask_note">Perlu %s; blokir tetap aktif</string>
@@ -178,4 +178,23 @@
     <plurals name="notifications_count">
         <item quantity="other">%d notifikasi</item>
     </plurals>
+    <string name="channel_banks">Aplikasi bank</string>
+    <string name="bank_title">Dijeda untuk %s</string>
+    <string name="bank_text">Pemblokiran kembali saat kamu keluar.</string>
+    <string name="setup_intro">Sekitar satu menit, sekali saja, dengan Wi-Fi. ScreenLess mengizinkan dirinya menyalakan kembali aksesibilitas dan mengetahui saat bank ditutup. Lalu “%s” dimatikan.</string>
+    <string name="setup_notices">Kode diketik di notifikasi.</string>
+    <string name="setup_developer">Ketuk di sini, cari “%s” dan ketuk 7 kali. Lalu kembali.</string>
+    <string name="setup_security">Ketuk di sini dan aktifkan. Ponsel ini memintanya. Setelah itu boleh dimatikan.</string>
+    <string name="setup_pair">Ketuk di sini, aktifkan “%1$s” lalu buka. Pilih “%2$s” dan ketik kodenya di notifikasi ScreenLess.</string>
+    <string name="setup_waiting">Menunggu kode muncul di Setelan</string>
+    <string name="setup_code">Ketik kode 6 digit di sini</string>
+    <string name="setup_type">Ketik kode</string>
+    <string name="setup_digits">6 digit</string>
+    <string name="setup_working">Menghubungkan…</string>
+    <string name="setup_wrong">Tidak terhubung. Tampilkan kode baru di Setelan dan coba lagi.</string>
+    <string name="setup_refused">Ponsel menolak. Aktifkan opsi di atas, lalu ketuk di sini.</string>
+    <string name="setup_done">Selesai. Nyala otomatis dan aplikasi bank kini berfungsi.</string>
+    <string name="setup_after">“%s” kini boleh dimatikan: beberapa bank juga menolaknya.</string>
+    <string name="setup_computer">Atau dengan komputer</string>
+    <string name="setup_command">Dengan ponsel tersambung, jalankan sekali:</string>
 </resources>

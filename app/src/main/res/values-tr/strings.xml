@@ -58,7 +58,7 @@
     <string name="battery">Pil</string>
     <string name="battery_note">Engellemenin durmaması için optimizasyonsuz kullanıma izin verin</string>
     <string name="restart">Otomatik yeniden açma</string>
-    <string name="restart_note">Telefon bilgisayara bağlıyken bir kez çalıştırın:</string>
+    <string name="restart_note">Banka uygulamalarının çalışmasını da sağlar. Bir kez, burada telefonda ayarla.</string>
     <string name="uninstall">Uygulamayı kaldır</string>
     <string name="uninstall_ask">Kaldırma isteği gönder</string>
     <string name="uninstall_ask_note">%s sürer; engeller etkin kalır</string>
@@ -184,4 +184,23 @@
         <item quantity="one">%d bildirim</item>
         <item quantity="other">%d bildirim</item>
     </plurals>
+    <string name="channel_banks">Banka uygulamaları</string>
+    <string name="bank_title">%s için duraklatıldı</string>
+    <string name="bank_text">Çıktığında engelleme geri gelir.</string>
+    <string name="setup_intro">Yaklaşık bir dakika, tek sefer, Wi-Fi ile. ScreenLess, erişilebilirliği yeniden açmak ve bankanın ne zaman kapandığını bilmek için kendine izin verir. Sonra “%s” seçeneğini kapatır.</string>
+    <string name="setup_notices">Kod bir bildirime yazılır.</string>
+    <string name="setup_developer">Buraya dokun, “%s” seçeneğini bul ve 7 kez dokun. Sonra geri dön.</string>
+    <string name="setup_security">Buraya dokun ve aç. Bu telefon bunu istiyor. Sonra kapatabilirsin.</string>
+    <string name="setup_pair">Buraya dokun, “%1$s” seçeneğini aç ve içine gir. “%2$s” seçeneğini seç ve kodu ScreenLess bildirimine yaz.</string>
+    <string name="setup_waiting">Kodun Ayarlar’da görünmesi bekleniyor</string>
+    <string name="setup_code">6 haneli kodu buraya yaz</string>
+    <string name="setup_type">Kodu yaz</string>
+    <string name="setup_digits">6 hane</string>
+    <string name="setup_working">Bağlanıyor…</string>
+    <string name="setup_wrong">Bağlanamadı. Ayarlar’da yeni bir kod göster ve tekrar dene.</string>
+    <string name="setup_refused">Telefon reddetti. Yukarıdaki seçeneği aç, sonra buraya dokun.</string>
+    <string name="setup_done">Hazır. Yeniden açma ve banka uygulamaları artık çalışıyor.</string>
+    <string name="setup_after">Artık “%s” seçeneğini kapatabilirsin: bazı bankalar buna da karşı çıkar.</string>
+    <string name="setup_computer">Ya da bilgisayarla</string>
+    <string name="setup_command">Telefon bağlıyken bir kez çalıştır:</string>
 </resources>

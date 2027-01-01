@@ -58,7 +58,7 @@
     <string name="battery">Batteria</string>
     <string name="battery_note">Consenti l\'uso senza ottimizzazione, così il blocco non si ferma</string>
     <string name="restart">Riattivazione automatica</string>
-    <string name="restart_note">Con il telefono collegato a un computer, esegui una volta:</string>
+    <string name="restart_note">Fa funzionare anche le app bancarie. Si configura una volta, qui sul telefono.</string>
     <string name="uninstall">Disinstalla</string>
     <string name="uninstall_ask">Richiedi disinstallazione</string>
     <string name="uninstall_ask_note">Richiede %s; i blocchi restano attivi</string>
@@ -190,4 +190,23 @@
         <item quantity="many">%d notifiche</item>
         <item quantity="other">%d notifiche</item>
     </plurals>
+    <string name="channel_banks">App bancarie</string>
+    <string name="bank_title">In pausa per %s</string>
+    <string name="bank_text">Il blocco torna quando esci.</string>
+    <string name="setup_intro">Circa un minuto, una volta sola, con il Wi-Fi. ScreenLess si autorizza a riattivare l’accessibilità e a sapere quando una banca si chiude. Poi disattiva “%s”.</string>
+    <string name="setup_notices">Il codice si scrive in una notifica.</string>
+    <string name="setup_developer">Tocca qui, trova “%s” e toccalo 7 volte. Poi torna.</string>
+    <string name="setup_security">Tocca qui e attivala. Questo telefono la richiede. Dopo puoi disattivarla.</string>
+    <string name="setup_pair">Tocca qui, attiva “%1$s” e aprilo. Scegli “%2$s” e scrivi il codice nella notifica di ScreenLess.</string>
+    <string name="setup_waiting">In attesa del codice nelle Impostazioni</string>
+    <string name="setup_code">Scrivi qui il codice di 6 cifre</string>
+    <string name="setup_type">Scrivi il codice</string>
+    <string name="setup_digits">6 cifre</string>
+    <string name="setup_working">Connessione…</string>
+    <string name="setup_wrong">Connessione non riuscita. Mostra un nuovo codice nelle Impostazioni e riprova.</string>
+    <string name="setup_refused">Il telefono ha rifiutato. Attiva l’opzione qui sopra e tocca qui.</string>
+    <string name="setup_done">Tutto pronto. Il riavvio e le app bancarie ora funzionano.</string>
+    <string name="setup_after">Ora puoi disattivare “%s”: anche questo non piace ad alcune banche.</string>
+    <string name="setup_computer">Oppure con un computer</string>
+    <string name="setup_command">Con il telefono collegato, esegui una volta:</string>
 </resources>

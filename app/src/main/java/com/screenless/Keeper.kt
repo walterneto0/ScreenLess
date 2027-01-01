@@ -53,7 +53,7 @@ class Keeper(private val context: Context) {
 
     /** checkBound: also restarts it when listed but not running (crashed). */
     fun ensure(checkBound: Boolean) {
-        if (!state.getBoolean("wasOn", false) || Exit(context).released()) return
+        if (BankPause.active || !state.getBoolean("wasOn", false) || Exit(context).released()) return
         val listed = listed()
         if (listed && (!checkBound || BlockerService.running)) return
         if (!canRestart()) {
@@ -67,11 +67,14 @@ class Keeper(private val context: Context) {
         } else turnOn()
     }
 
-    private fun turnOn() {
+    /** After a bank closes. Without a notification: the person did not turn anything off. */
+    fun resume() { if (canRestart() && !Exit(context).released()) turnOn(tell = false) }
+
+    private fun turnOn(tell: Boolean = true) {
         val service = ComponentName(context, BlockerService::class.java).flattenToString()
         put(ServiceList.with(list(), context.packageName, service))
         Settings.Secure.putInt(resolver, Settings.Secure.ACCESSIBILITY_ENABLED, 1)
-        notify(BACK, R.string.restarted_title, texts.getString(R.string.restarted_text))
+        if (tell) notify(BACK, R.string.restarted_title, texts.getString(R.string.restarted_text))
     }
 
     private fun put(value: String) { Settings.Secure.putString(resolver, KEY, value) }

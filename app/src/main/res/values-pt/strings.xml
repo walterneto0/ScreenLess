@@ -58,7 +58,7 @@
     <string name="battery">Bateria</string>
     <string name="battery_note">Permita o uso sem otimização, para o bloqueio não parar</string>
     <string name="restart">Religar sozinho</string>
-    <string name="restart_note">Com o celular no computador, rode uma vez:</string>
+    <string name="restart_note">Também faz os apps de banco funcionarem. Configure uma vez, aqui no celular.</string>
     <string name="uninstall">Desinstalar</string>
     <string name="uninstall_ask">Pedir desinstalação</string>
     <string name="uninstall_ask_note">Leva %s; os bloqueios continuam valendo</string>
@@ -190,4 +190,23 @@
         <item quantity="many">%d notificações</item>
         <item quantity="other">%d notificações</item>
     </plurals>
+    <string name="channel_banks">Apps de banco</string>
+    <string name="bank_title">Pausado para %s</string>
+    <string name="bank_text">O bloqueio volta quando você sair dele.</string>
+    <string name="setup_intro">Leva cerca de um minuto, uma vez só, no Wi-Fi. O ScreenLess se autoriza a religar a acessibilidade e a saber quando um banco fecha. Depois, desliga “%s”.</string>
+    <string name="setup_notices">O código é digitado em uma notificação.</string>
+    <string name="setup_developer">Toque aqui, ache “%s” e toque nela 7 vezes. Depois, volte.</string>
+    <string name="setup_security">Toque aqui e ative. Este celular exige isso. Você pode desativar depois.</string>
+    <string name="setup_pair">Toque aqui, ative “%1$s” e entre nela. Escolha “%2$s” e digite o código na notificação do ScreenLess.</string>
+    <string name="setup_waiting">Esperando o código aparecer nas Configurações</string>
+    <string name="setup_code">Digite aqui o código de 6 números</string>
+    <string name="setup_type">Digitar o código</string>
+    <string name="setup_digits">6 números</string>
+    <string name="setup_working">Conectando…</string>
+    <string name="setup_wrong">Não conectou. Mostre um novo código nas Configurações e tente de novo.</string>
+    <string name="setup_refused">O celular recusou. Ative a opção acima e toque aqui.</string>
+    <string name="setup_done">Tudo pronto. O religamento e os apps de banco já funcionam.</string>
+    <string name="setup_after">Você já pode desativar “%s”: alguns bancos também reclamam disso.</string>
+    <string name="setup_computer">Ou com um computador</string>
+    <string name="setup_command">Com o celular conectado, rode uma vez:</string>
 </resources>

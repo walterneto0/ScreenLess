@@ -16,5 +16,14 @@ The skill follows its "Launcher unavailable" path; the `live` and `generate` com
 | File | Source | Version | License |
 |---|---|---|---|
 | `site/vendor` | https://gsap.com (npm `gsap`) | 3.15.1 | [GSAP standard, no charge](https://gsap.com/standard-license) |
+| `site/vendor/qrcode.js` | https://github.com/kazuhikoarase/qrcode-generator (npm `qrcode-generator`) | 2.0.4 | MIT, notice kept in the file |
 | `site/fonts/mona-*` | https://github.com/github/mona-sans, from Google Fonts | 2026-12-31 | OFL-1.1, in the folder |
 | `site/fonts/gentium-*` | https://software.sil.org/gentium, from Google Fonts | 2026-12-31 | OFL-1.1, in the folder |
+
+## Libraries in the Android app
+| Library | Source | Version | License |
+|---|---|---|---|
+| libadb-android | https://github.com/MuntashirAkon/libadb-android | 3.1.1 | Apache-2.0 (or GPL-3.0) |
+| spake2-java | https://github.com/MuntashirAkon/spake2-java | 2.2.1 | LGPL-3.0 |
+| Bouncy Castle | https://www.bouncycastle.org | 1.81 | MIT |
+| Conscrypt | https://github.com/google/conscrypt | 2.5.3 | Apache-2.0 |

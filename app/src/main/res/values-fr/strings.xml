@@ -58,7 +58,7 @@
     <string name="battery">Batterie</string>
     <string name="battery_note">Autorisez l\'utilisation sans optimisation pour que le blocage continue</string>
     <string name="restart">Réactivation automatique</string>
-    <string name="restart_note">Avec le téléphone connecté à un ordinateur, exécutez une fois :</string>
+    <string name="restart_note">Permet aussi aux applis bancaires de fonctionner. À régler une fois, ici sur le téléphone.</string>
     <string name="uninstall">Désinstaller</string>
     <string name="uninstall_ask">Demander la désinstallation</string>
     <string name="uninstall_ask_note">Prend %s ; les blocages restent actifs</string>
@@ -190,4 +190,23 @@
         <item quantity="many">%d notifications</item>
         <item quantity="other">%d notifications</item>
     </plurals>
+    <string name="channel_banks">Applis bancaires</string>
+    <string name="bank_title">En pause pour %s</string>
+    <string name="bank_text">Le blocage revient quand tu en sors.</string>
+    <string name="setup_intro">Environ une minute, une seule fois, en Wi-Fi. ScreenLess s’autorise à réactiver l’accessibilité et à savoir quand une banque se ferme. Ensuite, il désactive « %s ».</string>
+    <string name="setup_notices">Le code se saisit dans une notification.</string>
+    <string name="setup_developer">Touche ici, trouve « %s » et touche-le 7 fois. Puis reviens.</string>
+    <string name="setup_security">Touche ici et active-la. Ce téléphone l’exige. Tu peux la désactiver ensuite.</string>
+    <string name="setup_pair">Touche ici, active « %1$s » et ouvre-le. Choisis « %2$s » et saisis le code dans la notification de ScreenLess.</string>
+    <string name="setup_waiting">En attente du code dans les Paramètres</string>
+    <string name="setup_code">Saisis ici le code à 6 chiffres</string>
+    <string name="setup_type">Saisir le code</string>
+    <string name="setup_digits">6 chiffres</string>
+    <string name="setup_working">Connexion…</string>
+    <string name="setup_wrong">Échec de la connexion. Affiche un nouveau code dans les Paramètres et réessaie.</string>
+    <string name="setup_refused">Le téléphone a refusé. Active l’option ci-dessus, puis touche ici.</string>
+    <string name="setup_done">C’est prêt. La réactivation et les applis bancaires fonctionnent.</string>
+    <string name="setup_after">Tu peux désactiver « %s » : certaines banques le refusent aussi.</string>
+    <string name="setup_computer">Ou avec un ordinateur</string>
+    <string name="setup_command">Téléphone connecté, exécute une fois :</string>
 </resources>

@@ -48,6 +48,7 @@ class BlockerService : AccessibilityService() {
 
     override fun onServiceConnected() {
         running = true
+        current = this
         Keeper(this).connected()
         handler.removeCallbacks(tick)
         handler.post(tick)
@@ -55,6 +56,7 @@ class BlockerService : AccessibilityService() {
 
     override fun onDestroy() {
         running = false
+        if (current === this) current = null
         handler.removeCallbacks(tick)
         super.onDestroy()
     }
@@ -84,7 +86,7 @@ class BlockerService : AccessibilityService() {
         if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             screenPackage = pkg
             screenClass = event.className?.toString() ?: ""
-            if (check(pkg)) return
+            if (check(pkg) || BankPause.start(this, pkg)) return
         }
         if (pkg == screenPackage) guard(pkg)
         leaveShorts(pkg)
@@ -181,5 +183,10 @@ class BlockerService : AccessibilityService() {
         /** Bound in this process; goes away with it on a crash. */
         @Volatile var running = false
             private set
+
+        private var current: BlockerService? = null
+
+        /** Really off, also in Settings: only BankPause does this, and turns it back on. */
+        fun turnOff() { current?.disableSelf() }
     }
 }

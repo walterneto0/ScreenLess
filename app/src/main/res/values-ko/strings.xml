@@ -58,7 +58,7 @@
     <string name="battery">배터리</string>
     <string name="battery_note">차단이 계속 작동하도록 최적화 없이 사용을 허용하세요</string>
     <string name="restart">자동으로 다시 켜기</string>
-    <string name="restart_note">휴대전화를 컴퓨터에 연결하고 한 번 실행하세요:</string>
+    <string name="restart_note">은행 앱도 작동하게 합니다. 이 휴대폰에서 한 번만 설정하세요.</string>
     <string name="uninstall">제거</string>
     <string name="uninstall_ask">제거 요청</string>
     <string name="uninstall_ask_note">%s 걸리며 그동안 차단은 유지됨</string>
@@ -178,4 +178,23 @@
     <plurals name="notifications_count">
         <item quantity="other">알림 %d개</item>
     </plurals>
+    <string name="channel_banks">은행 앱</string>
+    <string name="bank_title">%s 때문에 일시 중지됨</string>
+    <string name="bank_text">앱에서 나가면 차단이 다시 시작됩니다.</string>
+    <string name="setup_intro">Wi-Fi에서 약 1분, 한 번이면 됩니다. ScreenLess가 접근성을 다시 켜고 은행 앱이 닫힌 때를 알 수 있도록 스스로 허용합니다. 그런 다음 ‘%s’을(를) 끕니다.</string>
+    <string name="setup_notices">코드는 알림에 입력합니다.</string>
+    <string name="setup_developer">여기를 누르고 ‘%s’을(를) 찾아 7번 누르세요. 그런 다음 돌아오세요.</string>
+    <string name="setup_security">여기를 눌러 켜세요. 이 휴대폰에 필요합니다. 나중에 꺼도 됩니다.</string>
+    <string name="setup_pair">여기를 눌러 ‘%1$s’을(를) 켜고 여세요. ‘%2$s’을(를) 선택하고 ScreenLess 알림에 코드를 입력하세요.</string>
+    <string name="setup_waiting">설정에 코드가 표시되기를 기다리는 중</string>
+    <string name="setup_code">여기에 6자리 코드를 입력하세요</string>
+    <string name="setup_type">코드 입력</string>
+    <string name="setup_digits">6자리</string>
+    <string name="setup_working">연결 중…</string>
+    <string name="setup_wrong">연결되지 않았습니다. 설정에서 새 코드를 표시하고 다시 시도하세요.</string>
+    <string name="setup_refused">휴대폰이 거부했습니다. 위의 옵션을 켠 뒤 여기를 누르세요.</string>
+    <string name="setup_done">준비되었습니다. 자동 재시작과 은행 앱이 이제 작동합니다.</string>
+    <string name="setup_after">이제 ‘%s’을(를) 꺼도 됩니다. 일부 은행은 이것도 거부합니다.</string>
+    <string name="setup_computer">또는 컴퓨터로</string>
+    <string name="setup_command">휴대폰을 연결하고 한 번 실행하세요:</string>
 </resources>

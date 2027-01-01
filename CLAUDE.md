@@ -12,5 +12,7 @@ Current slice: 5 (docs/specs/short-videos.md): Shorts, Reels, TikTok, Kwai and C
 Do not assume a manufacturer or language: `SystemScreens` asks the system (docs/specs/compatibility.md).
 Screen time: `Usage` and `Goal` (pure) and `UsageReader` (docs/specs/usage.md). Research numbers in the app always need a source checked at the origin.
 Updates: `Updates` compares with the latest GitHub release and `Updater` installs it; how to release in docs/specs/updates.md. It is the only use of the internet.
+Bank apps: accessibility is really turned off while one is open (`BankPause`, docs/specs/bank-apps.md).
+`WRITE_SECURE_SETTINGS` is granted on the phone itself through wireless debugging (`PhoneSetup`, docs/specs/phone-setup.md).
 Emergency if the barrier misbehaves: `files/emergency`, see the spec.
 Website: `site/` (docs/specs/site.md), plain HTML, CSS and JS with GSAP; texts in `site/lang`, all 15 languages always. `gsap-*` guides the animations.

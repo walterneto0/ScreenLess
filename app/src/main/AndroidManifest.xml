@@ -2,6 +2,9 @@
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <!-- Barrier: restart the service (granted over adb), notify, survive reboots and open the uninstaller -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:ignore="ProtectedPermissions" />
+    <!-- Turns accessibility off while a bank is open -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
@@ -40,6 +43,14 @@
                 <action android:name="android.accessibilityservice.AccessibilityService" />
             </intent-filter>
             <meta-data android:name="android.accessibilityservice" android:resource="@xml/accessibility" />
+        </service>
+        <service android:name=".BankPause" android:exported="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Waits for a bank app to close to turn the accessibility service back on" />
+        </service>
+        <service android:name=".PhoneSetup" android:exported="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Receives the pairing code in a notification while the person is in Settings" />
         </service>
         <service android:name=".KeeperJob" android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />

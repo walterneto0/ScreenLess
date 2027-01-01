@@ -58,7 +58,7 @@
     <string name="battery">电池</string>
     <string name="battery_note">允许不受优化限制地运行，以保持屏蔽</string>
     <string name="restart">自动重新开启</string>
-    <string name="restart_note">将手机连接到电脑，运行一次：</string>
+    <string name="restart_note">这也能让银行应用正常使用。只需在手机上设置一次。</string>
     <string name="uninstall">卸载</string>
     <string name="uninstall_ask">申请卸载</string>
     <string name="uninstall_ask_note">需等待 %s，期间屏蔽仍有效</string>
@@ -178,4 +178,23 @@
     <plurals name="notifications_count">
         <item quantity="other">%d 条通知</item>
     </plurals>
+    <string name="channel_banks">银行应用</string>
+    <string name="bank_title">已为 %s 暂停</string>
+    <string name="bank_text">离开后会恢复锁定。</string>
+    <string name="setup_intro">约一分钟，仅需一次，需连接 Wi-Fi。ScreenLess 会授权自己重新开启无障碍功能，并得知银行应用何时关闭。随后会关闭“%s”。</string>
+    <string name="setup_notices">验证码在通知中输入。</string>
+    <string name="setup_developer">点按这里，找到“%s”并点按 7 次，然后返回。</string>
+    <string name="setup_security">点按这里并开启。这部手机需要它，之后可以关闭。</string>
+    <string name="setup_pair">点按这里，开启“%1$s”并进入。选择“%2$s”，在 ScreenLess 通知中输入验证码。</string>
+    <string name="setup_waiting">正在等待设置中显示验证码</string>
+    <string name="setup_code">在此输入 6 位验证码</string>
+    <string name="setup_type">输入验证码</string>
+    <string name="setup_digits">6 位数字</string>
+    <string name="setup_working">正在连接…</string>
+    <string name="setup_wrong">未能连接。请在设置中显示新的验证码并重试。</string>
+    <string name="setup_refused">手机拒绝了。请开启上方选项，然后点按这里。</string>
+    <string name="setup_done">已就绪。自动重启和银行应用现在可以使用。</string>
+    <string name="setup_after">现在可以关闭“%s”：有些银行也不接受它。</string>
+    <string name="setup_computer">或使用电脑</string>
+    <string name="setup_command">连接手机后运行一次：</string>
 </resources>

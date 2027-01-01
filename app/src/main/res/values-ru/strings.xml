@@ -58,7 +58,7 @@
     <string name="battery">Батарея</string>
     <string name="battery_note">Разрешите работу без оптимизации, чтобы блокировка не прерывалась</string>
     <string name="restart">Автоматическое включение</string>
-    <string name="restart_note">Подключите телефон к компьютеру и выполните один раз:</string>
+    <string name="restart_note">Ещё это нужно для работы банковских приложений. Настрой один раз, прямо на телефоне.</string>
     <string name="uninstall">Удаление</string>
     <string name="uninstall_ask">Запросить удаление</string>
     <string name="uninstall_ask_note">Ожидание: %s; блокировки остаются активны</string>
@@ -196,4 +196,23 @@
         <item quantity="many">%d уведомлений</item>
         <item quantity="other">%d уведомления</item>
     </plurals>
+    <string name="channel_banks">Банковские приложения</string>
+    <string name="bank_title">Пауза для %s</string>
+    <string name="bank_text">Блокировка вернётся, когда ты выйдешь.</string>
+    <string name="setup_intro">Около минуты, один раз, по Wi-Fi. ScreenLess разрешит себе снова включать спецвозможности и узнавать, когда банк закрыт. Затем он выключит «%s».</string>
+    <string name="setup_notices">Код вводится в уведомлении.</string>
+    <string name="setup_developer">Нажми здесь, найди «%s» и нажми 7 раз. Затем вернись.</string>
+    <string name="setup_security">Нажми здесь и включи. Этот телефон требует этого. Потом можно выключить.</string>
+    <string name="setup_pair">Нажми здесь, включи «%1$s» и открой. Выбери «%2$s» и введи код в уведомлении ScreenLess.</string>
+    <string name="setup_waiting">Ожидание кода в Настройках</string>
+    <string name="setup_code">Введи здесь код из 6 цифр</string>
+    <string name="setup_type">Ввести код</string>
+    <string name="setup_digits">6 цифр</string>
+    <string name="setup_working">Подключение…</string>
+    <string name="setup_wrong">Не удалось подключиться. Покажи новый код в Настройках и попробуй снова.</string>
+    <string name="setup_refused">Телефон отказал. Включи параметр выше и нажми здесь.</string>
+    <string name="setup_done">Готово. Перезапуск и банковские приложения теперь работают.</string>
+    <string name="setup_after">Теперь можно выключить «%s»: некоторым банкам это тоже не нравится.</string>
+    <string name="setup_computer">Или с компьютером</string>
+    <string name="setup_command">Подключив телефон, выполни один раз:</string>
 </resources>

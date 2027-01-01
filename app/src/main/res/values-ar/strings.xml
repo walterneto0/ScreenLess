@@ -58,7 +58,7 @@
     <string name="battery">البطارية</string>
     <string name="battery_note">اسمح بالاستخدام دون تحسين ليستمر الحظر</string>
     <string name="restart">إعادة التشغيل التلقائي</string>
-    <string name="restart_note">صِل الهاتف بحاسوب ونفّذ هذا الأمر مرة واحدة:</string>
+    <string name="restart_note">يجعل تطبيقات البنوك تعمل أيضًا. يُضبط مرة واحدة، هنا على الهاتف.</string>
     <string name="uninstall">إلغاء التثبيت</string>
     <string name="uninstall_ask">طلب إلغاء التثبيت</string>
     <string name="uninstall_ask_note">يستغرق %s ويبقى الحظر ساريًا</string>
@@ -208,4 +208,23 @@
         <item quantity="many">%d إشعارًا</item>
         <item quantity="other">%d إشعار</item>
     </plurals>
+    <string name="channel_banks">تطبيقات البنوك</string>
+    <string name="bank_title">متوقف مؤقتًا من أجل %s</string>
+    <string name="bank_text">يعود الحظر عند خروجك منه.</string>
+    <string name="setup_intro">نحو دقيقة، مرة واحدة، عبر Wi-Fi. يسمح ScreenLess لنفسه بإعادة تفعيل إمكانية الوصول وبمعرفة وقت إغلاق البنك. ثم يوقف «%s».</string>
+    <string name="setup_notices">يُكتب الرمز في إشعار.</string>
+    <string name="setup_developer">اضغط هنا وابحث عن «%s» واضغط عليه 7 مرات. ثم ارجع.</string>
+    <string name="setup_security">اضغط هنا وفعّله. هذا الهاتف يطلب ذلك. يمكنك إيقافه لاحقًا.</string>
+    <string name="setup_pair">اضغط هنا وفعّل «%1$s» وافتحه. اختر «%2$s» واكتب الرمز في إشعار ScreenLess.</string>
+    <string name="setup_waiting">في انتظار ظهور الرمز في الإعدادات</string>
+    <string name="setup_code">اكتب هنا الرمز المكوّن من 6 أرقام</string>
+    <string name="setup_type">كتابة الرمز</string>
+    <string name="setup_digits">6 أرقام</string>
+    <string name="setup_working">جارٍ الاتصال…</string>
+    <string name="setup_wrong">لم يتم الاتصال. اعرض رمزًا جديدًا في الإعدادات وحاول مجددًا.</string>
+    <string name="setup_refused">رفض الهاتف. فعّل الخيار أعلاه ثم اضغط هنا.</string>
+    <string name="setup_done">كل شيء جاهز. إعادة التشغيل وتطبيقات البنوك تعمل الآن.</string>
+    <string name="setup_after">يمكنك الآن إيقاف «%s»: بعض البنوك تعترض عليه أيضًا.</string>
+    <string name="setup_computer">أو باستخدام حاسوب</string>
+    <string name="setup_command">والهاتف متصل، نفّذ مرة واحدة:</string>
 </resources>

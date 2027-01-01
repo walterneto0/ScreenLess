@@ -58,7 +58,7 @@
     <string name="battery">बैटरी</string>
     <string name="battery_note">बिना ऑप्टिमाइज़ेशन के इस्तेमाल की अनुमति दें, ताकि ब्लॉकिंग चलती रहे</string>
     <string name="restart">अपने-आप दोबारा चालू</string>
-    <string name="restart_note">फ़ोन को कंप्यूटर से जोड़कर एक बार चलाएं:</string>
+    <string name="restart_note">इससे बैंक ऐप भी काम करते हैं। एक बार सेट करें, यहीं फ़ोन पर।</string>
     <string name="uninstall">अनइंस्टॉल</string>
     <string name="uninstall_ask">अनइंस्टॉल का अनुरोध करें</string>
     <string name="uninstall_ask_note">%s लगते हैं; ब्लॉक चालू रहते हैं</string>
@@ -184,4 +184,23 @@
         <item quantity="one">%d सूचना</item>
         <item quantity="other">%d सूचनाएं</item>
     </plurals>
+    <string name="channel_banks">बैंक ऐप</string>
+    <string name="bank_title">%s के लिए रुका है</string>
+    <string name="bank_text">बाहर निकलते ही ब्लॉक लौट आएगा।</string>
+    <string name="setup_intro">करीब एक मिनट, सिर्फ़ एक बार, Wi-Fi पर। ScreenLess खुद को सुलभता फिर चालू करने और बैंक बंद होने का पता लगाने की अनुमति देता है। फिर “%s” बंद कर देता है।</string>
+    <string name="setup_notices">कोड एक सूचना में लिखा जाता है।</string>
+    <string name="setup_developer">यहाँ टैप करें, “%s” ढूँढें और उस पर 7 बार टैप करें। फिर वापस आएँ।</string>
+    <string name="setup_security">यहाँ टैप करके इसे चालू करें। इस फ़ोन को यह चाहिए। बाद में बंद कर सकते हैं।</string>
+    <string name="setup_pair">यहाँ टैप करें, “%1$s” चालू करके खोलें। “%2$s” चुनें और कोड ScreenLess की सूचना में लिखें।</string>
+    <string name="setup_waiting">सेटिंग में कोड दिखने का इंतज़ार</string>
+    <string name="setup_code">6 अंकों का कोड यहाँ लिखें</string>
+    <string name="setup_type">कोड लिखें</string>
+    <string name="setup_digits">6 अंक</string>
+    <string name="setup_working">कनेक्ट हो रहा है…</string>
+    <string name="setup_wrong">कनेक्ट नहीं हुआ। सेटिंग में नया कोड दिखाएँ और फिर कोशिश करें।</string>
+    <string name="setup_refused">फ़ोन ने मना किया। ऊपर का विकल्प चालू करें, फिर यहाँ टैप करें।</string>
+    <string name="setup_done">सब तैयार। फिर चालू होना और बैंक ऐप अब काम करते हैं।</string>
+    <string name="setup_after">अब “%s” बंद कर सकते हैं: कुछ बैंकों को इससे भी आपत्ति है।</string>
+    <string name="setup_computer">या कंप्यूटर से</string>
+    <string name="setup_command">फ़ोन जोड़कर एक बार चलाएँ:</string>
 </resources>

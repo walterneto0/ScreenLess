@@ -29,6 +29,12 @@ class SystemScreens(private val context: Context) {
         return cached
     }
 
+    /** A button of Settings as this phone names it, or the fallback. */
+    fun settingsLabel(fallback: String, vararg names: String): String {
+        val settings = setOfNotNull(handler(Intent(Settings.ACTION_SETTINGS)), "com.android.settings")
+        return names.firstNotNullOfOrNull { labels(Languages(context).phone(), settings, it).firstOrNull() } ?: fallback
+    }
+
     private fun read(phone: LocaleList): SystemTexts {
         val self = Uri.fromParts("package", context.packageName, null)
         val settings = listOf(

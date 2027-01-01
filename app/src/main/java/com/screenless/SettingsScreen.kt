@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
@@ -17,7 +16,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 
 /** Opens the system screen where each permission is granted. */
@@ -53,22 +51,15 @@ private fun essentialRows(missing: Missing, fix: Fix) = listOfNotNull(
 fun Essentials(missing: Missing, fix: Fix) = Group(essentialRows(missing, fix))
 
 @Composable
-private fun setupRows(missing: Missing, fix: Fix) = essentialRows(missing, fix) + listOfNotNull(
+private fun setupRows(missing: Missing, fix: Fix, openSetup: () -> Unit) = essentialRows(missing, fix) + listOfNotNull(
     if (missing.notices) GroupRow(R.drawable.ic_notices, stringResource(R.string.notices),
         stringResource(R.string.notices_note), warns = true, onClick = fix::notices) else null,
     if (missing.battery) GroupRow(R.drawable.ic_battery, stringResource(R.string.battery),
         stringResource(R.string.battery_note), warns = true, onClick = fix::battery) else null,
     if (missing.usage) usageAccessRow(fix) else null,
     if (missing.restart) GroupRow(R.drawable.ic_restart, stringResource(R.string.restart),
-        stringResource(R.string.restart_note), warns = true, extra = { Command() }) else null
+        stringResource(R.string.restart_note), warns = true, onClick = openSetup) else null
 )
-
-@Composable
-private fun Command() = SelectionContainer(Modifier.padding(top = 8.dp)) {
-    Text("adb shell pm grant com.screenless android.permission.WRITE_SECURE_SETTINGS",
-        color = MaterialTheme.colorScheme.onSurface, fontFamily = FontFamily.Monospace,
-        style = MaterialTheme.typography.bodySmall)
-}
 
 @Composable
 private fun exitRows(phase: ExitPhase, ask: () -> Unit, cancel: () -> Unit, uninstall: () -> Unit) = listOfNotNull(
@@ -136,14 +127,14 @@ fun UpdateDialog(update: UpdateState, step: UpdateStep, later: () -> Unit, start
 
 @Composable
 fun SettingsScreen(
-    missing: Missing, phase: ExitPhase, fix: Fix, language: String?, openLanguage: () -> Unit,
+    missing: Missing, phase: ExitPhase, fix: Fix, language: String?, openLanguage: () -> Unit, openSetup: () -> Unit,
     update: UpdateState, checking: Boolean, onVersion: () -> Unit,
     ask: () -> Unit, cancel: () -> Unit, uninstall: () -> Unit, back: () -> Unit
 ) {
     BackHandler(onBack = back)
     Scaffold(topBar = { BackBar(stringResource(R.string.settings), back) }) { inner ->
         Column(Modifier.verticalScroll(rememberScrollState()).padding(inner).padding(bottom = 16.dp)) {
-            val setup = setupRows(missing, fix)
+            val setup = setupRows(missing, fix, openSetup)
             if (setup.isNotEmpty()) {
                 Section(stringResource(R.string.needs_setup))
                 Group(setup)

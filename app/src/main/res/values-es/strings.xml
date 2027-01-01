@@ -58,7 +58,7 @@
     <string name="battery">Batería</string>
     <string name="battery_note">Permite el uso sin optimización para que el bloqueo no se detenga</string>
     <string name="restart">Reactivación automática</string>
-    <string name="restart_note">Con el teléfono conectado a un ordenador, ejecuta una vez:</string>
+    <string name="restart_note">También hace que funcionen las apps de banco. Configúralo una vez, aquí en el teléfono.</string>
     <string name="uninstall">Desinstalar</string>
     <string name="uninstall_ask">Solicitar desinstalación</string>
     <string name="uninstall_ask_note">Tarda %s; los bloqueos siguen activos</string>
@@ -190,4 +190,23 @@
         <item quantity="many">%d notificaciones</item>
         <item quantity="other">%d notificaciones</item>
     </plurals>
+    <string name="channel_banks">Apps de banco</string>
+    <string name="bank_title">En pausa para %s</string>
+    <string name="bank_text">El bloqueo vuelve cuando salgas.</string>
+    <string name="setup_intro">Tarda un minuto, una sola vez, con Wi-Fi. ScreenLess se autoriza a reactivar la accesibilidad y a saber cuándo se cierra un banco. Después desactiva «%s».</string>
+    <string name="setup_notices">El código se escribe en una notificación.</string>
+    <string name="setup_developer">Toca aquí, busca «%s» y tócalo 7 veces. Luego vuelve.</string>
+    <string name="setup_security">Toca aquí y actívalo. Este teléfono lo exige. Puedes desactivarlo después.</string>
+    <string name="setup_pair">Toca aquí, activa «%1$s» y ábrelo. Elige «%2$s» y escribe el código en la notificación de ScreenLess.</string>
+    <string name="setup_waiting">Esperando a que aparezca el código en Ajustes</string>
+    <string name="setup_code">Escribe aquí el código de 6 dígitos</string>
+    <string name="setup_type">Escribir el código</string>
+    <string name="setup_digits">6 dígitos</string>
+    <string name="setup_working">Conectando…</string>
+    <string name="setup_wrong">No se conectó. Muestra un código nuevo en Ajustes e inténtalo otra vez.</string>
+    <string name="setup_refused">El teléfono lo rechazó. Activa la opción de arriba y toca aquí.</string>
+    <string name="setup_done">Todo listo. La reactivación y las apps de banco ya funcionan.</string>
+    <string name="setup_after">Ya puedes desactivar «%s»: algunos bancos también lo rechazan.</string>
+    <string name="setup_computer">O con un ordenador</string>
+    <string name="setup_command">Con el teléfono conectado, ejecuta una vez:</string>
 </resources>

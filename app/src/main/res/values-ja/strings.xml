@@ -58,7 +58,7 @@
     <string name="battery">バッテリー</string>
     <string name="battery_note">ブロックが止まらないように、最適化なしでの使用を許可してください</string>
     <string name="restart">自動で再度オンにする</string>
-    <string name="restart_note">スマホをパソコンに接続し、一度だけ実行してください:</string>
+    <string name="restart_note">銀行アプリを使うためにも必要です。このスマホで一度だけ設定します。</string>
     <string name="uninstall">アンインストール</string>
     <string name="uninstall_ask">アンインストールを申請</string>
     <string name="uninstall_ask_note">%sかかります。その間もブロックは有効です</string>
@@ -178,4 +178,23 @@
     <plurals name="notifications_count">
         <item quantity="other">通知 %d 件</item>
     </plurals>
+    <string name="channel_banks">銀行アプリ</string>
+    <string name="bank_title">%s のため一時停止中</string>
+    <string name="bank_text">アプリを離れるとブロックが戻ります。</string>
+    <string name="setup_intro">Wi-Fi で約1分、一度だけです。ScreenLess が、ユーザー補助を再びオンにし、銀行アプリが閉じたことを知る許可を自分に与えます。その後「%s」をオフにします。</string>
+    <string name="setup_notices">コードは通知に入力します。</string>
+    <string name="setup_developer">ここをタップし、「%s」を探して7回タップします。その後、戻ってください。</string>
+    <string name="setup_security">ここをタップしてオンにします。このスマホでは必要です。後でオフにできます。</string>
+    <string name="setup_pair">ここをタップし、「%1$s」をオンにして開きます。「%2$s」を選び、ScreenLess の通知にコードを入力します。</string>
+    <string name="setup_waiting">設定にコードが表示されるのを待っています</string>
+    <string name="setup_code">6桁のコードをここに入力</string>
+    <string name="setup_type">コードを入力</string>
+    <string name="setup_digits">6桁</string>
+    <string name="setup_working">接続中…</string>
+    <string name="setup_wrong">接続できませんでした。設定で新しいコードを表示して、もう一度お試しください。</string>
+    <string name="setup_refused">スマホに拒否されました。上の項目をオンにして、ここをタップしてください。</string>
+    <string name="setup_done">完了しました。自動再開と銀行アプリが使えます。</string>
+    <string name="setup_after">「%s」はもうオフにできます。これを嫌う銀行もあります。</string>
+    <string name="setup_computer">またはパソコンで</string>
+    <string name="setup_command">スマホをつないで1回実行してください：</string>
 </resources>

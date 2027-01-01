@@ -53,7 +53,7 @@ adb install app/build/outputs/apk/debug/app-debug.apk
 
 If the SDK is not found, set `ANDROID_HOME` or open the project once in Android Studio.
 
-Then open ScreenLess and enable what appears under **Needs setup**. To let the app turn its service back on by itself, run once:
+Then open ScreenLess and enable what appears under **Needs setup**. **Automatic restart** lets the app turn its service back on by itself and bank apps work. It is set up on the phone, in about a minute, with no computer. With one, this does the same:
 
 ```bash
 adb shell pm grant com.screenless android.permission.WRITE_SECURE_SETTINGS
@@ -70,6 +70,7 @@ On Xiaomi phones, this command first requires **USB debugging (Security settings
 
 - ScreenLess holds back impulse; it is not inviolable. Safe mode, `adb` and a factory reset bypass it.
 - Short-video detection relies on internal ids of other apps and may stop working when they update.
+- Bank apps refuse to work next to an accessibility service from outside the store, so ScreenLess turns its own off while one is open and back on afterwards. It needs the permission above and usage access; meanwhile nothing is blocked. See [the details](docs/specs/bank-apps.md).
 - Screen recognition depends on the manufacturer. Tested on one Xiaomi phone (Android 15) and on Android 11, 13, 15 and 17 emulators; other manufacturers have not been tested yet.
 - Split screen and picture-in-picture are not handled yet.
 
