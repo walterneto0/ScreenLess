@@ -48,7 +48,15 @@ private fun essentialRows(missing: Missing, fix: Fix) = listOfNotNull(
 
 /** On the home screen. */
 @Composable
-fun Essentials(missing: Missing, fix: Fix) = Group(essentialRows(missing, fix))
+fun Essentials(missing: Missing, bank: String?, fix: Fix, openSetup: () -> Unit) =
+    Group(essentialRows(missing, fix) + listOfNotNull(bank?.let { bankRow(it, missing, fix, openSetup) }))
+
+/** A bank closed by itself: the option that prevents it. */
+@Composable
+private fun bankRow(bank: String, missing: Missing, fix: Fix, openSetup: () -> Unit) = GroupRow(
+    if (missing.restart) R.drawable.ic_restart else R.drawable.ic_usage,
+    stringResource(if (missing.restart) R.string.restart else R.string.usage_access),
+    stringResource(R.string.bank_closed_note, bank), warns = true, onClick = if (missing.restart) openSetup else fix::usage)
 
 @Composable
 private fun setupRows(missing: Missing, fix: Fix, openSetup: () -> Unit) = essentialRows(missing, fix) + listOfNotNull(
@@ -128,7 +136,7 @@ fun UpdateDialog(update: UpdateState, step: UpdateStep, later: () -> Unit, start
 @Composable
 fun SettingsScreen(
     missing: Missing, phase: ExitPhase, fix: Fix, language: String?, openLanguage: () -> Unit, openSetup: () -> Unit,
-    update: UpdateState, checking: Boolean, onVersion: () -> Unit,
+    openSite: () -> Unit, update: UpdateState, checking: Boolean, onVersion: () -> Unit,
     ask: () -> Unit, cancel: () -> Unit, uninstall: () -> Unit, back: () -> Unit
 ) {
     BackHandler(onBack = back)
@@ -142,7 +150,8 @@ fun SettingsScreen(
             }
             Group(listOf(GroupRow(R.drawable.ic_language, stringResource(R.string.language),
                 LANGUAGES.toMap()[language] ?: stringResource(R.string.language_system), onClick = openLanguage),
-                versionRow(update, checking, onVersion)))
+                versionRow(update, checking, onVersion),
+                GroupRow(R.drawable.ic_web, stringResource(R.string.website), "screenless-app.github.io", onClick = openSite)))
             Section(stringResource(R.string.uninstall))
             Group(exitRows(phase, ask, cancel, uninstall))
         }

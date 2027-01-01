@@ -203,4 +203,8 @@
     <string name="setup_after">Du kannst „%s“ jetzt ausschalten: Manche Banken stören sich auch daran.</string>
     <string name="setup_computer">Oder mit einem Computer</string>
     <string name="setup_command">Bei verbundenem Handy einmal ausführen:</string>
+    <string name="website">Website</string>
+    <string name="bank_closed_title">Hat sich %s von selbst geschlossen?</string>
+    <string name="bank_closed_text">Aktiviere „%s“ in ScreenLess: Die Sperre pausiert, solange eine Bank-App offen ist. Zum Einrichten tippen.</string>
+    <string name="bank_closed_note">Ohne dies schließt sich %s möglicherweise von selbst. Zum Einrichten tippen.</string>
 </resources>

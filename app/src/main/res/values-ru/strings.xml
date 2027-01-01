@@ -215,4 +215,8 @@
     <string name="setup_after">Теперь можно выключить «%s»: некоторым банкам это тоже не нравится.</string>
     <string name="setup_computer">Или с компьютером</string>
     <string name="setup_command">Подключив телефон, выполни один раз:</string>
+    <string name="website">Сайт</string>
+    <string name="bank_closed_title">Приложение %s закрылось само?</string>
+    <string name="bank_closed_text">Включи «%s» в ScreenLess: блокировка приостанавливается, пока открыт банк. Нажми, чтобы настроить.</string>
+    <string name="bank_closed_note">Без этого приложение %s может закрываться само. Нажми, чтобы настроить.</string>
 </resources>

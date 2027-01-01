@@ -203,4 +203,8 @@
     <string name="setup_after">Artık “%s” seçeneğini kapatabilirsin: bazı bankalar buna da karşı çıkar.</string>
     <string name="setup_computer">Ya da bilgisayarla</string>
     <string name="setup_command">Telefon bağlıyken bir kez çalıştır:</string>
+    <string name="website">Web sitesi</string>
+    <string name="bank_closed_title">%s kendiliğinden mi kapandı?</string>
+    <string name="bank_closed_text">ScreenLess’te “%s” seçeneğini aç: banka uygulaması açıkken engelleme duraklar. Ayarlamak için dokun.</string>
+    <string name="bank_closed_note">Bu olmadan %s kendiliğinden kapanabilir. Ayarlamak için dokun.</string>
 </resources>

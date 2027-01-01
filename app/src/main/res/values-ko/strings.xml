@@ -197,4 +197,8 @@
     <string name="setup_after">이제 ‘%s’을(를) 꺼도 됩니다. 일부 은행은 이것도 거부합니다.</string>
     <string name="setup_computer">또는 컴퓨터로</string>
     <string name="setup_command">휴대폰을 연결하고 한 번 실행하세요:</string>
+    <string name="website">웹사이트</string>
+    <string name="bank_closed_title">%s 앱이 저절로 닫혔나요?</string>
+    <string name="bank_closed_text">ScreenLess에서 ‘%s’ 기능을 켜면 은행 앱이 열려 있는 동안 차단이 일시 중지됩니다. 탭하여 설정하세요.</string>
+    <string name="bank_closed_note">이 설정이 없으면 %s 앱이 저절로 닫힐 수 있습니다. 탭하여 설정하세요.</string>
 </resources>

@@ -203,4 +203,8 @@
     <string name="setup_after">এখন “%s” বন্ধ করতে পারেন: কিছু ব্যাংক এতেও আপত্তি করে।</string>
     <string name="setup_computer">অথবা কম্পিউটার দিয়ে</string>
     <string name="setup_command">ফোন যুক্ত করে একবার চালান:</string>
+    <string name="website">ওয়েবসাইট</string>
+    <string name="bank_closed_title">%s কি নিজে থেকে বন্ধ হয়ে গেছে?</string>
+    <string name="bank_closed_text">ScreenLess-এ “%s” চালু করুন: ব্যাংক অ্যাপ খোলা থাকলে ব্লক থেমে থাকে। সেট করতে ট্যাপ করুন।</string>
+    <string name="bank_closed_note">এটি ছাড়া %s নিজে থেকে বন্ধ হতে পারে। সেট করতে ট্যাপ করুন।</string>
 </resources>

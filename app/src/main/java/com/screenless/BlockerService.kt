@@ -21,6 +21,7 @@ class BlockerService : AccessibilityService() {
     private var shortsAt = 0L
     private val shorts by lazy { ShortVideos(this) }
     private val exit by lazy { Exit(this) }
+    private val bankHelp by lazy { BankHelp(this) }
     private val screens by lazy { SystemScreens(this) }
     private var tickAt = 0L
     private val policy by lazy { Policy(this) }
@@ -35,6 +36,7 @@ class BlockerService : AccessibilityService() {
             // Only works while the screen is on
             if (getSystemService(PowerManager::class.java).isInteractive) {
                 rootInActiveWindow?.packageName?.toString()?.let {
+                    bankHelp.front(it)
                     if (it == screenPackage) guard(it)
                     leaveShorts(it)
                     if (!check(it) && policy.limits.current(it) != null) {
@@ -63,6 +65,7 @@ class BlockerService : AccessibilityService() {
 
     private fun check(pkg: String): Boolean {
         if (policy.reason(pkg) == null) return false
+        bankHelp.blocked()
         // A slow phone may still be drawing the block screen: starting it again would only delay it
         if (SystemClock.elapsedRealtime() - shownAt < if (BlockActivity.started > 0) PATIENCE + 500 else 1_500) return true
         shownAt = SystemClock.elapsedRealtime()
@@ -87,6 +90,7 @@ class BlockerService : AccessibilityService() {
             screenPackage = pkg
             screenClass = event.className?.toString() ?: ""
             if (check(pkg) || BankPause.start(this, pkg)) return
+            bankHelp.opened(pkg)
         }
         if (pkg == screenPackage) guard(pkg)
         leaveShorts(pkg)

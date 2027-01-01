@@ -55,9 +55,9 @@ data class VideoStatus(val video: ShortVideo, val pkg: String, val name: String,
     val on get() = blocked && !ending
 }
 
-/** Everything the home screen shows, read in one go. */
+/** Everything the home screen shows, read in one go. bank: one that closed by itself for lack of setup. */
 data class HomeState(
-    val missing: Missing, val general: Window?, val generalLeft: Long?, val unlocks: Int,
+    val missing: Missing, val bank: String?, val general: Window?, val generalLeft: Long?, val unlocks: Int,
     val videos: List<VideoStatus>, val apps: List<AppStatus>
 )
 
@@ -67,7 +67,7 @@ class UsageEntry(val data: UsageData?, val allowed: Boolean, val open: () -> Uni
 @Composable
 fun HomeScreen(
     state: HomeState, usage: UsageEntry, query: String, onQuery: (String) -> Unit, list: LazyListState,
-    openApp: (String) -> Unit, openSettings: () -> Unit, fix: Fix, setVideo: (ShortVideo, Boolean) -> Unit
+    openApp: (String) -> Unit, openSettings: () -> Unit, openSetup: () -> Unit, fix: Fix, setVideo: (ShortVideo, Boolean) -> Unit
 ) {
     BackHandler(query.isNotEmpty()) { onQuery("") }
     Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
@@ -76,7 +76,7 @@ fun HomeScreen(
         val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         val padding = PaddingValues(bottom = bottom + 16.dp)
         if (query.isBlank()) {
-            LazyColumn(Modifier.fillMaxSize(), list, padding) { overview(state, usage, openApp, fix, setVideo) }
+            LazyColumn(Modifier.fillMaxSize(), list, padding) { overview(state, usage, openApp, openSetup, fix, setVideo) }
         } else {
             // Separate list: clearing the search restores the home scroll position
             LazyColumn(Modifier.fillMaxSize(), rememberLazyListState(), padding) {
@@ -131,11 +131,11 @@ private fun SearchField(query: String, onQuery: (String) -> Unit) {
 }
 
 private fun LazyListScope.overview(
-    state: HomeState, usage: UsageEntry, openApp: (String) -> Unit, fix: Fix, setVideo: (ShortVideo, Boolean) -> Unit
+    state: HomeState, usage: UsageEntry, openApp: (String) -> Unit, openSetup: () -> Unit, fix: Fix, setVideo: (ShortVideo, Boolean) -> Unit
 ) {
-    if (state.missing.essential) {
+    if (state.missing.essential || state.bank != null) {
         item { Section(stringResource(R.string.needs_setup)) }
-        item { Essentials(state.missing, fix) }
+        item { Essentials(state.missing, state.bank, fix, openSetup) }
     }
     item { UsageTile(usage) }
     item { Section(stringResource(R.string.blocks)) }

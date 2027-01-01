@@ -9,8 +9,8 @@ android {
         applicationId = "com.screenless"
         minSdk = 30
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.4"
+        versionCode = 5
+        versionName = "0.5"
     }
     buildFeatures { compose = true }
     androidResources { generateLocaleConfig = true }

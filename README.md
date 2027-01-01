@@ -70,7 +70,7 @@ On Xiaomi phones, this command first requires **USB debugging (Security settings
 
 - ScreenLess holds back impulse; it is not inviolable. Safe mode, `adb` and a factory reset bypass it.
 - Short-video detection relies on internal ids of other apps and may stop working when they update.
-- Bank apps refuse to work next to an accessibility service from outside the store, so ScreenLess turns its own off while one is open and back on afterwards. It needs the permission above and usage access; meanwhile nothing is blocked. See [the details](docs/specs/bank-apps.md).
+- Bank apps refuse to work next to an accessibility service from outside the store, so ScreenLess turns its own off while one is open and back on afterwards. It needs the permission above and usage access; meanwhile nothing is blocked. Without them, if a bank closes by itself, the app tells which option to turn on. See [the details](docs/specs/bank-apps.md).
 - Screen recognition depends on the manufacturer. Tested on one Xiaomi phone (Android 15) and on Android 11, 13, 15 and 17 emulators; other manufacturers have not been tested yet.
 - Split screen and picture-in-picture are not handled yet.
 

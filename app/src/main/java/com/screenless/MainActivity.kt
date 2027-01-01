@@ -1,10 +1,12 @@
 package com.screenless
 
 import android.app.admin.DevicePolicyManager
+import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
@@ -32,10 +34,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private const val HOME = "home"
-private const val SETTINGS = "settings"
+internal const val SETTINGS = "settings"
 private const val LANGUAGE = "language"
 private const val USAGE = "usage"
-private const val SETUP = "setup"
+internal const val SETUP = "setup"
 
 /** One activity: home, settings, language, setup, screen time and the rules of one app (or the whole phone). */
 class MainActivity : ComponentActivity() {
@@ -46,6 +48,7 @@ class MainActivity : ComponentActivity() {
     private val goals by lazy { GoalStore(this) }
     private val updates by lazy { Updates(this) }
     private val videos by lazy { ShortVideos(this) }
+    private val bankHelp by lazy { BankHelp(this) }
 
     override fun attachBaseContext(base: Context) = super.attachBaseContext(base.localized())
 
@@ -62,7 +65,8 @@ class MainActivity : ComponentActivity() {
 
     @Composable
     private fun Content() {
-        var screen by rememberSaveable { mutableStateOf(HOME) }
+        // A notice may open one of these directly. Any other value is ignored
+        var screen by rememberSaveable { mutableStateOf(intent.getStringExtra(SCREEN)?.takeIf { it == SETUP || it == SETTINGS } ?: HOME) }
         var query by rememberSaveable { mutableStateOf("") }
         val list = rememberLazyListState()
         // Changes on every action and every 2 s, so the screens read the rules again
@@ -108,13 +112,13 @@ class MainActivity : ComponentActivity() {
                 HOME -> HomeScreen(
                     remember(tick, installed) { homeState(installed) },
                     UsageEntry(usage, allowed) { screen = USAGE }, query, { query = it }, list,
-                    openApp = { origin = HOME; screen = it }, openSettings = { screen = SETTINGS }, fix,
+                    openApp = { origin = HOME; screen = it }, openSettings = { screen = SETTINGS }, openSetup = { origin = HOME; screen = SETUP }, fix,
                     setVideo = { video, on -> if (on) videos.turnOn(video) else videos.turnOff(video); tick++ }
                 )
                 SETTINGS -> {
                     val (missing, phase) = remember(tick) { permissions.missing() to exit.phase() }
                     SettingsScreen(missing, phase, fix, languages.current(),
-                        openLanguage = { screen = LANGUAGE }, openSetup = { screen = SETUP }, update, checking,
+                        openLanguage = { screen = LANGUAGE }, openSetup = { origin = SETTINGS; screen = SETUP }, openSite = ::openSite, update, checking,
                         onVersion = { if (update.available != null) startUpdate() else if (!checking) scope.launch { check(force = true) } },
                         ask = { askExit { exit.ask(); tick++ } },
                         cancel = { exit.cancel(); tick++ },
@@ -127,7 +131,7 @@ class MainActivity : ComponentActivity() {
                         open = { pkg -> if (installed.any { it.pkg == pkg }) { origin = USAGE; screen = pkg } }
                     ),
                     remember(tick) { goals.get() }, { percent -> usage?.let { goals.set(percent, it) }; tick++ }, fix, back = { screen = HOME })
-                SETUP -> SetupScreen(remember(tick) { SetupState.read(this) }, back = { screen = SETTINGS })
+                SETUP -> SetupScreen(remember(tick) { SetupState.read(this) }, back = { screen = origin })
                 LANGUAGE -> LanguageScreen(languages.current(), { languages.choose(this, it) }, back = { screen = SETTINGS })
                 else -> {
                     val app = installed.firstOrNull { it.pkg == shown }
@@ -142,7 +146,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun homeState(installed: List<AppInfo>) = HomeState(
-        permissions.missing(), Schedule.at(policy.versions(ALL), policy.today()), policy.generalLeft(), policy.store.left(),
+        permissions.missing(), bankHelp.waiting(), Schedule.at(policy.versions(ALL), policy.today()), policy.generalLeft(), policy.store.left(),
         videos.installed().map { VideoStatus(it, videos.app(it), getString(it.nameRes), videos.blocked(it), videos.blocked(it) && videos.offFrom(it) != ShortRules.ON) },
         installed.map { AppStatus(it, policy.ownLeft(it.pkg), rule(it)) }
     )
@@ -203,11 +207,23 @@ class MainActivity : ComponentActivity() {
         if (hasPassword()) askPassword(getString(R.string.uninstall_ask), done) else done()
 
     /** Removing the device admin is asynchronous: waits up to 5 s before opening the uninstaller. */
+    /** In the language of the app; without a choice, the site follows the browser. */
+    private fun openSite() {
+        val page = Uri.parse(SITE).buildUpon().apply { languages.current()?.let { appendQueryParameter("lang", it) } }.build()
+        try { startActivity(Intent(Intent.ACTION_VIEW, page)) } catch (e: ActivityNotFoundException) { }
+    }
+
     private fun uninstall() {
         if (!exit.confirm()) return
         lifecycleScope.launch {
             repeat(25) { if (exit.adminActive()) delay(200) }
             startActivity(exit.uninstallIntent())
         }
+    }
+
+    companion object {
+        /** Extra of the intent: the screen to open first. */
+        const val SCREEN = "screen"
+        private const val SITE = "https://screenless-app.github.io/"
     }
 }

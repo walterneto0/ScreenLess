@@ -203,4 +203,8 @@
     <string name="setup_after">You can turn “%s” off now: some banks also object to it.</string>
     <string name="setup_computer">Or with a computer</string>
     <string name="setup_command">With the phone connected, run once:</string>
+    <string name="website">Website</string>
+    <string name="bank_closed_title">%s closed by itself?</string>
+    <string name="bank_closed_text">Turn on “%s” in ScreenLess: blocking pauses while a bank is open. Tap to set it up.</string>
+    <string name="bank_closed_note">Without it, %s may close by itself. Tap to set it up.</string>
 </resources>

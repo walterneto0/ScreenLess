@@ -197,4 +197,8 @@
     <string name="setup_after">“%s” kini boleh dimatikan: beberapa bank juga menolaknya.</string>
     <string name="setup_computer">Atau dengan komputer</string>
     <string name="setup_command">Dengan ponsel tersambung, jalankan sekali:</string>
+    <string name="website">Situs web</string>
+    <string name="bank_closed_title">%s tertutup sendiri?</string>
+    <string name="bank_closed_text">Aktifkan “%s” di ScreenLess: pemblokiran dijeda selama aplikasi bank terbuka. Ketuk untuk mengatur.</string>
+    <string name="bank_closed_note">Tanpa ini, %s bisa tertutup sendiri. Ketuk untuk mengatur.</string>
 </resources>

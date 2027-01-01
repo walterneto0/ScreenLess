@@ -197,4 +197,8 @@
     <string name="setup_after">现在可以关闭“%s”：有些银行也不接受它。</string>
     <string name="setup_computer">或使用电脑</string>
     <string name="setup_command">连接手机后运行一次：</string>
+    <string name="website">网站</string>
+    <string name="bank_closed_title">%s 自动关闭了吗？</string>
+    <string name="bank_closed_text">在 ScreenLess 中开启“%s”：银行应用打开时会暂停屏蔽。点按进行设置。</string>
+    <string name="bank_closed_note">不开启的话，%s 可能会自动关闭。点按进行设置。</string>
 </resources>

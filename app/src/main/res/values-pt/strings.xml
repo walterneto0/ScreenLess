@@ -209,4 +209,8 @@
     <string name="setup_after">Você já pode desativar “%s”: alguns bancos também reclamam disso.</string>
     <string name="setup_computer">Ou com um computador</string>
     <string name="setup_command">Com o celular conectado, rode uma vez:</string>
+    <string name="website">Site</string>
+    <string name="bank_closed_title">%s fechou sozinho?</string>
+    <string name="bank_closed_text">Ative “%s” no ScreenLess: o bloqueio pausa enquanto um banco está aberto. Toque para configurar.</string>
+    <string name="bank_closed_note">Sem isso, %s pode fechar sozinho. Toque para configurar.</string>
 </resources>

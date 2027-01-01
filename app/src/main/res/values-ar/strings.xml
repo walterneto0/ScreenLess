@@ -227,4 +227,8 @@
     <string name="setup_after">يمكنك الآن إيقاف «%s»: بعض البنوك تعترض عليه أيضًا.</string>
     <string name="setup_computer">أو باستخدام حاسوب</string>
     <string name="setup_command">والهاتف متصل، نفّذ مرة واحدة:</string>
+    <string name="website">الموقع</string>
+    <string name="bank_closed_title">هل أُغلق %s من تلقاء نفسه؟</string>
+    <string name="bank_closed_text">فعّل «%s» في ScreenLess: يتوقف الحظر مؤقتًا أثناء فتح تطبيق مصرفي. اضغط للإعداد.</string>
+    <string name="bank_closed_note">بدون ذلك قد يُغلق %s من تلقاء نفسه. اضغط للإعداد.</string>
 </resources>
