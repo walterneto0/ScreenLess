@@ -35,4 +35,5 @@ Eight paintings and photos in `art/`, chosen by the user, with credits in `art/R
 ## Publishing
 Address: it is free, from a GitHub organization named `screenless-app`. Its repository `screenless-app.github.io` holds a copy of `site/` at the root, and GitHub publishes its `main` branch by itself. Edit only `site/` here, then publish with `git push git@github.com:screenless-app/screenless-app.github.io.git $(git subtree split -P site):main`. The app and its releases stay in this repository.
 Google Search Console: the `google-site-verification` line in `site/index.html` proves who owns the site. Keep it, or Google cancels the verification.
+Before publishing, raise the three `?v=` in `site/index.html`: browsers keep files for 10 minutes, and a new page with the old style and code comes out broken.
 To see it locally: `python3 -m http.server --directory site`.

@@ -43,6 +43,9 @@ async function start() {
   pictures(); picker(); year(); demos(said); install(); videos(); downloads(); donations(said);
   await document.fonts.ready;
   if (window.gsap) motion();
+  // Only now the page has its final height: an address like #donate would stop at the wrong place before
+  const goal = { "#donate": "#donate", "#android": "#install", "#iphone": "#install", "#install": "#install" }[location.hash];
+  if (goal) $(goal).scrollIntoView({ behavior: "instant" });
 }
 
 // In the texts, **these marks** make strong words
@@ -214,7 +217,6 @@ function install() {
   const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const hash = location.hash.slice(1);
   show(names.includes(hash) ? hash : apple ? "iphone" : "android");
-  if (names.includes(hash)) $("#install").scrollIntoView();
   if (apple) { const box = $(".hero .actions"); box.prepend(box.lastElementChild); $$(".button", box).forEach((b, i) => b.classList.toggle("main", i === 0)); }
 
   // One step open at a time; the progress stays for when the person comes back from another app
@@ -277,7 +279,6 @@ function donations(said) {
   const brazil = BRAZIL.test(Intl.DateTimeFormat().resolvedOptions().timeZone) || navigator.languages.some((l) => /^pt-BR$/i.test(l));
   if (!brazil && !asked) return;
   $("#donate").hidden = false;
-  if (asked) $("#donate").scrollIntoView();
 
   const box = $("#pix"), text = $("#pix-text"), form = $("#give"), name = $("#give-name"), message = $("#give-message"), count = $("#give-count"), wrong = $("#give-wrong");
   const plain = (value) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[‘’]/g, "'").replace(/[^A-Za-z0-9 .,!?:'-]+/g, " ").replace(/\s+/g, " ").trim();
