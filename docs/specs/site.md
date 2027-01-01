@@ -10,7 +10,7 @@ The 15 of the app. Order: `?lang=`, the person's choice, the browser, English. E
 ## Installing
 - Android and iPhone each have their own steps, one open at a time. The step reached is kept in the browser.
 - An iPhone opens the iPhone guide; everything else opens the Android one.
-- The download links in the page work by themselves. On reaching the section, the page asks the GitHub API for the newest files. **Update the links in `index.html` at each release**, for when the API does not answer.
+- On reaching the section, the page asks the GitHub API for the newest files and links straight to them. If it does not answer, Android leads to the latest release page, which never gets old, and iPhone to the file in `index.html`: **update that one at each iPhone release**.
 - iPhone is marked as experimental until it is tested on a real one.
 ## Videos
 Not made yet. Put the YouTube ids in `VIDEOS`, at the top of `site.js`: the player replaces the notice. This will be the first outside content; the footer's "no tracking" must be reviewed then.

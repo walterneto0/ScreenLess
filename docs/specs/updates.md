@@ -22,7 +22,7 @@ The only use of the internet. Requests to GitHub only, to check and to download,
 ## Releasing
 1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`, commit and push.
 2. `./gradlew assembleDebug`
-3. `gh release create v0.3 app/build/outputs/apk/debug/app-debug.apk --generate-notes`
+3. Publish a release with the tag `v` + `versionName`, on `main`, with the APK attached as `ScreenLess-<versionName>.apk`. Not as a pre-release: the app and the website only look at full ones.
 ## Acceptance
 - [x] Newer, equal and older versions; no answer; later
 - [x] The barrier lets the update be installed
