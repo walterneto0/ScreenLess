@@ -13,7 +13,9 @@ The 15 of the app. Order: `?lang=`, the person's choice, the browser, English. E
 - On reaching the section, the page asks the GitHub API for the newest files and links straight to them. If it does not answer, Android leads to the latest release page, which never gets old, and iPhone to the file in `index.html`: **update that one at each iPhone release**.
 - iPhone is marked as experimental until it is tested on a real one.
 ## Videos
-Not made yet. Put the YouTube ids in `VIDEOS`, at the top of `site.js`: the player replaces the notice. This will be the first outside content; the footer's "no tracking" must be reviewed then.
+The Android tutorial, in `video/`, in English, Portuguese and Spanish; every other language gets the English one. `VIDEOS`, at the top of `site.js`, lists the languages of each tutorial. iPhone has none yet, so its notice stays.
+- They are served by the site itself: no outside player, so "no tracking" stays true. Only the cover is downloaded before the person taps play.
+- They come from a separate project (Remotion), already with subtitles. Before adding one, make it lighter: `ffmpeg -i in.mp4 -map_metadata -1 -vf "scale=in_range=pc:out_range=tv,format=yuv420p" -c:v libx264 -preset slow -crf 24 -tune animation -c:a aac -b:a 96k -movflags +faststart out.mp4`. The cover is a frame, as `.webp`. Each new version stays in the history forever, so do not replace them for small changes.
 ## Donations
 By Pix, straight to the owner's account: no company in the middle and no fee added by the site. `PIX` at the top of `site.js` holds the key, a name and a city. All three are public: only a **random key** is accepted, the name is the project's and the city is just "Brasil". While the key is empty, nothing about donations shows.
 - **Where:** its own section, right after the downloads. Only for who seems to be in Brazil, by the time zone, or uses Brazilian Portuguese: the page asks no outside service. `#donate` in the address always shows it. Elsewhere there is no donation yet, because Pix needs a Brazilian account.
@@ -26,6 +28,7 @@ A button in the menu opens the repository's bug form. On phones, where the menu 
 ## Animations
 Every animation plays both ways: scrolling back undoes it, and each demonstration restarts when it returns. The exception is the 24 h block, which stays, on purpose.
 - The phone has two sets of numbers, `wake` (time) and `sleep` (scroll), and one function that draws both. Never animate its elements directly from either: they would fight, and the phone would stay asleep.
+- Full-screen scenes use `lvh`, not `svh`: on phones the browser bar hides while scrolling, and a shorter scene lets the next one show at the bottom.
 - The panels stick, so "in view" is not enough: `panels` counts how much the next one covers.
 ## Pictures
 Eight paintings and photos in `art/`, chosen by the user, with credits in `art/README.md` and on the page (one license requires it). One is drawn on opening and each time the person leaves the section and comes back; the white button brings another. None repeats until all were shown. Only the picture in use is downloaded. A new one needs a line in `PICTURES` and in the credits.

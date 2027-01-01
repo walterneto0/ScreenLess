@@ -1,8 +1,8 @@
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 
-// YouTube ids of the tutorials. Fill them in when the videos exist: the player replaces the notice.
-const VIDEOS = { android: "", iphone: "" };
+// Languages of each tutorial, in video/. The first one serves everybody else; without any, the notice stays.
+const VIDEOS = { android: ["en", "pt", "es"], iphone: [] };
 // The credits are in art/README.md. "dark" asks for dark text, on a light sky.
 const PICTURES = [
   { file: "sierra-nevada", by: "Albert Bierstadt, 1868", at: "60%", page: "https://commons.wikimedia.org/wiki/File:Albert_Bierstadt_-_Among_the_Sierra_Nevada,_California_-_Google_Art_Project.jpg" },
@@ -173,7 +173,7 @@ function demos(said) {
   day.append(...Array.from({ length: 24 }, (_, h) => { const b = document.createElement("b"); b.className = h >= 22 || h < 6 ? "off" : ""; b.style.setProperty("--i", (h + 2) % 24); return b; }));
 
   // A panel taller than the screen is read to its end before the next one covers it
-  const fit = () => $$(".panel").forEach((p) => p.style.setProperty("top", `${Math.min(0, innerHeight - p.offsetHeight)}px`));
+  const fit = () => { const tall = $("#tall").offsetHeight; $$(".panel").forEach((p) => p.style.setProperty("top", `${Math.min(0, tall - p.offsetHeight)}px`)); };
   addEventListener("resize", fit); fit(); document.fonts.ready.then(fit);
 
   $$(".token").forEach((token) => token.onclick = () => {
@@ -248,12 +248,13 @@ function install() {
 
 function videos() {
   $$("[data-video]").forEach((figure) => {
-    const id = VIDEOS[figure.dataset.video];
-    if (!id) return;
-    const frame = document.createElement("iframe");
-    frame.src = `https://www.youtube-nocookie.com/embed/${id}`; frame.loading = "lazy"; frame.allowFullscreen = true;
-    frame.title = $("figcaption", figure).textContent;
-    $(".soon", figure).replaceWith(frame);
+    const name = figure.dataset.video, all = VIDEOS[name];
+    if (!all.length) return;
+    const file = `video/${name}-${all.includes(language) ? language : all[0]}`, video = document.createElement("video");
+    // Nothing but the cover is downloaded before the person asks for it
+    Object.assign(video, { src: `${file}.mp4`, poster: `${file}.webp`, preload: "none", controls: true, playsInline: true, width: 1920, height: 1080 });
+    video.setAttribute("aria-label", $("figcaption", figure).textContent);
+    $(".soon", figure).replaceWith(video);
   });
 }
 
