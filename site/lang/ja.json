@@ -84,5 +84,11 @@
  "footer_title": "さあ、このページを閉じて、まわりを見てみよう。",
  "footer_text": "ScreenLess は無料で、コードは誰でも読め、売り物ではありません。アカウントも広告も追跡もなく、このサイトも同じです。",
  "footer_code": "GitHub のコード",
- "footer_license": "ライセンス"
+ "footer_license": "ライセンス",
+ "give_text": "ScreenLess は無料で、これからも無料です。時間を取り戻せたと感じたら、継続を支援できます。",
+ "give_button": "Pix で寄付する",
+ "give_how": "銀行アプリで Pix を開き、コードを読み取るか貼り付けて、金額を選びます。Pix にはブラジルの銀行口座が必要です。",
+ "give_copy": "Pix コードをコピー",
+ "give_close": "閉じる",
+ "give_copied": "コピーしました。銀行アプリに貼り付けてください。"
 }

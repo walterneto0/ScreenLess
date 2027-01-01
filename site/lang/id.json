@@ -84,5 +84,11 @@
  "footer_title": "Sekarang tutup halaman ini dan lihat sekelilingmu.",
  "footer_text": "ScreenLess gratis, kodenya terbuka untuk dibaca, dan tidak dijual. Tidak ada akun, iklan, atau pelacakan, begitu juga situs ini.",
  "footer_code": "Kode di GitHub",
- "footer_license": "Lisensi"
+ "footer_license": "Lisensi",
+ "give_text": "ScreenLess gratis dan akan tetap gratis. Jika ia mengembalikan waktumu, kamu bisa membantu merawatnya.",
+ "give_button": "Donasi dengan Pix",
+ "give_how": "Di aplikasi bankmu, buka Pix, pindai atau tempel kodenya, lalu pilih jumlahnya. Pix memerlukan rekening bank Brasil.",
+ "give_copy": "Salin kode Pix",
+ "give_close": "Tutup",
+ "give_copied": "Tersalin. Sekarang tempel di aplikasi bankmu."
 }

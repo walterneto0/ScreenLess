@@ -84,5 +84,11 @@
  "footer_title": "Agora feche esta página e olhe em volta.",
  "footer_text": "O ScreenLess é grátis, tem o código aberto para leitura e não está à venda. Não tem conta, anúncios nem rastreamento, e este site também não.",
  "footer_code": "Código no GitHub",
- "footer_license": "Licença"
+ "footer_license": "Licença",
+ "give_text": "O ScreenLess é gratuito e vai continuar assim. Se ele devolveu tempo a você, ajude a mantê-lo.",
+ "give_button": "Doar com Pix",
+ "give_how": "No app do seu banco, abra o Pix, leia o código ou cole-o e escolha o valor. O Pix exige uma conta em um banco do Brasil.",
+ "give_copy": "Copiar código Pix",
+ "give_close": "Fechar",
+ "give_copied": "Copiado. Agora cole no app do seu banco."
 }

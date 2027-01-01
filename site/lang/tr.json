@@ -84,5 +84,11 @@
  "footer_title": "Şimdi bu sayfayı kapat ve etrafına bak.",
  "footer_text": "ScreenLess ücretsizdir, kodu okumaya açıktır ve satılık değildir. Hesap, reklam veya izleme yoktur; bu sitede de yoktur.",
  "footer_code": "GitHub’daki kod",
- "footer_license": "Lisans"
+ "footer_license": "Lisans",
+ "give_text": "ScreenLess ücretsiz ve öyle kalacak. Sana zaman kazandırdıysa yaşamasına yardım edebilirsin.",
+ "give_button": "Pix ile bağış yap",
+ "give_how": "Banka uygulamanda Pix’i aç, kodu tara veya yapıştır ve tutarı seç. Pix için Brezilya’da bir banka hesabı gerekir.",
+ "give_copy": "Pix kodunu kopyala",
+ "give_close": "Kapat",
+ "give_copied": "Kopyalandı. Şimdi banka uygulamana yapıştır."
 }

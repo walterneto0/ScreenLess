@@ -84,5 +84,11 @@
  "footer_title": "现在关上这个页面，看看四周。",
  "footer_text": "ScreenLess 免费，代码公开可读，不出售。没有账号、广告或跟踪，本网站也没有。",
  "footer_code": "GitHub 上的代码",
- "footer_license": "许可证"
+ "footer_license": "许可证",
+ "give_text": "ScreenLess 免费，而且会一直免费。如果它为你找回了时间，你可以帮助它继续下去。",
+ "give_button": "通过 Pix 捐助",
+ "give_how": "在银行应用中打开 Pix，扫描或粘贴代码，然后选择金额。Pix 需要巴西的银行账户。",
+ "give_copy": "复制 Pix 代码",
+ "give_close": "关闭",
+ "give_copied": "已复制。现在粘贴到你的银行应用中。"
 }

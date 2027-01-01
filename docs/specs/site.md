@@ -14,6 +14,11 @@ The 15 of the app. Order: `?lang=`, the person's choice, the browser, English. E
 - iPhone is marked as experimental until it is tested on a real one.
 ## Videos
 Not made yet. Put the YouTube ids in `VIDEOS`, at the top of `site.js`: the player replaces the notice. This will be the first outside content; the footer's "no tracking" must be reviewed then.
+## Donations
+By Pix, straight to the owner's account: no company in the middle and no fee added by the site. Fill `PIX` at the top of `site.js` (key, name, city). While it is empty, nothing about donations shows.
+- Only a **random key** is accepted. All three are public: a phone, email or CPF key would publish personal data.
+- The page builds the "copy and paste" code and draws the QR code itself. The person chooses the amount in the bank app.
+- `vendor/qrcode.js` is only downloaded by who opens the window.
 ## Animations
 Every animation plays both ways: scrolling back undoes it, and each demonstration restarts when it returns. The exception is the 24 h block, which stays, on purpose.
 - The phone has two sets of numbers, `wake` (time) and `sleep` (scroll), and one function that draws both. Never animate its elements directly from either: they would fight, and the phone would stay asleep.
@@ -25,4 +30,5 @@ Eight paintings and photos in `art/`, chosen by the user, with credits in `art/R
 - With reduced motion, nothing moves with the scroll.
 ## Publishing
 `.github/workflows/pages.yml` publishes `site/` at each push to `main` that changes it. Once, in the repository: Settings > Pages > Source > **GitHub Actions**.
+Own address: buy the domain, set it in Settings > Pages > Custom domain, create the DNS records GitHub shows, and turn on Enforce HTTPS. Then replace `walterneto0.github.io/ScreenLess` in `site/index.html`, `README.md` and here. The page's own files use relative paths, so nothing else changes.
 To see it locally: `python3 -m http.server --directory site`.

@@ -196,11 +196,26 @@
 
 <footer>
   <p class="last" data-t="footer_title">Now close this page and look around.</p>
+  <div class="give" id="give" hidden>
+    <p data-t="give_text">ScreenLess is free and will stay free. If it gave you time back, you can help keep it going.</p>
+    <button class="button main" type="button" data-t="give_button">Donate with Pix</button>
+  </div>
   <div class="footer-line">
     <p data-t="footer_text">ScreenLess is free, open to read and not for sale. It has no account, ads or analytics, and neither does this site.</p>
     <p><a href="https://github.com/walterneto0/ScreenLess" data-t="footer_code">Code on GitHub</a> <a href="https://github.com/walterneto0/ScreenLess/blob/main/LICENSE.md" data-t="footer_license">License</a></p>
   </div>
 </footer>
+
+<dialog id="pix" aria-labelledby="pix-title">
+  <h2 id="pix-title" data-t="give_button">Donate with Pix</h2>
+  <p data-t="give_how">In your bank app, open Pix, scan the code or paste it, and choose the amount. Pix needs a Brazilian bank account.</p>
+  <div id="pix-code" role="img" aria-label="Pix QR code"></div>
+  <p class="to" id="pix-name" dir="ltr"></p>
+  <button class="button main" type="button" id="pix-copy" data-t="give_copy">Copy the Pix code</button>
+  <textarea id="pix-text" readonly rows="6" dir="ltr" aria-label="Pix"></textarea>
+  <p class="said" role="status" id="pix-said"></p>
+  <form method="dialog"><button class="button" data-t="give_close">Close</button></form>
+</dialog>
 
 <svg class="hidden" aria-hidden="true">
   <symbol id="i-android" viewBox="0 0 24 24"><path d="M4 17a8 8 0 0 1 16 0zM7.5 9.8 5.7 6.7M16.5 9.8l1.8-3.1M9 14h.01M15 14h.01"/></symbol>

@@ -14,10 +14,15 @@ const PICTURES = [
   { file: "layers-of-light", by: "Fabrizio Lunardi, 2016", at: "60%", page: "https://commons.wikimedia.org/wiki/File:Layers_Of_Light_(182268107).jpeg" },
   { file: "pico-dos-marins", by: "Marcos Felipe Faria Terra Siqueira, 2015 (CC BY-SA 4.0)", at: "62%", page: "https://commons.wikimedia.org/wiki/File:Nascer_do_sol_no_Pico_dos_Marins.jpg" },
 ];
+// Donations. While the key is empty, nothing about them shows. Only a random key is accepted:
+// it is public, and a phone, email or CPF key would publish personal data.
+const PIX = { key: "", name: "", city: "" };
+
 const SAID = {
   block_done: "Blocked. Look for the cancel button: there is none.",
   unlock_left: "One left today",
   unlock_none: "No unlocks left today",
+  give_copied: "Copied. Now paste it in your bank app.",
 };
 
 async function start() {
@@ -32,7 +37,7 @@ async function start() {
     document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
   }
   document.documentElement.classList.remove("waiting");
-  pictures(); picker(); year(); demos(said); install(); videos(); downloads();
+  pictures(); picker(); year(); demos(said); install(); videos(); downloads(); donations(said);
   await document.fonts.ready;
   if (window.gsap) motion();
 }
@@ -245,6 +250,48 @@ function videos() {
     frame.title = $("figcaption", figure).textContent;
     $(".soon", figure).replaceWith(frame);
   });
+}
+
+/** The "copy and paste" code of the Central Bank's manual: id, length and value of each field, then a checksum. */
+function pixCode({ key, name, city }) {
+  const field = (id, value) => id + String(value.length).padStart(2, "0") + value;
+  // Banks only accept plain letters here
+  const plain = (text, size) => text.normalize("NFD").replace(/[^A-Za-z0-9 ]/g, "").slice(0, size).trim().toUpperCase();
+  const code = field("00", "01") + field("26", field("00", "br.gov.bcb.pix") + field("01", key.toLowerCase())) + field("52", "0000") +
+    field("53", "986") + field("58", "BR") + field("59", plain(name, 25)) + field("60", plain(city, 15)) + field("62", field("05", "***")) + "6304";
+  let sum = 0xffff;
+  for (const letter of code) {
+    sum ^= letter.charCodeAt(0) << 8;
+    for (let i = 0; i < 8; i++) sum = (sum & 0x8000 ? (sum << 1) ^ 0x1021 : sum << 1) & 0xffff;
+  }
+  return code + sum.toString(16).toUpperCase().padStart(4, "0");
+}
+
+function donations(said) {
+  if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(PIX.key) || !PIX.name || !PIX.city) return;
+  const box = $("#pix"), text = $("#pix-text"), code = pixCode(PIX);
+  text.value = code; $("#pix-name").textContent = PIX.name;
+  $("#give").hidden = false;
+  const draw = () => {
+    if ($("#pix-code svg")) return;
+    const qr = qrcode(0, "M"); qr.addData(code); qr.make();
+    $("#pix-code").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
+  };
+  $("#give button").addEventListener("click", () => {
+    $("#pix-said").textContent = "";
+    box.showModal();
+    if (window.qrcode) return draw();
+    // Only downloaded by who opens it
+    const script = document.createElement("script"); script.src = "vendor/qrcode.js"; script.onload = draw;
+    document.head.append(script);
+  });
+  $("#pix-copy").addEventListener("click", async () => {
+    let copied = true;
+    // Refused by the browser: tries the old way, which at least leaves the text selected
+    try { await navigator.clipboard.writeText(code); } catch { text.select(); copied = document.execCommand("copy"); }
+    $("#pix-said").textContent = copied ? said.give_copied : "";
+  });
+  box.addEventListener("click", (e) => { if (e.target === box) box.close(); });
 }
 
 // The links in the page already work; this only points them to newer versions.

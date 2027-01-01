@@ -240,6 +240,18 @@ figcaption { margin-top: 10px; font-size: .9375rem; color: var(--soft); }
 footer { padding: clamp(80px, 12vw, 180px) var(--side) 40px; background: var(--ink); color: var(--light); --focus: var(--green); }
 .last { max-width: 14ch; font-size: clamp(2.75rem, 8vw, 7rem); font-weight: 800; font-stretch: 80%; line-height: 1; letter-spacing: -.025em; text-wrap: balance; }
 :is([lang=ar], [lang=hi], [lang=bn], [lang=ja], [lang=ko], [lang=zh-Hans]) .last { letter-spacing: 0; line-height: 1.25; }
+.give { max-width: 34rem; margin-top: clamp(40px, 5vw, 64px); }
+.give p { margin-bottom: 24px; font-size: 1.1875rem; }
+#pix { width: min(26rem, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 28px; border: 0; border-radius: 28px; background: var(--light); color: var(--ink); }
+#pix::backdrop { background: rgb(11 15 11 / .7); }
+#pix h2 { font-size: 1.75rem; line-height: 1.15; }
+#pix > p { margin-top: 12px; color: var(--soft); }
+#pix-code { width: min(240px, 100%); aspect-ratio: 1; margin: 20px auto 0; border-radius: 16px; overflow: hidden; background: #fff; }
+#pix-code svg { display: block; width: 100%; height: 100%; }
+#pix .to { text-align: center; font-weight: 600; color: var(--ink); }
+#pix .button { width: 100%; margin-top: 16px; }
+#pix .button:hover { background: var(--ink); border-color: var(--ink); color: var(--light); }
+#pix textarea { display: block; width: 100%; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--soft); font: .8125rem/1.4 monospace; resize: none; word-break: break-all; }
 .footer-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px 48px; margin-top: clamp(64px, 9vw, 120px); font-size: .9375rem; color: #b5c0b2; }
 .footer-line p:first-child { max-width: 34rem; }
 .footer-line a { margin-inline-end: 20px; padding-block: 12px; }
