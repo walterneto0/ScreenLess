@@ -1,5 +1,5 @@
 # Website
-`site/`, served by GitHub Pages at <https://walterneto0.github.io/ScreenLess/>. Plain HTML, CSS and JavaScript, with no build step, analytics or outside files.
+`site/`, served by GitHub Pages at <https://screenless-app.github.io/>. Plain HTML, CSS and JavaScript, with no build step, analytics or outside files.
 ## Story
 From the screen to the light: a lit phone in the dark, whose eyes follow the pointer, falls asleep as the person scrolls, and the page opens to a landscape in daylight. Then: what the hours cost in a year, what the app does, why it exists, how to install.
 - **Purpose:** the opening speaks to anyone; its own section says that ScreenLess exists to do everything for God, with self-control.
@@ -29,6 +29,5 @@ Eight paintings and photos in `art/`, chosen by the user, with credits in `art/R
 - Without JavaScript, the page is in English, still, with every step open.
 - With reduced motion, nothing moves with the scroll.
 ## Publishing
-`.github/workflows/pages.yml` publishes `site/` at each push to `main` that changes it. Once, in the repository: Settings > Pages > Source > **GitHub Actions**.
-Own address: buy the domain, set it in Settings > Pages > Custom domain, create the DNS records GitHub shows, and turn on Enforce HTTPS. Then replace `walterneto0.github.io/ScreenLess` in `site/index.html`, `README.md` and here. The page's own files use relative paths, so nothing else changes.
+Address: it is free, from a GitHub organization named `screenless-app`. Its repository `screenless-app.github.io` holds a copy of `site/` at the root, and GitHub publishes its `main` branch by itself. Edit only `site/` here, then publish with `git push git@github.com:screenless-app/screenless-app.github.io.git $(git subtree split -P site):main`. The app and its releases stay in this repository.
 To see it locally: `python3 -m http.server --directory site`.
