@@ -90,5 +90,15 @@
  "give_how": "En la app de tu banco, abre Pix, escanea el código o pégalo y elige el importe. Pix requiere una cuenta bancaria brasileña.",
  "give_copy": "Copiar el código Pix",
  "give_close": "Cerrar",
- "give_copied": "Copiado. Ahora pégalo en la app de tu banco."
+ "give_copied": "Copiado. Ahora pégalo en la app de tu banco.",
+ "nav_report": "Informar de un error",
+ "give_title": "Ayuda a mantenerlo.",
+ "give_who": "¿Cómo quieres donar?",
+ "give_anon": "Anónimo",
+ "give_named": "Con mi nombre",
+ "give_privacy": "Tu nombre no va en el mensaje. Aun así, Pix siempre muestra el nombre del titular de la cuenta a quien recibe.",
+ "give_name": "Tu nombre",
+ "give_message": "Mensaje (opcional)",
+ "give_room": "Va junto con el Pix, sin acentos ni emojis. Algunos bancos no lo muestran.",
+ "give_long": "El mensaje es demasiado largo. Acórtalo un poco."
 }

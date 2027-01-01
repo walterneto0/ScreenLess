@@ -90,5 +90,15 @@
  "give_how": "Di aplikasi bankmu, buka Pix, pindai atau tempel kodenya, lalu pilih jumlahnya. Pix memerlukan rekening bank Brasil.",
  "give_copy": "Salin kode Pix",
  "give_close": "Tutup",
- "give_copied": "Tersalin. Sekarang tempel di aplikasi bankmu."
+ "give_copied": "Tersalin. Sekarang tempel di aplikasi bankmu.",
+ "nav_report": "Laporkan bug",
+ "give_title": "Bantu merawatnya.",
+ "give_who": "Bagaimana kamu ingin berdonasi?",
+ "give_anon": "Anonim",
+ "give_named": "Dengan namaku",
+ "give_privacy": "Namamu tidak ikut dalam pesan. Meski begitu, Pix selalu menampilkan nama pemilik rekening kepada penerima.",
+ "give_name": "Namamu",
+ "give_message": "Pesan (opsional)",
+ "give_room": "Terkirim bersama Pix, tanpa aksen atau emoji. Sebagian bank tidak menampilkannya.",
+ "give_long": "Pesannya terlalu panjang. Persingkat sedikit."
 }

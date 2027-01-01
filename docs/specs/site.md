@@ -15,10 +15,14 @@ The 15 of the app. Order: `?lang=`, the person's choice, the browser, English. E
 ## Videos
 Not made yet. Put the YouTube ids in `VIDEOS`, at the top of `site.js`: the player replaces the notice. This will be the first outside content; the footer's "no tracking" must be reviewed then.
 ## Donations
-By Pix, straight to the owner's account: no company in the middle and no fee added by the site. Fill `PIX` at the top of `site.js` (key, name, city). While it is empty, nothing about donations shows.
-- Only a **random key** is accepted. All three are public: a phone, email or CPF key would publish personal data.
-- The page builds the "copy and paste" code and draws the QR code itself. The person chooses the amount in the bank app.
+By Pix, straight to the owner's account: no company in the middle and no fee added by the site. `PIX` at the top of `site.js` holds the key, a name and a city. All three are public: only a **random key** is accepted, the name is the project's and the city is just "Brasil". While the key is empty, nothing about donations shows.
+- **Where:** its own section, right after the downloads. Only for who seems to be in Brazil, by the time zone, or uses Brazilian Portuguese: the page asks no outside service. `#donate` in the address always shows it. Elsewhere there is no donation yet, because Pix needs a Brazilian account.
+- **Anonymous or with a name:** it only decides whether the name goes in the message. Pix always shows the payer's name to who receives, and the page says so.
+- **Message:** goes inside the code (field 26-02), which has room for 37 characters after the key, name included. Accents and emoji are removed, because banks may refuse them; the window shows the message as it will be sent. Some banks do not show it.
+- The page builds the "copy and paste" code and draws the QR code itself, and sends nothing anywhere. The person chooses the amount in the bank app. The bank shows the account owner's real name to the payer: no site can hide that.
 - `vendor/qrcode.js` is only downloaded by who opens the window.
+## Reporting errors
+A button in the menu opens the repository's bug form. On phones, where the menu is hidden, it stays as an icon.
 ## Animations
 Every animation plays both ways: scrolling back undoes it, and each demonstration restarts when it returns. The exception is the 24 h block, which stays, on purpose.
 - The phone has two sets of numbers, `wake` (time) and `sleep` (scroll), and one function that draws both. Never animate its elements directly from either: they would fight, and the phone would stay asleep.

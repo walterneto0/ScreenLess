@@ -90,5 +90,15 @@
  "give_how": "Banka uygulamanda Pix’i aç, kodu tara veya yapıştır ve tutarı seç. Pix için Brezilya’da bir banka hesabı gerekir.",
  "give_copy": "Pix kodunu kopyala",
  "give_close": "Kapat",
- "give_copied": "Kopyalandı. Şimdi banka uygulamana yapıştır."
+ "give_copied": "Kopyalandı. Şimdi banka uygulamana yapıştır.",
+ "nav_report": "Hata bildir",
+ "give_title": "Yaşamasına yardım et.",
+ "give_who": "Nasıl bağış yapmak istersin?",
+ "give_anon": "Anonim",
+ "give_named": "Adımla",
+ "give_privacy": "Adın mesajda yer almaz. Yine de Pix, hesap sahibinin adını alıcıya her zaman gösterir.",
+ "give_name": "Adın",
+ "give_message": "Mesaj (isteğe bağlı)",
+ "give_room": "Pix ile birlikte, aksan ve emoji olmadan gider. Bazı bankalar göstermez.",
+ "give_long": "Mesaj çok uzun. Biraz kısalt."
 }

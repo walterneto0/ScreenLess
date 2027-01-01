@@ -90,5 +90,15 @@
  "give_how": "No app do seu banco, abra o Pix, leia o código ou cole-o e escolha o valor. O Pix exige uma conta em um banco do Brasil.",
  "give_copy": "Copiar código Pix",
  "give_close": "Fechar",
- "give_copied": "Copiado. Agora cole no app do seu banco."
+ "give_copied": "Copiado. Agora cole no app do seu banco.",
+ "nav_report": "Reportar erro",
+ "give_title": "Ajude a manter o projeto.",
+ "give_who": "Como você quer doar?",
+ "give_anon": "Anônimo",
+ "give_named": "Com meu nome",
+ "give_privacy": "Seu nome fica fora da mensagem. Mesmo assim, o Pix sempre mostra o nome do titular da conta a quem recebe.",
+ "give_name": "Seu nome",
+ "give_message": "Mensagem (opcional)",
+ "give_room": "Vai junto com o Pix, sem acentos nem emojis. Alguns bancos não a mostram.",
+ "give_long": "A mensagem está longa demais. Encurte um pouco."
 }

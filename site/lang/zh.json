@@ -90,5 +90,15 @@
  "give_how": "在银行应用中打开 Pix，扫描或粘贴代码，然后选择金额。Pix 需要巴西的银行账户。",
  "give_copy": "复制 Pix 代码",
  "give_close": "关闭",
- "give_copied": "已复制。现在粘贴到你的银行应用中。"
+ "give_copied": "已复制。现在粘贴到你的银行应用中。",
+ "nav_report": "报告错误",
+ "give_title": "帮助它继续下去。",
+ "give_who": "你想如何捐助？",
+ "give_anon": "匿名",
+ "give_named": "留下名字",
+ "give_privacy": "你的名字不会出现在留言中。但 Pix 始终会向收款人显示账户持有人的姓名。",
+ "give_name": "你的名字",
+ "give_message": "留言（可选）",
+ "give_room": "随 Pix 一起发送，仅限拉丁字母，不含表情符号。有些银行不会显示。",
+ "give_long": "留言太长，请缩短一些。"
 }

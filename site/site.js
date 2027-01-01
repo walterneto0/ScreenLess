@@ -16,13 +16,16 @@ const PICTURES = [
 ];
 // Donations. While the key is empty, nothing about them shows. Only a random key is accepted:
 // it is public, and a phone, email or CPF key would publish personal data.
-const PIX = { key: "", name: "", city: "" };
+const PIX = { key: "9f0ccc6c-b927-4ea0-80c0-68f2fa8eb543", name: "ScreenLess", city: "Brasil" };
+const PIX_ROOM = 37; // what is left for the message in its field, after the key
+const BRAZIL = /^(Brazil\/.+|America\/(Sao_Paulo|Noronha|Belem|Fortaleza|Recife|Araguaina|Maceio|Bahia|Campo_Grande|Cuiaba|Santarem|Porto_Velho|Boa_Vista|Manaus|Eirunepe|Rio_Branco|Porto_Acre))$/;
 
 const SAID = {
   block_done: "Blocked. Look for the cancel button: there is none.",
   unlock_left: "One left today",
   unlock_none: "No unlocks left today",
   give_copied: "Copied. Now paste it in your bank app.",
+  give_long: "The message is too long. Shorten it a little.",
 };
 
 async function start() {
@@ -253,11 +256,11 @@ function videos() {
 }
 
 /** The "copy and paste" code of the Central Bank's manual: id, length and value of each field, then a checksum. */
-function pixCode({ key, name, city }) {
+function pixCode({ key, name, city }, message = "") {
   const field = (id, value) => id + String(value.length).padStart(2, "0") + value;
   // Banks only accept plain letters here
   const plain = (text, size) => text.normalize("NFD").replace(/[^A-Za-z0-9 ]/g, "").slice(0, size).trim().toUpperCase();
-  const code = field("00", "01") + field("26", field("00", "br.gov.bcb.pix") + field("01", key.toLowerCase())) + field("52", "0000") +
+  const code = field("00", "01") + field("26", field("00", "br.gov.bcb.pix") + field("01", key.toLowerCase()) + (message && field("02", message))) + field("52", "0000") +
     field("53", "986") + field("58", "BR") + field("59", plain(name, 25)) + field("60", plain(city, 15)) + field("62", field("05", "***")) + "6304";
   let sum = 0xffff;
   for (const letter of code) {
@@ -269,17 +272,44 @@ function pixCode({ key, name, city }) {
 
 function donations(said) {
   if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(PIX.key) || !PIX.name || !PIX.city) return;
-  const box = $("#pix"), text = $("#pix-text"), code = pixCode(PIX);
-  text.value = code; $("#pix-name").textContent = PIX.name;
-  $("#give").hidden = false;
+  // Guessed by the phone itself, without asking any service where the person is
+  const asked = location.hash === "#donate";
+  const brazil = BRAZIL.test(Intl.DateTimeFormat().resolvedOptions().timeZone) || navigator.languages.some((l) => /^pt-BR$/i.test(l));
+  if (!brazil && !asked) return;
+  $("#donate").hidden = false;
+  if (asked) $("#donate").scrollIntoView();
+
+  const box = $("#pix"), text = $("#pix-text"), form = $("#give"), name = $("#give-name"), message = $("#give-message"), count = $("#give-count"), wrong = $("#give-wrong");
+  const plain = (value) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[‘’]/g, "'").replace(/[^A-Za-z0-9 .,!?:'-]+/g, " ").replace(/\s+/g, " ").trim();
+  const sender = () => (form.elements.who.value ? plain(name.value) : "");
+  const room = () => PIX_ROOM - (sender() ? sender().length + 2 : 0);
+  const check = () => {
+    const used = plain(message.value).length;
+    count.textContent = `${used}/${room()}`;
+    if (used <= room()) wrong.textContent = "";
+    return used <= room();
+  };
+  const choose = () => {
+    const named = Boolean(form.elements.who.value);
+    $("#give-name-box").hidden = !named; $("#give-privacy").hidden = named; name.required = named;
+    check();
+    if (window.ScrollTrigger) ScrollTrigger.refresh();
+  };
+  form.addEventListener("input", check); form.addEventListener("change", choose); choose();
+  // One line only, as in the bank app
+  message.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
+
   const draw = () => {
-    if ($("#pix-code svg")) return;
-    const qr = qrcode(0, "M"); qr.addData(code); qr.make();
+    const qr = qrcode(0, "M"); qr.addData(text.value); qr.make();
     $("#pix-code").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
   };
-  $("#give button").addEventListener("click", () => {
-    $("#pix-said").textContent = "";
-    box.showModal();
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!check()) { wrong.textContent = said.give_long; message.focus(); return; }
+    const note = [sender(), plain(message.value)].filter(Boolean).join(": ");
+    text.value = pixCode(PIX, note);
+    $("#pix-name").textContent = PIX.name; $("#pix-note").textContent = note; $("#pix-said").textContent = ""; $("#pix-code").replaceChildren();
+    box.showModal(); box.scrollTop = 0;
     if (window.qrcode) return draw();
     // Only downloaded by who opens it
     const script = document.createElement("script"); script.src = "vendor/qrcode.js"; script.onload = draw;
@@ -288,7 +318,7 @@ function donations(said) {
   $("#pix-copy").addEventListener("click", async () => {
     let copied = true;
     // Refused by the browser: tries the old way, which at least leaves the text selected
-    try { await navigator.clipboard.writeText(code); } catch { text.select(); copied = document.execCommand("copy"); }
+    try { await navigator.clipboard.writeText(text.value); } catch { text.select(); copied = document.execCommand("copy"); }
     $("#pix-said").textContent = copied ? said.give_copied : "";
   });
   box.addEventListener("click", (e) => { if (e.target === box) box.close(); });

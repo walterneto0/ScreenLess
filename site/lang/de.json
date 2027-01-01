@@ -90,5 +90,15 @@
  "give_how": "Öffne in deiner Bank-App Pix, scanne den Code oder füge ihn ein und wähle den Betrag. Pix erfordert ein brasilianisches Bankkonto.",
  "give_copy": "Pix-Code kopieren",
  "give_close": "Schließen",
- "give_copied": "Kopiert. Füge ihn jetzt in deiner Bank-App ein."
+ "give_copied": "Kopiert. Füge ihn jetzt in deiner Bank-App ein.",
+ "nav_report": "Fehler melden",
+ "give_title": "Hilf, es zu erhalten.",
+ "give_who": "Wie möchtest du spenden?",
+ "give_anon": "Anonym",
+ "give_named": "Mit meinem Namen",
+ "give_privacy": "Dein Name steht nicht in der Nachricht. Trotzdem zeigt Pix der empfangenden Person immer den Namen des Kontoinhabers.",
+ "give_name": "Dein Name",
+ "give_message": "Nachricht (optional)",
+ "give_room": "Sie geht mit der Pix-Zahlung mit, ohne Akzente und Emojis. Manche Banken zeigen sie nicht an.",
+ "give_long": "Die Nachricht ist zu lang. Kürze sie ein wenig."
 }

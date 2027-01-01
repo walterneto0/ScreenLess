@@ -32,6 +32,7 @@
     <a href="#how" data-t="nav_how">How it works</a>
     <a href="#why" data-t="nav_why">Why</a>
     <a href="#install" data-t="nav_install">Install</a>
+    <a class="report" href="https://github.com/walterneto0/ScreenLess/issues/new?template=bug_report.yml"><svg aria-hidden="true"><use href="#i-bug"/></svg><span data-t="nav_report">Report a bug</span></a>
   </nav>
   <label class="language"><span class="hidden" data-t="language">Language</span><select id="language"></select></label>
 </header>
@@ -193,14 +194,38 @@
       </ol>
     </div>
   </section>
+
+  <section id="donate" class="donate" aria-labelledby="donate-title" hidden>
+    <div>
+      <h2 id="donate-title" data-t="give_title">Help keep it going.</h2>
+      <p class="need" data-t="give_text">ScreenLess is free and will stay free. If it gave you time back, you can help keep it going.</p>
+    </div>
+    <form id="give">
+      <fieldset>
+        <legend data-t="give_who">How do you want to donate?</legend>
+        <div class="choice">
+          <label><input type="radio" name="who" value="" checked><span data-t="give_anon">Anonymously</span></label>
+          <label><input type="radio" name="who" value="name"><span data-t="give_named">With my name</span></label>
+        </div>
+      </fieldset>
+      <p class="small" id="give-privacy" data-t="give_privacy">Your name stays out of the message. Even so, Pix always shows the account holder’s name to the person who receives it.</p>
+      <div id="give-name-box" hidden>
+        <label for="give-name" data-t="give_name">Your name</label>
+        <input id="give-name" maxlength="20" autocomplete="name">
+      </div>
+      <div>
+        <div class="label-line"><label for="give-message" data-t="give_message">Message (optional)</label><output id="give-count" for="give-message give-name" dir="ltr"></output></div>
+        <textarea id="give-message" rows="2" aria-describedby="give-room"></textarea>
+        <p class="small" id="give-room" data-t="give_room">It goes with the Pix, without accents or emoji. Some banks do not show it.</p>
+        <p class="wrong" id="give-wrong" role="status"></p>
+      </div>
+      <button class="button main big" data-t="give_button">Donate with Pix</button>
+    </form>
+  </section>
 </main>
 
 <footer>
   <p class="last" data-t="footer_title">Now close this page and look around.</p>
-  <div class="give" id="give" hidden>
-    <p data-t="give_text">ScreenLess is free and will stay free. If it gave you time back, you can help keep it going.</p>
-    <button class="button main" type="button" data-t="give_button">Donate with Pix</button>
-  </div>
   <div class="footer-line">
     <p data-t="footer_text">ScreenLess is free, open to read and not for sale. It has no account, ads or analytics, and neither does this site.</p>
     <p><a href="https://github.com/walterneto0/ScreenLess" data-t="footer_code">Code on GitHub</a> <a href="https://github.com/walterneto0/ScreenLess/blob/main/LICENSE.md" data-t="footer_license">License</a></p>
@@ -212,6 +237,7 @@
   <p data-t="give_how">In your bank app, open Pix, scan the code or paste it, and choose the amount. Pix needs a Brazilian bank account.</p>
   <div id="pix-code" role="img" aria-label="Pix QR code"></div>
   <p class="to" id="pix-name" dir="ltr"></p>
+  <p class="to note" id="pix-note" dir="auto"></p>
   <button class="button main" type="button" id="pix-copy" data-t="give_copy">Copy the Pix code</button>
   <textarea id="pix-text" readonly rows="6" dir="ltr" aria-label="Pix"></textarea>
   <p class="said" role="status" id="pix-said"></p>
@@ -223,6 +249,7 @@
   <symbol id="i-iphone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 5h3"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m-5-4.5 5 5 5-5M5 20h14"/></symbol>
   <symbol id="i-swap" viewBox="0 0 24 24"><path d="M19.5 9A8 8 0 0 0 5.2 7.6L4 9m0-4.5V9h4.5M4.5 15a8 8 0 0 0 14.3 1.4L20 15m0 4.5V15h-4.5"/></symbol>
+  <symbol id="i-bug" viewBox="0 0 24 24"><path d="M8 9.5h8V14a4 4 0 0 1-8 0zM9 9.5V8a3 3 0 0 1 6 0v1.5M12 12v6M8 11 4.5 9M16 11l3.5-2M8 14H4M16 14h4M8.8 16.5 5.5 19M15.2 16.5l3.3 2.5"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
 </svg>
 <script src="vendor/gsap.min.js" defer></script>
