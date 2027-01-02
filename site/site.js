@@ -280,6 +280,8 @@ function donations(said) {
   const brazil = BRAZIL.test(Intl.DateTimeFormat().resolvedOptions().timeZone) || navigator.languages.some((l) => /^pt-BR$/i.test(l));
   if (!brazil && !asked) return;
   $("#donate").hidden = false;
+  const arrow = $("#to-donate");
+  arrow.hidden = false; inView(arrow, (on) => arrow.classList.toggle("on", on));
 
   const box = $("#pix"), text = $("#pix-text"), form = $("#give"), name = $("#give-name"), message = $("#give-message"), count = $("#give-count"), wrong = $("#give-wrong");
   const plain = (value) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[‘’]/g, "'").replace(/[^A-Za-z0-9 .,!?:'-]+/g, " ").replace(/\s+/g, " ").trim();
@@ -374,8 +376,24 @@ function motion() {
     };
     addEventListener("pointermove", look, { passive: true });
 
+    // Who stays still at the opening sees the phone look down at the arrow and dip, once. The page itself never
+    // scrolls alone. It moves the drawing inside .phone, because the scroll already moves .phone.
+    const more = $("#more");
+    gsap.from(more, { opacity: 0, duration: 0.6, delay: 1.2 });
+    const nudge = gsap.timeline({ delay: 4, onStart: () => pupils.forEach(([px, py]) => { px(0); py(18); }), onComplete: () => pupils.forEach(([, py]) => py(0)) })
+      .to(".phone svg", { y: 22, duration: 0.45, ease: "power2.inOut", repeat: 3, yoyo: true }, 0.35)
+      .to(more, { y: 8, duration: 0.45, ease: "power2.inOut", repeat: 3, yoyo: true }, 0.35);
+    const calm = () => {
+      removeEventListener("scroll", calm); removeEventListener("pointerdown", calm); removeEventListener("keydown", calm);
+      if (nudge.progress() === 1) return;
+      if (nudge.time() > 0) pupils.forEach(([, py]) => py(0));
+      nudge.kill(); gsap.to([".phone svg", more], { y: 0, duration: 0.3 });
+    };
+    if (scrollY > 0) calm();
+    addEventListener("scroll", calm, { passive: true }); addEventListener("pointerdown", calm, { passive: true }); addEventListener("keydown", calm);
+
     // Lifting the eyes: the phone falls asleep and goes down, and the picture appears behind it.
-    gsap.timeline({ defaults: { ease: "none" }, onUpdate: () => { draw(); away(); }, scrollTrigger: { trigger: ".scene", start: "top top", end: "+=220%", pin: true, scrub: 0.6 } })
+    const lift = gsap.timeline({ defaults: { ease: "none" }, onUpdate: () => { draw(); away(); }, scrollTrigger: { trigger: ".scene", start: "top top", end: "+=220%", pin: true, scrub: 0.6 } })
       .to(sleep, { words: 1, duration: 0.8 }, 0.2)
       .to(sleep, { eyes: 1, duration: 0.6, ease: "power2.in" }, 0.5)
       .to(sleep, { light: 1, duration: 0.5 }, 1.1)
@@ -386,6 +404,12 @@ function motion() {
       .from(".dawn-copy h2", { opacity: 0, fontVariationSettings: '"wdth" 75', duration: 1.2 }, 2.9)
       .from(".dawn-copy p", { opacity: 0, y: 24, duration: 0.8 }, 3.5)
       .to({}, { duration: 0.8 });
+    // The picture is ready only at the end of the scene, where a plain link would not stop
+    more.onclick = (e) => {
+      e.preventDefault();
+      const { end } = lift.scrollTrigger;
+      if (scrollY < end - innerHeight / 2) scrollTo({ top: end }); else $("#year").scrollIntoView();
+    };
 
     // The Psalm is read word by word
     const psalm = $("#psalm"), text = psalm.textContent;
@@ -395,7 +419,7 @@ function motion() {
     psalm.replaceChildren(...pieces.map((w) => { const s = document.createElement("span"); s.textContent = w; return s; }));
     gsap.fromTo("#psalm span", { opacity: 0.18 }, { opacity: 1, stagger: 0.1, ease: "none", scrollTrigger: { trigger: psalm, start: "top 78%", end: "bottom 45%", scrub: 0.4 } });
 
-    return () => { root.classList.remove("motion"); removeEventListener("pointermove", look); psalm.textContent = text; };
+    return () => { root.classList.remove("motion"); calm(); more.onclick = null; removeEventListener("pointermove", look); psalm.textContent = text; };
   });
 }
 

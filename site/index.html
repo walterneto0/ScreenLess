@@ -20,8 +20,8 @@
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preload" href="fonts/mona-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=3">
-<script src="language.js?v=3"></script>
+<link rel="stylesheet" href="style.css?v=4">
+<script src="language.js?v=4"></script>
 </head>
 <body>
 <a class="skip" href="#install" data-t="skip">Skip to installation</a>
@@ -39,7 +39,7 @@
 
 <main id="top">
   <section class="scene">
-    <div class="dawn">
+    <div class="dawn" id="dawn">
       <div class="picture" id="picture"><noscript><img src="art/sierra-nevada.webp" alt=""></noscript></div>
       <div class="dawn-copy">
         <h2 data-t="dawn_title">Life is happening off the screen.</h2>
@@ -74,9 +74,10 @@
         </svg>
       </div>
     </div>
+    <a class="more" id="more" href="#dawn"><span class="hidden" data-t="more">See what is below</span><svg aria-hidden="true"><use href="#i-more"/></svg></a>
   </section>
 
-  <section class="year" aria-labelledby="year-title">
+  <section class="year" id="year" aria-labelledby="year-title">
     <div class="year-copy">
       <h2 id="year-title" data-t="year_title">How much of your year stays on the screen?</h2>
       <label for="hours" data-t="year_label">Hours a day on the phone</label>
@@ -165,14 +166,15 @@
       <div class="start">
         <p class="need" data-t="a_need">Android 11 or later. It takes about five minutes, on the phone alone.</p>
         <a class="button main big" data-file="android" href="https://github.com/walterneto0/ScreenLess/releases/latest"><svg><use href="#i-down"/></svg><span data-t="a_download">Download for Android</span></a>
-        <figure class="video" data-video="android"><div class="soon"><svg><use href="#i-play"/></svg><p data-t="video_soon">The video tutorial is coming. Until then, the steps here cover everything.</p></div><figcaption data-t="a_video">Video: installing on Android</figcaption></figure>
+        <figure class="video" data-video="android"><div class="soon"><svg><use href="#i-play"/></svg><p data-t="video_soon">The video tutorial is coming. Until then, the steps here cover everything.</p></div><figcaption data-t="a_video">Video: installing on Android. It shows version 0.5, whose setup screens were different.</figcaption></figure>
       </div>
       <ol class="steps">
         <li><h3 data-t="a1">Download the app</h3><div><p data-t="a1_text">Tap the download button on your phone. If the browser asks, confirm that you want to keep the file.</p></div></li>
-        <li><h3 data-t="a2">Open the file and allow the installation</h3><div><p data-t="a2_text">ScreenLess is not in the Play Store, so Android asks you to allow apps from this browser. Allow it, go back and tap Install.</p></div></li>
-        <li><h3 data-t="a3">Turn on Accessibility</h3><div><p data-t="a3_text">Open ScreenLess. Under “Needs setup”, tap Accessibility and turn ScreenLess on. That is how it knows which app opened. What it reads never leaves the phone.</p></div></li>
-        <li><h3 data-t="a4">Did Android refuse? Allow restricted settings</h3><div><p data-t="a4_text">On Android 13 or later this is common. In ScreenLess, tap Restricted settings, open the ⋮ menu and choose “Allow restricted settings”. Then repeat the previous step.</p></div></li>
-        <li><h3 data-t="a5">Finish the setup</h3><div><p data-t="a5_text">Turn on whatever is still under “Needs setup”. Device admin is what makes uninstalling take a request and 24 hours. Read how to get out before turning it on.</p><p><a href="https://github.com/walterneto0/ScreenLess/blob/main/docs/specs/uninstall-barrier.md" data-t="a5_link">How to get out of the barrier</a></p></div></li>
+        <li><h3 data-t="a2">Open the file and allow the installation</h3><div><p data-t="a2_text">ScreenLess is not in the Play Store, so Android asks you to allow apps from this browser. Allow it, go back and tap Install.</p><p data-t="a2_more">In some countries, Google Play Protect blocks apps from outside the store that ask for accessibility, as ScreenLess does. The file is not broken. We do not advise turning that protection off: use “Report a bug” to tell us it happened.</p></div></li>
+        <li><h3 data-t="a3">Follow the setup in the app</h3><div><p data-t="a3_text">Open ScreenLess. It asks for one permission per screen, says what it is for and opens the right place. The app opens after the last one. What it reads never leaves the phone.</p></div></li>
+        <li><h3 data-t="a4">Did Android refuse? Allow restricted settings</h3><div><p data-t="a4_text">This is common for apps from outside the store. Go back to ScreenLess: it shows where the option is on your phone and opens the page. Then try the permission again.</p></div></li>
+        <li><h3 data-t="a_restart">Use a Wi-Fi you trust for automatic restart</h3><div><p data-t="a_restart_text">It is what makes bank apps work. The app guides you: you turn on a developer option, type a code, and it turns the option off at the end. Do it at home, not on a public Wi-Fi.</p></div></li>
+        <li><h3 data-t="a5">Read how to get out before the last permission</h3><div><p data-t="a5_text">Device admin is what makes uninstalling take a request and 24 hours.</p><p><a href="https://github.com/walterneto0/ScreenLess/blob/main/docs/specs/uninstall-barrier.md" data-t="a5_link">How to get out of the barrier</a></p></div></li>
         <li><h3 data-t="a6">Create your first rule</h3><div><p data-t="a6_text">Pick the app that takes most of your time and set a daily limit. Starting small is fine.</p></div></li>
       </ol>
     </div>
@@ -193,6 +195,7 @@
         <li><h3 data-t="i6">Every 7 days, check the renewal</h3><div><p data-t="i6_text">Apple makes free apps expire in 7 days. SideStore tries to renew them by itself, and ScreenLess warns you the day before. If needed, tap the days counter in SideStore: once expired, nothing is blocked.</p></div></li>
       </ol>
     </div>
+    <a class="to-donate" id="to-donate" href="#donate" hidden><span data-t="give_button">Donate with Pix</span><svg aria-hidden="true"><use href="#i-more"/></svg></a>
   </section>
 
   <section id="donate" class="donate" aria-labelledby="donate-title" hidden>
@@ -249,12 +252,13 @@
   <symbol id="i-android" viewBox="0 0 24 24"><path d="M4 17a8 8 0 0 1 16 0zM7.5 9.8 5.7 6.7M16.5 9.8l1.8-3.1M9 14h.01M15 14h.01"/></symbol>
   <symbol id="i-iphone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 5h3"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m-5-4.5 5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M12 5v14m-6-6 6 6 6-6"/></symbol>
   <symbol id="i-swap" viewBox="0 0 24 24"><path d="M19.5 9A8 8 0 0 0 5.2 7.6L4 9m0-4.5V9h4.5M4.5 15a8 8 0 0 0 14.3 1.4L20 15m0 4.5V15h-4.5"/></symbol>
   <symbol id="i-bug" viewBox="0 0 24 24"><path d="M8 9.5h8V14a4 4 0 0 1-8 0zM9 9.5V8a3 3 0 0 1 6 0v1.5M12 12v6M8 11 4.5 9M16 11l3.5-2M8 14H4M16 14h4M8.8 16.5 5.5 19M15.2 16.5l3.3 2.5"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
 </svg>
 <script src="vendor/gsap.min.js" defer></script>
 <script src="vendor/ScrollTrigger.min.js" defer></script>
-<script src="site.js?v=3" defer></script>
+<script src="site.js?v=4" defer></script>
 </body>
 </html>

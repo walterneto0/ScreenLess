@@ -11,9 +11,12 @@ The 15 of the app. Order: `?lang=`, the person's choice, the browser, English. E
 - Android and iPhone each have their own steps, one open at a time. The step reached is kept in the browser.
 - An iPhone opens the iPhone guide; everything else opens the Android one.
 - On reaching the section, the page asks the GitHub API for the newest files and links straight to them. If it does not answer, Android leads to the latest release page, which never gets old, and iPhone to the file in `index.html`: **update that one at each iPhone release**.
+- The Android steps follow the first setup of the app (onboarding.md) and leave the details to it: it knows the phone and the person does not have to go back and forth.
+- Play Protect may block the file where Google runs its fraud protection (Brazil, among others). The page says so and does not teach to turn it off: that is what scammers ask for.
 - iPhone is marked as experimental until it is tested on a real one.
 ## Videos
 The Android tutorial, in `video/`, in English, Portuguese and Spanish; every other language gets the English one. `VIDEOS`, at the top of `site.js`, lists the languages of each tutorial. iPhone has none yet, so its notice stays.
+The Android one still shows the setup of version 0.5, and its caption says so: remove that when a new one comes.
 - They are served by the site itself: no outside player, so "no tracking" stays true. Only the cover is downloaded before the person taps play.
 - They come from a separate project (Remotion), already with subtitles. Before adding one, make it lighter: `ffmpeg -i in.mp4 -map_metadata -1 -vf "scale=in_range=pc:out_range=tv,format=yuv420p" -c:v libx264 -preset slow -crf 24 -tune animation -c:a aac -b:a 96k -movflags +faststart out.mp4`. The cover is a frame, as `.webp`. Each new version stays in the history forever, so do not replace them for small changes.
 ## Donations
@@ -30,6 +33,12 @@ Every animation plays both ways: scrolling back undoes it, and each demonstratio
 - The phone has two sets of numbers, `wake` (time) and `sleep` (scroll), and one function that draws both. Never animate its elements directly from either: they would fight, and the phone would stay asleep.
 - Full-screen scenes use `lvh`, not `svh`: on phones the browser bar hides while scrolling, and a shorter scene lets the next one show at the bottom.
 - The panels stick, so "in view" is not enough: `panels` counts how much the next one covers.
+## Arrow to what is below
+The two full-screen scenes look complete by themselves, so a round button at the bottom says that the page goes on. It stays until the first section that is not full screen. Each tap goes to the next scene.
+- Who stays still for 4 seconds sees the phone look down at the arrow and dip, once, for about 2 seconds. Any scroll, tap or key stops it. Under 5 seconds, WCAG 2.2.2 asks for no pause button.
+- The page never scrolls by itself: it takes control from the person and, here, would only erase the title before showing anything new.
+- Another arrow, with "Donate with Pix", closes the installation section, where the empty space looked like the end of the page. It leads to the donations and only shows where they do. It dips twice each time it comes into view.
+- With reduced motion there is the arrow, still. On a phone lying down there is no room, so it does not show.
 ## Pictures
 Eight paintings and photos in `art/`, chosen by the user, with credits in `art/README.md` and on the page (one license requires it). One is drawn on opening and each time the person leaves the section and comes back; the white button brings another. None repeats until all were shown. Only the picture in use is downloaded. A new one needs a line in `PICTURES` and in the credits.
 ## Limits
