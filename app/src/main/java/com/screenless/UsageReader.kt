@@ -81,13 +81,24 @@ class UsageReader(private val context: Context) {
         return list
     }
 
-    private companion object {
-        val LOCK = Any()
-        const val HOUR = 3_600_000L
-        const val KEPT_BY_ANDROID = 9L
-        const val FORMAT = "2"
+    companion object {
+        /** Apps that came to the front in that time, in order. Empty without usage access. */
+        fun opened(context: Context, from: Long, to: Long): List<String> {
+            val events = context.getSystemService(UsageStatsManager::class.java).queryEvents(from, to) ?: return emptyList()
+            val event = UsageEvents.Event()
+            val found = mutableListOf<String>()
+            while (events.getNextEvent(event)) {
+                if (event.eventType == UsageEvents.Event.ACTIVITY_RESUMED) event.packageName?.let(found::add)
+            }
+            return found
+        }
+
+        private val LOCK = Any()
+        private const val HOUR = 3_600_000L
+        private const val KEPT_BY_ANDROID = 9L
+        private const val FORMAT = "2"
         // Notification that made a sound, vibrated or popped up. Android sends the event but hides its constant
-        const val NOTIFICATION_INTERRUPTION = 12
-        const val KEPT_HERE = 62
+        private const val NOTIFICATION_INTERRUPTION = 12
+        private const val KEPT_HERE = 62
     }
 }

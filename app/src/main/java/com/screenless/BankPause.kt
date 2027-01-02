@@ -4,8 +4,6 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
-import android.app.usage.UsageEvents
-import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
 import android.os.Handler
@@ -109,13 +107,7 @@ class BankPause : Service() {
     private fun opened(): List<String> {
         val now = System.currentTimeMillis()
         // Events may arrive late: reads the last seconds again, but never from before the bank opened
-        val events = getSystemService(UsageStatsManager::class.java).queryEvents(readUntil, now) ?: return emptyList()
-        val event = UsageEvents.Event()
-        val found = mutableListOf<String>()
-        while (events.getNextEvent(event)) {
-            if (event.eventType == UsageEvents.Event.ACTIVITY_RESUMED) event.packageName?.let(found::add)
-        }
-        return found
+        return UsageReader.opened(this, readUntil, now)
     }
 
     private fun finish() {

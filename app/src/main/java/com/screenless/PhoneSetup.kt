@@ -95,9 +95,37 @@ class PhoneSetup : Service() {
     private var paired = false
     private val adb by lazy { Adb() }
     private val timeout = Runnable { stop() }
+    private val reminder by lazy { DebugReminder(this) }
+    private val inside by lazy { SystemScreens(this).settings() + packageName }
+    private var front = ""
+    private var readFrom = 0L
+    private var awayAt = 0L
+
+    /** Also tells what to do next in the notification, and notices when the person gives up. */
+    private val follow = object : Runnable {
+        override fun run() {
+            if (step == SetupStep.Waiting && reminder.on() != debugging) show(SetupStep.Waiting)
+            val now = System.currentTimeMillis()
+            // Events may arrive late: reads the last seconds again
+            front = Banks.front(front, UsageReader.opened(this@PhoneSetup, maxOf(readFrom, now - 15_000), now))
+            if (front.isEmpty() || front in inside) {
+                if (awayAt != 0L) reminder.returned()
+                awayAt = 0
+            } else {
+                if (awayAt == 0L) awayAt = now
+                if (now - awayAt >= 3_000) reminder.left()
+            }
+            main.postDelayed(this, 1_500)
+        }
+    }
+    private var debugging = false
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        running = true
         startForeground(NOTICE, notice())
+        // Checked again here: the Wi-Fi may have changed since the screen asked
+        if (intent?.action == START && !Restart.safe(WifiReader(this).now(), RestartProgress.trust)) { stop(); return START_NOT_STICKY }
+        if (readFrom == 0L) { readFrom = System.currentTimeMillis(); main.post(follow) }
         when (intent?.action) {
             CODE -> code(RemoteInput.getResultsFromIntent(intent)?.getCharSequence(CODE)?.toString().orEmpty())
             RETRY -> if (paired) work.execute { grant() } else search()
@@ -191,9 +219,13 @@ class PhoneSetup : Service() {
         if (!Keeper(this).canRestart()) { tell(SetupStep.Refused); return }
         runCatching { adb.disconnect() }
         // It was only on for this
-        runCatching { Settings.Global.putInt(contentResolver, "adb_wifi_enabled", 0) }
+        runCatching { Settings.Global.putInt(contentResolver, DebugReminder.KEY, 0) }
         tell(SetupStep.Done)
-        main.post(::stop)
+        main.post {
+            // Stays after the service ends: it is the way back to the app
+            stopForeground(STOP_FOREGROUND_DETACH)
+            stop()
+        }
     }
 
     /** Waits for the command to finish: the stream closes. */
@@ -210,6 +242,7 @@ class PhoneSetup : Service() {
 
     private fun show(new: SetupStep) {
         step = new
+        debugging = reminder.on()
         notices.notify(NOTICE, notice())
     }
 
@@ -217,14 +250,25 @@ class PhoneSetup : Service() {
         val texts = localized()
         // Pops up only when it is time to type: before that, it would cover the switch the person has to tap
         val typing = step == SetupStep.Code
+        val loud = typing || step == SetupStep.Done || step == SetupStep.Wrong
         val name = texts.getString(R.string.restart)
-        val channel = if (typing) NotificationChannel(CODE, texts.getString(R.string.setup_type), NotificationManager.IMPORTANCE_HIGH)
+        val channel = if (loud) NotificationChannel(CODE, texts.getString(R.string.setup_type), NotificationManager.IMPORTANCE_HIGH)
             else NotificationChannel(CHANNEL, name, NotificationManager.IMPORTANCE_LOW)
         notices.createNotificationChannel(channel)
+        val names = SetupState.read(this)
+        val text = when (step) {
+            SetupStep.Idle, SetupStep.Waiting -> if (debugging) texts.getString(R.string.pair_text, names.wirelessName, names.codeName)
+                else texts.getString(R.string.wireless_title, names.wirelessName)
+            SetupStep.Code -> texts.getString(R.string.setup_code)
+            SetupStep.Working -> texts.getString(R.string.setup_working)
+            SetupStep.Wrong -> texts.getString(R.string.setup_wrong, names.codeName)
+            SetupStep.Refused -> texts.getString(R.string.setup_refused, names.securityOption ?: names.developerName)
+            SetupStep.Done -> texts.getString(R.string.setup_done)
+        }
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val builder = Notification.Builder(this, channel.id).setSmallIcon(android.R.drawable.ic_lock_idle_lock)
-            .setContentTitle(if (typing) texts.getString(R.string.setup_type) else name).setContentText(texts.getString(step.text))
-            .setStyle(Notification.BigTextStyle().bigText(texts.getString(step.text)))
+            .setContentTitle(if (typing) texts.getString(R.string.setup_type) else name).setContentText(text)
+            .setStyle(Notification.BigTextStyle().bigText(text)).setAutoCancel(step == SetupStep.Done)
             // Opening the app would close the screen that shows the code
             .setContentIntent(open.takeIf { !typing })
         if (typing) {
@@ -238,10 +282,12 @@ class PhoneSetup : Service() {
 
     private fun stop() {
         if (step != SetupStep.Done) step = SetupStep.Idle
+        if (reminder.on()) reminder.left() else reminder.finished()
         stopSelf()
     }
 
     override fun onDestroy() {
+        running = false
         main.removeCallbacksAndMessages(null)
         searches.forEach { runCatching { nsd.stopServiceDiscovery(it) } }
         // An answer that arrives late must not bring the notification back
@@ -269,19 +315,14 @@ class PhoneSetup : Service() {
         var step by mutableStateOf(SetupStep.Idle)
             private set
 
+        /** While it runs, it takes care of reminding about wireless debugging. */
+        @Volatile var running = false
+            private set
+
         fun start(context: Context) = send(context, START)
         fun retry(context: Context) = send(context, RETRY)
         private fun send(context: Context, action: String) {
             context.startForegroundService(Intent(context, PhoneSetup::class.java).setAction(action))
         }
     }
-}
-
-val SetupStep.text get() = when (this) {
-    SetupStep.Idle, SetupStep.Waiting -> R.string.setup_waiting
-    SetupStep.Code -> R.string.setup_code
-    SetupStep.Working -> R.string.setup_working
-    SetupStep.Wrong -> R.string.setup_wrong
-    SetupStep.Refused -> R.string.setup_refused
-    SetupStep.Done -> R.string.setup_done
 }

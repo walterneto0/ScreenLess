@@ -70,6 +70,14 @@ class Keeper(private val context: Context) {
     /** After a bank closes. Without a notification: the person did not turn anything off. */
     fun resume() { if (canRestart() && !Exit(context).released()) turnOn(tell = false) }
 
+    /** The person asked for it in the app. */
+    fun turnOnNow() {
+        if (!canRestart()) return
+        if (!listed()) return turnOn(tell = false)
+        put(ServiceList.without(list(), context.packageName).joinToString(":"))
+        handler.postDelayed({ turnOn(tell = false) }, 1_000)
+    }
+
     private fun turnOn(tell: Boolean = true) {
         val service = ComponentName(context, BlockerService::class.java).flattenToString()
         put(ServiceList.with(list(), context.packageName, service))
@@ -140,6 +148,7 @@ class KeeperJob : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
         val keeper = Keeper(this)
         keeper.ensure(checkBound = false)
+        DebugReminder(this).check()
         // Android deletes old usage events: saves each day even if the app is never opened
         if (params.jobId == Keeper.PERIODIC) thread { UsageReader(this).record() }
         // The process may have just started: gives Android time to bind the service
@@ -166,6 +175,10 @@ class App : Application() {
         contentResolver.registerContentObserver(Settings.Secure.getUriFor(Keeper.KEY), false,
             object : ContentObserver(Handler(Looper.getMainLooper())) {
                 override fun onChange(selfChange: Boolean) = keeper.ensure(checkBound = false)
+            })
+        contentResolver.registerContentObserver(Settings.Global.getUriFor(DebugReminder.KEY), false,
+            object : ContentObserver(Handler(Looper.getMainLooper())) {
+                override fun onChange(selfChange: Boolean) = DebugReminder(this@App).check()
             })
         keeper.schedule()
         keeper.ensure(checkBound = false)

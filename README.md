@@ -53,7 +53,7 @@ adb install app/build/outputs/apk/debug/app-debug.apk
 
 If the SDK is not found, set `ANDROID_HOME` or open the project once in Android Studio.
 
-Then open ScreenLess and enable what appears under **Needs setup**. **Automatic restart** lets the app turn its service back on by itself and bank apps work. It is set up on the phone, in about a minute, with no computer. With one, this does the same:
+Then open ScreenLess: it guides you through one permission at a time, and opens once all are granted. **Automatic restart** lets the app turn its service back on by itself and bank apps work. It is set up on the phone, with no computer, on a Wi-Fi you trust. With one, this does the same:
 
 ```bash
 adb shell pm grant com.screenless android.permission.WRITE_SECURE_SETTINGS

@@ -133,16 +133,17 @@ fun UpdateDialog(update: UpdateState, step: UpdateStep, later: () -> Unit, start
     )
 }
 
+/** missing: null during the first setup, which already asks for it. */
 @Composable
 fun SettingsScreen(
-    missing: Missing, phase: ExitPhase, fix: Fix, language: String?, openLanguage: () -> Unit, openSetup: () -> Unit,
+    missing: Missing?, phase: ExitPhase, fix: Fix, language: String?, openLanguage: () -> Unit, openSetup: () -> Unit,
     openSite: () -> Unit, update: UpdateState, checking: Boolean, onVersion: () -> Unit,
     ask: () -> Unit, cancel: () -> Unit, uninstall: () -> Unit, back: () -> Unit
 ) {
     BackHandler(onBack = back)
     Scaffold(topBar = { BackBar(stringResource(R.string.settings), back) }) { inner ->
         Column(Modifier.verticalScroll(rememberScrollState()).padding(inner).padding(bottom = 16.dp)) {
-            val setup = setupRows(missing, fix, openSetup)
+            val setup = missing?.let { setupRows(it, fix, openSetup) }.orEmpty()
             if (setup.isNotEmpty()) {
                 Section(stringResource(R.string.needs_setup))
                 Group(setup)

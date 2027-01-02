@@ -29,10 +29,21 @@ class SystemScreens(private val context: Context) {
         return cached
     }
 
+    /** Apps where the person is still following the setup. */
+    fun settings() = setOfNotNull(handler(Intent(Settings.ACTION_SETTINGS)), "com.android.settings")
+
     /** A button of Settings as this phone names it, or the fallback. */
     fun settingsLabel(fallback: String, vararg names: String): String {
-        val settings = setOfNotNull(handler(Intent(Settings.ACTION_SETTINGS)), "com.android.settings")
+        val settings = settings()
         return names.firstNotNullOfOrNull { labels(Languages(context).phone(), settings, it).firstOrNull() } ?: fallback
+    }
+
+    /** Xiaomi replaces the app info page with its own, where the option is a row. */
+    fun restrictedOption(): RestrictedOption {
+        val phone = Languages(context).phone()
+        val row = labels(phone, setOf("com.miui.securitycenter"), "app_manager_restricted_settings_title").firstOrNull()
+        return if (row != null) RestrictedOption(row, menu = false)
+        else RestrictedOption(settingsLabel("Allow restricted settings", "app_restricted_settings_lockscreen_title"), menu = true)
     }
 
     private fun read(phone: LocaleList): SystemTexts {

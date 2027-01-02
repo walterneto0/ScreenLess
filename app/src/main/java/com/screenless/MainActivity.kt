@@ -34,12 +34,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private const val HOME = "home"
+private const val ONBOARDING = "onboarding"
 internal const val SETTINGS = "settings"
 private const val LANGUAGE = "language"
 private const val USAGE = "usage"
 internal const val SETUP = "setup"
 
-/** One activity: home, settings, language, setup, screen time and the rules of one app (or the whole phone). */
+/** One activity: first setup, home, settings, language, setup, screen time and the rules of one app (or the whole phone). */
 class MainActivity : ComponentActivity() {
     private val policy by lazy { Policy(this) }
     private val permissions by lazy { Permissions(this) }
@@ -49,6 +50,9 @@ class MainActivity : ComponentActivity() {
     private val updates by lazy { Updates(this) }
     private val videos by lazy { ShortVideos(this) }
     private val bankHelp by lazy { BankHelp(this) }
+
+    private val ready by lazy { Ready(this) }
+    private val reminder by lazy { DebugReminder(this) }
 
     override fun attachBaseContext(base: Context) = super.attachBaseContext(base.localized())
 
@@ -61,6 +65,23 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         Updater.resume(this)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        reminder.returned()
+    }
+
+    /** While the setup runs, it tells on its own whether the person went to Settings or gave up. */
+    override fun onStop() {
+        super.onStop()
+        if (!PhoneSetup.running) reminder.left()
+    }
+
+    /** Whoever already had everything before this screen existed does not see it. */
+    private fun setUp(): Boolean {
+        if (!ready.done && !ready.started && Onboarding.next(permissions.missing(), permissions.asksPopup()) == null) ready.done = true
+        return ready.done
     }
 
     @Composable
@@ -104,11 +125,14 @@ class MainActivity : ComponentActivity() {
         var hidden by rememberSaveable { mutableStateOf(false) }
         val startUpdate = { hidden = false; updates.later(); tick++; Updater.start(this) }
         // A failure shows even if the dialog was hidden
-        if (update.available != null && (if (step == UpdateStep.Idle) update.ask && screen == HOME else !hidden || step == UpdateStep.Failed)) {
+        if (update.available != null && (if (step == UpdateStep.Idle) update.ask && screen == HOME && ready.done else !hidden || step == UpdateStep.Failed)) {
             UpdateDialog(update, step, { updates.later(); Updater.close(); tick++ }, startUpdate, permissions::openInstallSettings) { hidden = true }
         }
-        Crossfade(screen, animationSpec = tween(150), label = "screen") { shown ->
+        val open = remember(tick) { setUp() }
+        Crossfade(if (open || screen == SETTINGS || screen == LANGUAGE) screen else ONBOARDING, animationSpec = tween(150), label = "screen") { shown ->
             when (shown) {
+                ONBOARDING -> OnboardingScreen(remember(tick, PhoneSetup.step, RestartProgress.trust) { onboardingState() },
+                    granting { screen = HOME; tick++ }) { screen = SETTINGS }
                 HOME -> HomeScreen(
                     remember(tick, installed) { homeState(installed) },
                     UsageEntry(usage, allowed) { screen = USAGE }, query, { query = it }, list,
@@ -117,7 +141,7 @@ class MainActivity : ComponentActivity() {
                 )
                 SETTINGS -> {
                     val (missing, phase) = remember(tick) { permissions.missing() to exit.phase() }
-                    SettingsScreen(missing, phase, fix, languages.current(),
+                    SettingsScreen(missing.takeIf { open }, phase, fix, languages.current(),
                         openLanguage = { screen = LANGUAGE }, openSetup = { origin = SETTINGS; screen = SETUP }, openSite = ::openSite, update, checking,
                         onVersion = { if (update.available != null) startUpdate() else if (!checking) scope.launch { check(force = true) } },
                         ask = { askExit { exit.ask(); tick++ } },
@@ -131,7 +155,7 @@ class MainActivity : ComponentActivity() {
                         open = { pkg -> if (installed.any { it.pkg == pkg }) { origin = USAGE; screen = pkg } }
                     ),
                     remember(tick) { goals.get() }, { percent -> usage?.let { goals.set(percent, it) }; tick++ }, fix, back = { screen = HOME })
-                SETUP -> SetupScreen(remember(tick) { SetupState.read(this) }, back = { screen = origin })
+                SETUP -> SetupScreen(remember(tick, PhoneSetup.step, RestartProgress.trust) { SetupState.read(this) }, back = { screen = origin })
                 LANGUAGE -> LanguageScreen(languages.current(), { languages.choose(this, it) }, back = { screen = SETTINGS })
                 else -> {
                     val app = installed.firstOrNull { it.pkg == shown }
@@ -143,6 +167,22 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    private val restrictedOption by lazy { SystemScreens(this).restrictedOption() }
+
+    private fun onboardingState() = permissions.missing().let {
+        val next = Onboarding.next(it, permissions.asksPopup())
+        OnboardingState(ready.started, next, it, permissions.popupUnknown(), SetupState.read(this),
+            next?.grant?.takeIf(permissions::restricted)?.let { restrictedOption })
+    }
+
+    private fun granting(done: () -> Unit) = object : Granting, Fix by fix {
+        override fun askBattery() = permissions.askBattery()
+        override fun confirmPopup() { permissions.confirmPopup(); done() }
+        override fun turnOnAccessibility() = Keeper(this@MainActivity).turnOnNow()
+        override fun start() { ready.started = true; done() }
+        override fun finish() { ready.done = true; done() }
     }
 
     private fun homeState(installed: List<AppInfo>) = HomeState(

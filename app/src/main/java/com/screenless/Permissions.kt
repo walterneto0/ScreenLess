@@ -15,20 +15,25 @@ import android.os.PowerManager
 import android.os.Process
 import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
+import androidx.annotation.RequiresApi
 
 /** What still has to be granted for blocking to work. */
 data class Missing(val accessibility: Boolean, val admin: Boolean, val popup: Boolean,
     val notices: Boolean, val restart: Boolean, val battery: Boolean, val usage: Boolean,
     /** Accessibility is on in Settings, but Android is not running it. */
     val stopped: Boolean,
-    /** Android may refuse accessibility until "restricted settings" is allowed. */
+    /** Android may refuse something that is missing until "restricted settings" is allowed. */
     val restricted: Boolean)
 
 class Permissions(private val context: Context) {
+    private val prefs = context.getSharedPreferences("permissions", Context.MODE_PRIVATE)
+
     fun missing() = Missing(!accessibility(), !admin(), !popup(),
         !context.getSystemService(NotificationManager::class.java).areNotificationsEnabled(), !Keeper(context).canRestart(),
         !context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName), !usage(),
-        !accessibility() && Keeper(context).listed(), !accessibility() && !Keeper(context).listed() && restricted())
+        !accessibility() && Keeper(context).listed(),
+        (!accessibility() && !Keeper(context).listed() && restricted(Grant.Accessibility)) ||
+            (!usage() && restricted(Grant.Usage)) || (!admin() && restricted(Grant.Admin)))
 
     fun usage() = context.getSystemService(AppOpsManager::class.java).checkOpNoThrow(
         AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName) == AppOpsManager.MODE_ALLOWED
@@ -38,10 +43,13 @@ class Permissions(private val context: Context) {
         .any { it.resolveInfo.serviceInfo.packageName == context.packageName }
 
     /**
-     * From Android 13 on, for apps installed from a file. An app cannot read whether it was already allowed,
+     * An app cannot read whether it was already allowed,
      * so this only tells how it was installed.
      */
-    private fun restricted() = Build.VERSION.SDK_INT >= 33 && runCatching {
+    fun restricted(grant: Grant) = Restricted.holds(grant, Build.VERSION.SDK_INT, Build.VERSION.SDK_INT >= 33 && fromFile())
+
+    @RequiresApi(33)
+    private fun fromFile() = runCatching {
         context.packageManager.getInstallSourceInfo(context.packageName).packageSource in
             setOf(PackageInstaller.PACKAGE_SOURCE_LOCAL_FILE, PackageInstaller.PACKAGE_SOURCE_DOWNLOADED_FILE)
     }.getOrDefault(false)
@@ -49,10 +57,17 @@ class Permissions(private val context: Context) {
     private fun admin() = context.getSystemService(DevicePolicyManager::class.java)
         .isAdminActive(ComponentName(context, AdminReceiver::class.java))
 
-    /** Xiaomi only, and not on its stock Android phones. No public API: if the check fails, treats it as missing. */
-    private fun popup(): Boolean {
-        if (!Build.MANUFACTURER.equals("Xiaomi", ignoreCase = true) ||
-            popupEditor().resolveActivity(context.packageManager) == null) return true
+    /** Xiaomi only, and not on its stock Android phones. No public API. */
+    private fun popup() = !asksPopup() || (popupAllowed() ?: prefs.getBoolean(POPUP, false))
+
+    fun asksPopup() = Build.MANUFACTURER.equals("Xiaomi", ignoreCase = true) &&
+        popupEditor().resolveActivity(context.packageManager) != null
+
+    /** When the check does not work on this phone, the person's word counts: otherwise the setup would never end. */
+    fun popupUnknown() = popupAllowed() == null
+    fun confirmPopup() = prefs.edit().putBoolean(POPUP, true).apply()
+
+    private fun popupAllowed(): Boolean? {
         return try {
             val int = Int::class.javaPrimitiveType
             AppOpsManager::class.java.getMethod("checkOpNoThrow", int, int, String::class.java).invoke(
@@ -60,7 +75,7 @@ class Permissions(private val context: Context) {
                 MIUI_BACKGROUND_START, Process.myUid(), context.packageName
             ) == AppOpsManager.MODE_ALLOWED
         } catch (e: ReflectiveOperationException) {
-            false
+            null
         }
     }
 
@@ -77,6 +92,13 @@ class Permissions(private val context: Context) {
 
     private fun popupEditor() =
         Intent("miui.intent.action.APP_PERM_EDITOR").putExtra("extra_pkgname", context.packageName)
+
+    /** Android's own question, answered in one tap. */
+    fun askBattery() = try {
+        context.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.fromParts("package", context.packageName, null)))
+    } catch (e: ActivityNotFoundException) {
+        openBatterySettings()
+    }
 
     fun openBatterySettings() = try {
         context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
@@ -107,5 +129,8 @@ class Permissions(private val context: Context) {
         Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
     )
 
-    private companion object { const val MIUI_BACKGROUND_START = 10021 }
+    private companion object {
+        const val MIUI_BACKGROUND_START = 10021
+        const val POPUP = "popup"
+    }
 }

@@ -2,6 +2,11 @@
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <!-- Barrier: restart the service (granted over adb), notify, survive reboots and open the uninstaller -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:ignore="ProtectedPermissions" />
+    <!-- Tells whether the Wi-Fi has a password before the setup turns wireless debugging on -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <!-- One question instead of a trip to Settings -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- Turns accessibility off while a bank is open -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
